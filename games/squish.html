@@ -1,0 +1,452 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Squish</title>
+<style>*{margin:0}body{overflow:hidden;background:#efdfbf}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:pointer}</style>
+<canvas aria-label="Squish. Press either arrow to begin. Tap left and right to balance for 75 seconds. Up throws a pie. Space swats with the umbrella."></canvas>
+<script>
+'use strict'
+const screenCanvas=document.querySelector('canvas'),out=screenCanvas.getContext('2d')
+function surface(w,h,read=false){let a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d',{willReadFrequently:read})}
+const W=200,H=126,c=surface(W,H,true),cloth=surface(480,480),tile=20
+let seed=149,rand=()=> (seed=seed*16807%2147483647)/2147483647
+const {sin,cos,abs,min,max,round,PI}=Math
+let pixels=cloth.createImageData(480,480)
+for(let y=0;y<480;y++)for(let x=0;x<480;x++){
+ let i=(y*480+x)*4,u=x%20,v=y%20,a=min(u,20-u),b=min(v,20-v),warp=((x/10|0)+(y/10|0))%2,
+ p=warp?u:v,q=warp?v:u
+ let light=6*sin(p*PI/2.5)+3*cos(p*PI)+5*sin(p*PI/10)+6*cos((q-4)*PI/5)-48*Math.exp(-(a*a+b*b)/6)+(rand()-.5)*18
+ pixels.data.set([235+light,219+light,186+light,255],i)
+}
+cloth.putImageData(pixels,0,0)
+const ink='#372238',red='#d82036',wine='#851e36',pink='#ff7257',cream='#fff8dc',teal='#116369',blue='#218e91',mint='#64c9ad',sun='#ffb52e',gold='#c46522',green='#327336',lime='#93c338',light='#e1ec78',pine='#184c38',wood='#ce7236',tan='#ffa849'
+let atlas=surface(2048,2048),threads=new Map()
+function stitch(rgb){
+ let n=threads.size,ox=n%64*32+16,oy=(n>>6)*32+16
+ threads.set(rgb,n)
+ let r=rgb>>16,g=rgb>>8&255,b=rgb&255
+ atlas.save();atlas.translate(ox,oy)
+ for(let s of [-1,1]){
+ atlas.save();atlas.rotate(s*PI/4)
+ for(let [dy,width,m,k] of [[1.4,10,0,0],[0,9,.62,0],[-.65,7,1,0],[-2,2,1.08,24],[.7,1,1,10]]){
+ atlas.strokeStyle=m?'rgb('+[r*m+k,g*m+k,b*m+k]+')':'rgba(57,25,11,.36)'
+ atlas.lineWidth=width;atlas.lineCap='round';atlas.beginPath();atlas.moveTo(-11.6,dy);atlas.quadraticCurveTo(0,dy-1,11.6,dy);atlas.stroke()
+ }
+ atlas.restore()
+ }
+ atlas.restore();return n
+}
+let base=surface(1,1),step,left,topY
+function resize(){
+ let d=min(devicePixelRatio,2),w=screenCanvas.width=round(innerWidth*d),h=screenCanvas.height=round(innerHeight*d)
+ step=min(w/W,h/H);left=(w-W*step)/2;topY=(h-H*step)/2
+ base=surface(w,h)
+ let pattern=base.createPattern(cloth.canvas,'repeat')
+ pattern.setTransform(new DOMMatrix().translate(left,topY).scale(step/20))
+ base.fillStyle=pattern;base.fillRect(0,0,w,h)
+ let shade=base.createRadialGradient(w*.45,h*.4,0,w*.5,h*.5,Math.hypot(w,h)*.54)
+ shade.addColorStop(0,'#ffffe733');shade.addColorStop(.6,'#ffe9be11');shade.addColorStop(1,'#682e0038')
+ base.fillStyle=shade;base.fillRect(0,0,w,h)
+ paint()
+}
+function sew(){
+ let a=c.getImageData(0,0,W,H).data
+ out.drawImage(base.canvas,0,0)
+ for(let i=0;i<W*H;i++){
+ let j=i*4;if(a[j+3]<120)continue
+ let rgb=(a[j]&240)*65536+(a[j+1]&240)*256+(a[j+2]&240)+0x080808
+ let n=threads.get(rgb)??(threads.size<4096?stitch(rgb):0)
+ let x=i%W,y=i/W|0
+ out.drawImage(atlas.canvas,n%64*32,n>>6<<5,32,32,left+(x-.3)*step,topY+(y-.3)*step,step*1.6,step*1.6)
+ }
+}
+function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function oval(x,y,w,h,f){c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fillStyle=f;c.fill()}
+function line(f,w,...p){c.beginPath();c.moveTo(...p.slice(0,2));for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.lineWidth=w;c.strokeStyle=f;c.stroke()}
+function poly(f,...p){line(f,.1,...p);c.fillStyle=f;c.fill()}
+function heart(x,y,f){['0110110','1111111','1111111','0111110','0011100','0001000'].forEach((row,j)=>[...row].forEach((v,i)=>{if(+v)rect(x+i,y+j,1,1,f)}))}
+function title(){
+ let letters=[
+ 'M37 48 C28 35 6 46 18 58 C22 62 41 61 39 73 C37 85 17 89 12 76',
+ 'M65 53 C53 39 40 56 46 68 C52 79 65 67 65 54 M66 49 L66 84 Q66 91 58 90',
+ 'M79 47 L79 62 Q79 79 96 63 M96 46 L96 66 Q96 70 100 69',
+ 'M110 48 L110 65 Q110 72 115 70',
+ 'M139 53 C133 46 118 50 123 58 C126 63 142 60 140 69 C138 76 126 77 121 72',
+ 'M154 40 L151 76 M153 67 C160 47 175 51 171 69 Q168 82 179 78'
+ ]
+ c.save();c.translate(4,1);c.lineCap='round';c.lineJoin='round'
+ for(let [dx,dy,w,f] of [[1,4,16,ink],[0,1,16,ink],[1,3,13,sun],[0,0,13,cream],[0,0,10,wine],[0,-1,8,red],[-.5,-3,2,pink]]){
+ c.save();c.translate(dx,dy);c.strokeStyle=f;c.lineWidth=w
+ for(let l of letters)c.stroke(new Path2D(l))
+ c.restore()
+ }
+ c.translate(102,27);c.scale(2,2);heart(0,1,ink);heart(0,0,red);rect(1,1,1,1,cream)
+ c.restore()
+}
+function cabbage(x,y){
+ c.save();c.translate(x,y)
+ oval(0,0,8,7,pine);oval(0,-1,6.6,5.6,lime)
+ oval(-1,-3,4,3,light);oval(0,-2,3,2,lime)
+ for(let s of [-1,1]){
+ c.save();c.scale(s,1)
+ oval(5,1,4,4,pine);oval(5,1,3,3,green)
+ line(lime,1.4,8,-1,6,-1,5,2,1,5)
+ line(pine,1,0,3,3,-2,3,-4)
+ c.restore()}
+ rect(-4,-5,3,1,cream);rect(-5,-4,1,1,cream)
+ c.restore()
+}
+function crate(y,shift){
+ c.save();c.translate(shift,y)
+ for(let x of [-15,15,0])cabbage(x,5)
+ rect(-25,7,50,12,ink)
+ for(let j of [8,13]){
+ rect(-24,j,48,4,wood);rect(-24,j,48,1,tan)
+ for(let i=-16;i<17;i+=12)rect(i,j+2,6,1,'#9b4729')
+ }
+ for(let x of [-23,17]){
+ rect(x,7,6,11,ink);rect(x+1,7,4,11,tan)
+ for(let j of [9,15])rect(x+2,j,2,1,wine)
+ }
+ for(let x of [-18,-11,4,13]){
+ rect(x,6,3,3,green);rect(x,7,2,x===4?7:4,lime);rect(x,8,1,2,light)
+ }
+ c.restore()
+}
+function umbrella(h){
+ let up=min(1,(time-swing.start)/.16,(swing.end-time)/.24)
+ let smack=max(0,1-abs(time-swing.contact)/.2)
+ c.save();c.translate(28,h);c.rotate(1.12-.91*up+.65*smack)
+ c.scale(.25+.75*up,1)
+ line(ink,3,-5,2,-5,5,-2,7,0,5,0,-34)
+ line(sun,1.3,-5,2,-5,5,-2,7,0,5,0,-34)
+ poly(ink,-20,-20,-17,-26,-10,-32,0,-34,10,-32,17,-26,20,-20,10,-22,0,-20,-10,-22)
+ poly(red,-18,-22,-15,-26,-9,-31,0,-33,9,-31,15,-26,18,-22,10,-23,0,-21,-10,-23)
+ for(let s of [-1,1]){
+  poly(cream,0,-33,s*9,-30,s*14,-23,s*7,-23,s*5,-29)
+  oval(18*s,-21,1.6,1.6,sun)
+ }
+ oval(0,-34,2,2,sun)
+ c.restore()
+}
+function clown(t,b){
+ c.save();c.translate(0,-1)
+ let bounce=sin(t*5)
+ for(let s of [-1,1]){
+ c.save();c.scale(s,1)
+ let lift=max(0,s*bounce)*2
+ line(ink,10,5,-18,9,-11,9,-5-lift);line(blue,8,5,-18,9,-11,9,-5-lift)
+ rect(6,-10-lift,6,2,mint)
+ oval(12,-3-lift,8,4,ink);oval(12,-3.6-lift,7,3,red);rect(6,-2-lift,13,1,sun);rect(14,-6-lift,3,1,cream)
+ c.restore()}
+ c.translate(0,bounce);c.rotate(b*.14)
+ for(let s of [-1,1]){
+ c.save();c.scale(s,1)
+ let h=-23+s*(b*10+sin(t*3)*2)
+ for(let [w,f] of [[8,ink],[6,sun]])line(f,w,6,-23,16,-18,25,h)
+ oval(16,-18,3,3,red);oval(22,(h-18)/2,2,3,red)
+ if(swing&&s===swing.side)umbrella(h)
+ if(!pie&&s===pieSide()){c.save();c.translate(28,h-7);drawPie();c.restore()}
+ oval(28,h,5,4,ink);oval(28,h,4,3,cream);oval(27,h-3,2,2,cream)
+ c.restore()}
+ oval(0,-19,11,10,ink);oval(0,-19,10,9,blue)
+ for(let x of [-6,6])rect(x-1,-25,2,11,mint)
+ rect(-9,-15,18,3,teal)
+ for(let y of [-20,-15])oval(0,y,2,2,sun)
+ for(let x=-8;x<=8;x+=4)oval(x,-26+cos(x/4),3,3,cream)
+ for(let s of [-1,1]){
+ for(let [x,y] of [[10,-39],[13,-36],[11,-32]]){
+ oval(s*x,y,5,5,wine);oval(s*x,y-1,4,4,red);rect(s*x-1,y-4,2,2,pink)
+ }}
+ oval(0,-36,11,10,ink);oval(0,-36,10,9,cream)
+ for(let s of [-1,1]){
+ oval(4*s,-38,1.3,2.4,ink);oval(7*s,-34,1.8,1.5,pink)
+ line(teal,1.5,s*6,-41,s*4,-42,s*3,-42)}
+ line(wine,1.6,-4,-32,-2,-30,2,-30,4,-32)
+ oval(0,-35,3.3,3,red);rect(-2,-37,2,1,cream)
+ poly(ink,-10,-43,-3,-56,6,-44);poly(sun,-8,-44,-3,-54,4,-44)
+ line(red,2,-6,-48,1,-46);line(teal,3,-10,-43,6,-44);oval(-3,-55,3,3,red)
+ c.restore()
+}
+function flower(x,y){
+ for(let s of [-1,1]){
+ oval(x+3*s,y,2,2,red);oval(x,y+3*s,2,2,red)
+ line(green,2,x+s*6,y+1,x+s*9,y-2,x+s*12,y+1)
+ }
+ rect(x-1,y-1,2,2,sun)
+}
+function label(str,x,y,size,f=ink){
+ c.fillStyle=f;c.font='bold '+size+'px Georgia,serif';c.textAlign='center';c.fillText(str,x,y)
+}
+function pieSide(){return swing?-swing.side:bird?-bird.dir:-1}
+function drawPie(){
+ oval(0,-1,9,5,ink);oval(0,-1,8,4,cream)
+ oval(-3,-3,3,2,cream);oval(0,-5,2,2,red)
+ poly(ink,-10,0,10,0,6,6,-6,6)
+ poly(gold,-8,1,8,1,5,5,-5,5)
+ for(let i=-6;i<=6;i+=4)line(sun,1.5,i,1,i*.7,4)
+ line(tan,2,-9,0,9,0)
+}
+function gullPoint(t){
+ let remaining=bird.at-t,p=min(1,max(0,1-remaining/(bird.span*.76))**1.7)
+ return {x:(100-bird.dir*64)*(1-p)+bird.x*p,y:(28+sin(t*6)*2)*(1-p)+37*p,p}
+}
+function toss(){
+ if(pie||recovery>0)return
+ let s=pieSide(),a=pos*.2+sin(time*5)*.021,b=pos*.14
+ let u=28*s,v=-30+s*(pos*10+sin(time*3)*2)
+ let dx=3*pos+.91*(u*cos(b)-v*sin(b)),dy=-36+.76*(u*sin(b)+v*cos(b)-1+sin(time*5))
+ let x=100+43*pos+dx*cos(a)-dy*sin(a),y=101+dx*sin(a)+dy*cos(a)
+ let flight=.43,target=bird&&!bird.passed?gullPoint(time+flight):{x,y:22}
+ pie={x,y,start:time,vx:max(-175,min(175,(target.x-x)/flight)),vy:min(-48,(target.y-y)/flight-60*flight)}
+}
+function pastryPoint(){
+ let t=time-pie.start
+ return {x:pie.x+pie.vx*t,y:pie.y+pie.vy*t+60*t*t}
+}
+function pastryUpdate(){
+ if(pie){
+  let p=pastryPoint()
+  if(bird&&!bird.passed){
+   let g=gullPoint(time)
+   if(Math.hypot(p.x-g.x,p.y-g.y)<15){
+    shower={x:g.x,y:g.y,start:time}
+    bird=pie=null
+   }
+  }
+  if(pie&&time-pie.start>.79)pie=null
+ }
+ if(shower){
+  let age=time-shower.start
+  if(age>1.45&&!shower.landed){
+   shower.landed=true
+   shower.slick=abs(shower.x-(100+43*pos))<42
+  }
+  if(age>2.65)shower=null
+ }
+}
+function pastryArt(){
+ if(pie){
+  let p=pastryPoint()
+  c.save();c.translate(p.x,p.y);c.rotate((time-pie.start)*9)
+  c.globalAlpha=min(1,(.79-time+pie.start)*5);drawPie();c.restore()
+ }
+ if(!shower)return
+ let {x,y,start}=shower,t=time-start
+ c.save();c.beginPath();c.rect(0,18,200,88);c.clip()
+ for(let i=0;i<14;i++){
+  let a=i*PI/7
+  if(t<.38){
+   let r=6+34*t
+   line(i%2?cream:sun,2,x+r*cos(a),y+r*sin(a),x+(r+6)*cos(a),y+(r+6)*sin(a))
+  }
+  let f=t/(1.32+(i%5)*.08),u=x+cos(a)*(14+i%4*6)*min(1,f*1.6)
+  let v=y+(101-y)*f*f+sin(a)*12*sin(PI*f)
+  if(f<1){
+   oval(u,v,2.1,3,pine);oval(u,v,1.6,2.5,lime);rect(round(u)-1,round(v)-1,1,2,light)
+  }else if(t<2.1+i*.04)oval(u,101,4,1.7,lime)
+ }
+ c.restore()
+}
+function weather(){
+ if(wind){
+  let age=time-wind.start
+  c.save()
+  if(wind.dir<0){c.translate(200,0);c.scale(-1,1)}
+  for(let i=0;i<5;i++){
+   let x=25+(age*9+max(0,age-1.6)*21+i*13)%31,y=28+i*14
+   let f=age<1.6?teal:blue
+   line(f,1.7,x-9,y-4,x-11,y-6,x-14,y-5,x-14,y-2,x-11,y,x+7,y)
+   line(f,2,x+4,y-3,x+7,y,x+4,y+3)
+   line(teal,1,x-5,y+3,x,y+3)
+  }
+  c.restore()
+ }
+ if(!bird)return
+ let {dir,x,at,span}=bird,remaining=at-time
+ if(remaining>0&&!bird.swatted){
+  for(let i=22;i<99;i+=5)rect(round(x),i,1,3,wine)
+  for(let s of [-1,1]){
+   let edge=x+s*16
+   line(red,2,edge,34,edge,45,edge-s*3,45)
+   line(red,2,edge,31,edge,25,edge-s*3,25)
+  }
+  rect(x-16,97,32,2,red)
+  rect(x-16,97,32*remaining/span,2,cream)
+ }
+ let {x:bx,y:by,p}=gullPoint(time)
+ if(bird.swatted){
+  let a=(time-bird.swatted)/.85
+  bx=bird.bounceX-dir*150*a;by=37-16*sin(PI*a)
+  if(a<.44){
+   for(let s of [-1,1]){
+    line(gold,2,bird.bounceX+s*4,32,bird.bounceX+s*9,26)
+    line(red,2,bird.bounceX+s*5,39,bird.bounceX+s*13,40)
+   }
+  }
+  dir=-dir
+ }else if(remaining<0){bx+=(100+dir*94-x)*-remaining/.85;by-=13*sin(-remaining*3.5)}
+ c.save();c.translate(bx,by);c.scale(dir,1)
+ c.rotate(bird.swatted?(time-bird.swatted)*9:remaining<0?-.3:.12+p*.35)
+ let flap=remaining>.8?sin(time*13)*6:-4
+ poly(ink,-6,2,-16,-2,-13,4,-5,5)
+ oval(-3,1,9,5,ink);oval(-3,1,8,4,cream)
+ poly(ink,3,1,-5,-9+flap,-16,-10+flap,-10,-3+flap*.6,-4,2)
+ poly('#a3b8c2',1,0,-5,-7+flap,-12,-8+flap,-8,-3+flap*.6,-4,1)
+ oval(5,-2,6,6,ink);oval(5,-2,5,5,cream)
+ poly(ink,8,-2,17,1,12,4,8,3);poly(sun,9,-1,15,1,12,3,9,2)
+ oval(6,-2,1.7,1.6,red);rect(6,-3,1,2,ink)
+ line(ink,1.7,2,-6,8,-3)
+ line(gold,1.6,-4,5,-4,7,-1,7)
+ c.restore()
+}
+function scene(){
+ for(let x of [18,182])for(let y of [10,41,72,103]){
+ flower(x,y)
+ if(y<100)for(let k=6;k<=24;k+=3){rect(x,y+k,1,2,green);if(k%6===0)line(green,2,x,y+k,x+(k%12?4:-4),y+k-3)}
+ }
+ let t=time,b=pos
+ rect(41,103,118,8,wine)
+ for(let x=42;x<158;x+=4){
+ rect(x,103,4,7,red);rect(x,103,4,3,pink)
+ if((x-42)%8===0){rect(x,103,4,3,cream);rect(x,106,4,4,pink)}
+ }
+ rect(40,101,120,2,ink)
+ rect(45,100,110,1,lime)
+ for(let x of [47,58,136,149]){rect(x,101,3,4,lime);rect(x,101,1,3,light)}
+ c.save();c.translate(100+b*43,101);c.rotate(b*.2+sin(t*5)*.021)
+ crate(-19,0);crate(-36,b*3)
+ c.translate(3*b,-36);c.scale(.91,.76);clown(t,b);c.restore()
+ if(abs(b)>.34&&!bird){
+ let s=-Math.sign(b)
+ c.save();c.translate(100-s*2,53);c.scale(s,1)
+ poly(abs(b)>.7?red:teal,0,-2,9,-2,9,-6,16,0,9,6,9,2,0,2);c.restore()
+ }
+ weather()
+ pastryArt()
+ for(let i=0;i<maxHearts;i++)heart(32+i*9,6,i<lives?red:'#bba489')
+ label('Balance for 75s',112,12,9)
+ rect(38,16,124,2,'#b49971');rect(38,16,time/75*124,2,teal)
+ label(Math.ceil(75-time)+'s',154,12,9,teal)
+ let hint='Tap  ←  or  →  to balance'
+ if(wind)hint=wind.dir>0?'Wind →   Tap ←':'Wind ←   Tap →'
+ if(shower&&!wind)hint=shower.slick?'Slippery!':shower.landed?'Clear!':'Grease shower!'
+ if(bird)hint=bird.swatted?'Swatted!':bird.passed?'Missed!':bird.guarded?'Umbrella up!':bird.at-time<=swatWindow?'↑ Pie   •   SPACE Swat!':'↑  Throw a pie!'
+ if(recovery>1.3)hint=hitText
+ label(hint,100,122,10,recovery>1.3||bird?red:wind?teal:ink)
+ if(mode!=='play'){
+ rect(34,39,132,46,ink);rect(35,40,130,44,cream)
+ for(let x=37;x<163;x+=4){rect(x,42,2,1,red);rect(x,81,2,1,red)}
+ label(mode==='won'?'You win!':mode==='pause'?'Paused':'Splat!',100,64,22,mode==='won'?teal:red)
+ label(mode==='pause'?'Press a key to resume':'Press Enter to play again',100,77,9)
+ }
+}
+const maxHearts=5,swatWindow=1.85
+let mode='title',time=0,pos=0,speed=0,lives=maxHearts,recovery=0,last=0,frame=0
+let bird=null,wind=null,hitText='',nextGull=19,nextWind=7
+let swing=null
+let pie=null,shower=null
+function swat(){
+ if(recovery>0||bird?.guarded||bird?.passed)return
+ let ready=bird&&bird.at-time<=swatWindow
+ if(!ready&&swing&&time-swing.start<.42)return
+ let contact=ready?bird.at:time+.23
+ swing={start:time,contact,end:contact+.35,side:bird?-bird.dir:1}
+ if(ready)bird.guarded=true
+}
+function headX(){return 100+59*pos+1.35*sin(time*5)}
+function strike(message){
+ hitText=message;bird=wind=swing=pie=shower=null
+ lives--;recovery=2.7;speed=0
+ if(!lives)mode='lost'
+}
+function paint(){
+
+ c.clearRect(0,0,W,H);c.lineJoin=c.lineCap='round'
+ if(mode==='title')title();else scene()
+ sew()
+}
+function update(dt){
+ time=min(75,time+dt)
+ if(swing&&time>=swing.end)swing=null
+ if(time>=75){mode='won';return}
+ if(recovery>0){recovery=max(0,recovery-dt);pos*=Math.exp(-dt*5);return}
+ let k=max(0,(time-30)/45)
+ if(time>=nextWind&&time<72){
+  wind={start:time,dir:Math.random()<.5?-1:1}
+  nextWind=[7,24,36,43,50,56,62,68].find(t=>t>time)??Infinity
+ }
+ if(time>=nextGull&&time<71.5){
+  let span=time<30?4.1:4.1-.8*k
+  bird={x:headX(),dir:pos>0?1:-1,span,at:time+span}
+  nextGull=[19,33,41,48,54,60,66,71.2].find(t=>t>time)??Infinity
+ }
+ pastryUpdate()
+ if(bird?.guarded&&!bird.passed&&time>=bird.at-.12&&abs(headX()-bird.x)<32){
+  bird.passed=true;bird.swatted=time
+  bird.bounceX=headX()-bird.dir*28
+ }
+ if(bird&&time>=bird.at&&!bird.passed){
+  if(abs(headX()-bird.x)<16){strike('Pecked!');return}
+  bird.passed=true
+ }
+ if(bird&&time>bird.at+.85)bird=null
+ let drift=(.19+.15*k)*Math.tanh(4*cos(.67*time+time*k*.035))+.05*sin(3*time)
+ if(wind){
+  let a=(time-wind.start-1.6)/1.95
+  if(a>=1)wind=null
+  else if(a>0)drift+=wind.dir*(.31+.35*k)*sin(Math.PI*a)
+ }
+ if(shower?.slick)drift+=.13*pos*sin(PI*(time-shower.start-1.45)/1.2)
+ speed+=((drift+(.10+.09*k)*pos)*3.4-4.4*speed)*dt
+ pos+=speed*dt
+ if(abs(pos)>=1)strike('Slipped!')
+}
+function tick(now){
+ frame=0;if(mode!=='play')return
+ if(now-last>=1000/40){
+ update(min(.08,(now-last)/1000));last=now;paint()
+ }
+ if(mode==='play')frame=requestAnimationFrame(tick)
+}
+function input(dir){
+ if(mode!=='play'){
+ if(mode!=='pause'){time=pos=speed=recovery=0;lives=maxHearts;bird=wind=swing=pie=shower=null;nextGull=19;nextWind=7}
+ mode='play';last=performance.now();paint();if(!frame)frame=requestAnimationFrame(tick);return
+ }
+ if(recovery<=0)speed=max(-1.45,min(1.45,speed+dir*.84))
+}
+addEventListener('keydown',e=>{
+ if((e.key===' '||e.key==='ArrowUp')&&mode==='play'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+  e.preventDefault();if(!e.repeat){if(e.key==='ArrowUp')toss();else swat()}return
+ }
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+ let dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
+ if(dir||e.key===' '||e.key==='Enter'||mode==='pause'||mode==='title'){
+ e.preventDefault();if((mode==='won'||mode==='lost')&&dir)return;input(dir)
+ }else if(e.key==='Escape'&&mode==='play'){mode='pause';paint()}
+})
+screenCanvas.onpointerdown=e=>input(e.clientX<innerWidth/2?-1:1)
+addEventListener('blur',()=>{if(mode==='play'){mode='pause';paint()}})
+addEventListener('resize',resize);resize()
+</script></html>
+
+
+

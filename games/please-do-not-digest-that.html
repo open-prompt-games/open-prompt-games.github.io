@@ -1,0 +1,395 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Please Do Not Digest That</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#ffefdb;--dim:#b3a5bc;--pink:#ff8297;--lime:#cef981;--line:#49384f;--blue:#77e6f4}
+body{margin:0;background:#100d17;color:var(--ink);font:16px 'Courier New',monospace;min-height:100svh;display:grid;align-items:center}
+main{width:min(1080px,94vw);margin:24px auto}
+canvas{display:block;width:100%}
+h1{margin:0}
+nav,.flex,footer,.row{display:flex;align-items:center;justify-content:space-between}
+nav{margin:17px 0 20px;color:var(--dim);font-size:14px}
+b,header,.label{font-weight:bold;letter-spacing:1.6px;font-size:14px}
+button{color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+button:focus-visible,button:hover{color:white;outline:1px dashed var(--pink);outline-offset:3px}
+nav button+button{margin-left:18px}
+em{font-style:normal;color:var(--pink)}
+.feed,.shop,.screen{min-width:0}.grid{display:grid;grid-template-columns:1.24fr 1fr;gap:26px}
+.feed{background:#181320;border:1px solid var(--line);display:flex;flex-direction:column}
+header{padding:16px 19px}
+#live{color:var(--lime);font-size:13px}
+.screen{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;background:radial-gradient(#38293e .8px,transparent 1px) center/18px 18px;overflow:hidden}
+#art{max-height:42vh;min-height:275px;object-fit:contain}
+.track{border-top:1px solid var(--line);padding:17px 20px 19px}
+#meter{font-weight:bold;color:var(--blue)}
+#bar{display:flex;gap:3px;margin:12px 0}
+#bar i{flex:1;height:13px;background:#40334a}
+#bar i.on{background:var(--blue)}
+small{font-size:14px;color:var(--dim)}
+.cash{color:var(--lime);font-weight:bold;font-size:40px;line-height:1.15;letter-spacing:-2px}
+#rate{color:var(--lime);font-size:20px}
+.bank{border-bottom:1px solid var(--line);padding:6px 0 12px}
+.bank .flex{margin-top:5px}
+.shop{display:flex;flex-direction:column;gap:9px}
+.shop>.flex{margin:10px 0 4px}
+.row{width:100%;border:1px solid var(--line);background:#1e1726;padding:11px 14px;gap:14px;text-align:left;flex:1}
+.key{display:grid;place-items:center;width:34px;height:34px;border:1px solid #796580;color:#d4bed6;font-size:19px;font-weight:bold}
+.desc{flex:1;font-weight:bold;font-size:17px}
+.desc small{display:block;font-weight:400;margin-top:5px}
+.price{font-weight:bold;color:var(--dim);font-size:17px}
+.ready{border-color:#99ba65;background:#222521}
+.ready .price{color:var(--lime)}
+.ready .key{background:var(--lime);color:#182214;border-color:transparent}
+footer{justify-content:flex-start;gap:20px;border-block:1px solid var(--line);padding:16px 0;margin-top:20px;font-size:15px;line-height:1.4}
+footer b{white-space:nowrap;color:var(--pink)}
+#overlay{position:absolute;inset:0;background:#100d17e8;display:grid;place-content:center;text-align:center;padding:18px;line-height:1.5}
+#overlay[hidden]{display:none}
+h2{font-size:27px;color:var(--blue);margin:0 0 8px}
+#actions button{padding:8px 12px;background:var(--lime);color:#141021;margin:16px 6px 0;font-weight:bold}
+@media(max-width:850px){.grid{gap:14px;grid-template-columns:1fr 1fr}.row{gap:8px;padding:10px 7px}.desc,.price{font-size:15px}.track{padding:13px}.label,b,header{font-size:12px;letter-spacing:1px}small{font-size:13px}}
+@media(max-width:700px){.grid{grid-template-columns:1fr}main{max-width:510px;margin:16px auto}nav{font-size:12px;margin:12px 0}nav b{letter-spacing:0;font-size:11px}nav button+button{margin-left:6px}#art{height:28vh;min-height:190px}header{padding:10px}.shop{gap:6px}.bank{display:flex;align-items:center;justify-content:space-between}.cash{font-size:26px;margin-right:12px}#rate{font-size:16px}.row{padding:7px}.track{padding:10px}footer{gap:10px;font-size:13px}.desc small{margin-top:2px}}
+
+.belch{border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:12px 19px;background:#211726}
+#burp{background:var(--pink);color:#281523;font-weight:bold;padding:10px 12px;min-width:148px;font-size:15px}
+#burp:disabled{background:#49384f;color:#dacbdd;cursor:default}
+.risk{flex:1}
+#heat{color:var(--pink);letter-spacing:0}
+#tube{height:8px;margin:6px 0 3px;background:#49384f;position:relative}
+#tube:after{content:'';position:absolute;left:70%;height:100%;border-left:2px solid var(--ink);top:0}
+#fill{height:100%;background:var(--pink)}
+.risk small{font-size:12px}
+@media(max-width:950px){.belch{padding:10px;gap:10px}#burp{min-width:100px;font-size:13px;padding:10px 6px}#burp span{display:block}.risk b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#art{transform:none!important}}
+
+header{gap:8px;flex-wrap:wrap;padding-block:10px}
+#zap{padding:7px 9px;border:1px solid #62536b;color:#ffe288;font-size:14px;font-weight:bold}
+#zap.hot{background:#ffe288;color:#231628;border-color:#ffe288}
+#zap.jam{background:var(--pink);border-color:var(--pink)}
+@media(max-width:950px){header{font-size:11px;letter-spacing:0}#zap{font-size:12px;padding:6px}#live{display:none}}
+
+#antacid{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;padding:10px 19px;border-top:1px dashed var(--line);font-size:14px;color:var(--blue);background:#16222c}
+#antacid:disabled{background:#1b1723;color:var(--dim);cursor:default}
+#antacid strong{letter-spacing:1px}
+@media(max-width:950px){#antacid{padding:9px 10px;font-size:12px}#antacid strong{letter-spacing:0}}
+</style></head>
+<body><main>
+<h1><canvas id="title" width="2160" height="144" aria-label="Please Do Not Digest That">Please Do Not Digest That</canvas></h1>
+<nav><b>AN IDLE GUT BUSINESS</b><div><button id="pause"><em>[P]</em> Pause</button><button id="reset"><em>[R]</em> Restart</button></div></nav>
+<div class="grid">
+<section class="feed">
+<header class="flex"><span>STOMACH CAM</span><button id="zap">[C] ZAP JUNK</button><span id="live">* LIVE</span></header>
+<div class="screen"><canvas id="art" width="1120" height="660" aria-label="A blue glass marble bobbing in a stomach full of acid"></canvas>
+<div id="overlay" hidden><h2 id="heading"></h2><div id="message"></div><div id="actions"></div></div></div>
+<div class="belch"><button id="burp">[SPACE] BURP</button>
+<div class="risk"><div class="flex"><b>ULCER</b><b id="heat"></b></div>
+<div id="tube"><div id="fill"></div></div><small id="warning"></small></div></div>
+<button id="antacid" title="Reset ulcer and cancel half pay for 10% of banked cash"><strong>[B] ANTACID FIZZ</strong><span>Reset ulcer</span><span id="fee">10% of bank</span></button>
+<div class="track"><div class="flex"><b>MARBLE TRANSIT</b><span id="meter"></span></div><div id="bar"></div><small>Earn $4,000 total to pass the marble.</small></div>
+</section>
+<section class="shop" id="shop">
+<div class="bank"><span class="label">GUT BUCKS</span><div class="flex"><span class="cash" id="money"></span><span id="rate"></span></div></div>
+<div class="flex"><b>RANCID UPGRADES</b><small>Press 1-5 to buy</small></div>
+</section></div>
+<footer><b>GUT LOG &gt;</b><span id="log" role="status"></span></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const letters={P:[30,17,17,30,16,16,16],L:[16,16,16,16,16,16,31],E:[31,16,16,30,16,16,31],A:[14,17,17,31,17,17,17],S:[15,16,16,14,1,1,30],D:[30,17,17,17,17,17,30],O:[14,17,17,17,17,17,14],N:[17,25,25,21,19,19,17],T:[31,4,4,4,4,4,4],I:[31,4,4,4,4,4,31],G:[14,17,16,23,17,17,14],H:[17,17,17,31,17,17,17]};
+const title=el('title').getContext('2d');
+title.font='bold 17px Courier New';title.textBaseline='middle';
+for(let layer=1;layer>=0;layer--){
+let x=2;
+for(const [i,ch] of [...'PLEASE DO NOT DIGEST THAT'].entries()){
+if(ch===' '){x+=44;continue}
+title.fillStyle=layer?'#78364f':i<14?'#ffeed9':'#ff8297';
+letters[ch].forEach((bits,y)=>{for(let j=0;j<5;j++)if(bits&(16>>j))title.fillText('##',x+j*16,y*19+12+layer*7,16)});
+x+=95;
+}}
+const ctx=el('art').getContext('2d');ctx.scale(2,2);
+ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 12px Courier New';
+// Sample the stomach wall into a grid of printable characters.
+let path=[[220,-20]];
+function curve(a,b,c,d,e,f){
+let [x,y]=path.at(-1);
+for(let n=1;n<=24;n++){let t=n/24,u=1-t;path.push([x*u**3+3*a*t*u*u+3*c*t*t*u+e*t**3,y*u**3+3*b*t*u*u+3*d*t*t*u+f*t**3])}}
+curve(218,50,239,100,286,65);
+curve(390,-22,499,80,453,190);
+curve(425,274,333,325,234,281);
+curve(184,258,150,214,129,255);
+curve(120,270,131,300,145,339);
+curve(125,358,101,356,83,345);
+curve(30,214,100,148,177,177);
+curve(227,195,247,162,210,129);
+curve(163,92,166,43,166,-20);
+let cells=[];
+for(let y=6;y<330;y+=10)for(let x=4;x<560;x+=7){
+let inside=false,dist=999;
+for(let i=1;i<path.length;i++){
+let [a,b]=path[i-1],[c,d]=path[i];
+if((b>y)!=(d>y)&&x<a+(c-a)*(y-b)/(d-b))inside=!inside;
+dist=Math.min(dist,Math.hypot(x-c,y-d))}
+if(inside||dist<4)cells.push([x,y,dist,Math.random()])}
+const pick=(s,v)=>s[Math.floor(v*s.length)%s.length];
+function glyph(x,y,ch,color){ctx.fillStyle=color;ctx.fillText(ch,x,y)}
+function draw(t,done){
+ctx.clearRect(0,0,560,330);
+let wave=x=>162+5*Math.sin(x*.045+t*2)+3*Math.cos(t*3+x*.07);
+for(let [x,y,d,v] of cells){
+let edge=d+3*Math.sin(y*.08+x*.04+t*2),ch,col;
+if(edge<7){ch=pick('@#',v);col='#ffc0a5'}
+else if(edge<17){ch=pick('MW8#%',v);col='#ff8393'}
+else if(edge<26){ch=pick('xoa%*',v);col='#db506f'}
+else if(edge<35){ch=pick(':;i+o',v);col='#933751'}
+else if(y>wave(x)&&x>160){
+let depth=y-wave(x);
+ch=depth<10?pick('~~=o',v):pick('..:;ox+,  ',v);
+col=depth<10?'#e4ff8c':depth<25?'#aeda4c':v>.75?'#8aa835':'#52632b';
+}else{ch=pick(' . : .  ,',v);col='#6e314e'}
+glyph(x,y,ch,col)}
+for(let i=0;i<15;i++){
+let x=268+(i*47)%144+4*Math.sin(t+i),y=222-(t*(12+i%5*4)+i*31)%125;
+glyph(x,y,pick('oO.',i*.417),y<wave(x)?'#bedc69':'#d7f870')}
+if(!done){
+let cx=342+10*Math.sin(t*.84),cy=151+5*Math.cos(t*1.7);
+for(let j=-4;j<=4;j++)for(let i=-6;i<=6;i++){
+let x=i*7,y=j*10,r=Math.hypot(x,y);
+if(r>42)continue;
+let shine=Math.hypot(x+14,y+16)<11,swirl=Math.abs(y-x*.65-9*Math.sin(x*.08+t))<8;
+glyph(cx+x,cy+y,shine?'@':r>35?'#':swirl?'%':x+y<0?'o':'+',shine?'white':r>35?'#a9faff':swirl?'#62ebff':x+y<0?'#29bde9':'#3372be')}
+glyph(cx+41,cy-36,'+','#fff');glyph(cx-43,cy-23,'*','#92e9ff')}
+for(let x of [18,542])for(let y of [15,315])glyph(x,y,'+','#927493');
+}
+const stock=[
+['Sour Spit',8,1,'My mouth tastes like a pocket full of pennies.'],
+['Burp Turbine',38,5,'The curtains moved. The window is shut.'],
+['Bile Brewery',135,20,'A fine vintage. Bottled six minutes ago.'],
+['Mucus Mill',420,70,'The mill is running. So is my nose.'],
+['Colon Consortium',750,210,'The board has passed a motion.']];
+const key='marble-gut-v1',goal=4000;
+const fresh=()=>({debris:null,delay:5+Math.random()*3,clog:0,active:0,ulcer:0,lock:0,wait:0,cash:8,total:0,levels:[0,0,0,0,0],paused:false,last:Date.now(),log:'I was six. I swallowed a marble. My sister cried.'});
+let s=fresh(),confirming=false,mode='',time=0,lastPaint=0;
+try{let old=JSON.parse(localStorage.getItem(key));if(old&&old.levels?.length===5&&Number.isFinite(old.cash)&&Number.isFinite(old.total)&&Number.isFinite(old.last))s={...s,...old}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
+const fmt=n=>'$'+Math.floor(n).toLocaleString('en-US');
+const rate=()=>stock.reduce((r,a,i)=>r+a[2]*s.levels[i],1);
+const cost=i=>Math.ceil(stock[i][1]*1.65**s.levels[i]);
+let burst=null,flash=null,fizz=null;
+const feeText=amount=>amount>0&&amount<.005?'<$0.01':'$'+amount.toFixed(2);
+function antacid(){
+tick();
+if(mode||s.total>=goal||(!s.ulcer&&!s.lock))return;
+let fee=s.cash/10;
+s.cash-=fee;
+s.ulcer=0;s.lock=0;
+fizz=time;
+s.log='Fssssst! Ulcer cleared. Antacid cost '+feeText(fee)+' (10% of bank).';
+render();save()}
+el('antacid').onclick=antacid;
+function drawFizz(){
+if(fizz===null)return;
+let t=time-fizz;
+if(t>=1.35){fizz=null;return}
+ctx.save();
+ctx.font='bold 17px Courier New';
+ctx.shadowColor='#172135';ctx.shadowBlur=4;
+ctx.globalAlpha=Math.min(1,(1.35-t)*3);
+for(let i=0;i<38;i++){
+let a=t-(i%8)*.055;
+if(a<0)continue;
+let x=251+(i*59)%157+6*Math.sin(a*8+i),y=210+(i%5)*6-a*(98+i%7*13);
+if(y>12)glyph(x,y,'o.O*'[i%4],i%3?'#77e6f4':'#ffffff')}
+ctx.font='bold 22px Courier New';
+glyph(345,117-43*t,'* FIZZZ *','#dcfbff');
+ctx.restore()}
+const junk=[
+['Tin can',['.===.','|###|',"'==='"]],
+['Old key',['(@)',' ||',' |E']],
+['Loose screw',['[===]',' /=/ ','  V  ']],
+['Fish bone',[' /|/ ','<===<',' /|/ ']],
+['Bottle cap',[' .-. ','(POP)',' ~~~ ']],
+['Dead battery',[' + ','[=]','[-]']]
+];
+const loot=()=>Math.min(goal-s.total,Math.max(5,rate()*2));
+function advanceJunk(dt){
+if(document.hidden||s.clog||dt>0.6)return;
+s.active+=dt;
+if(!s.debris){
+s.delay-=dt;
+if(s.delay<=0){
+let span=7-Math.min(2.5,Math.max(0,s.active-30)/22);
+s.debris={id:Math.floor(Math.random()*junk.length),left:span,span};
+s.log=junk[s.debris.id][0]+' incoming! Press C before it blocks your income.'}
+}else{
+s.debris.left-=dt;
+if(s.debris.left<=0){
+s.debris.left=0;s.clog=4;
+s.log='Clogged! Press C to clear it or wait 4 seconds.'}
+}}
+function clearJunk(){
+s.debris=null;s.clog=0;
+s.delay=7+Math.random()*4-Math.min(3,Math.max(0,s.active-30)/18)}
+function position(){
+let p=1-s.debris.left/s.debris.span;
+return [193+69*p*p+3*Math.sin(p*10),21+132*p]}
+function zap(){
+tick();
+if(mode||!s.debris||s.total>=goal)return;
+let bonus=s.clog?0:loot();
+flash={start:time,xy:position(),bonus};
+s.log=bonus?junk[s.debris.id][0]+' vaporized! +'+fmt(bonus)+' in scrap.':'Clog cleared! Back in business.';
+clearJunk();credit(bonus);render();save()}
+el('zap').onclick=zap;
+function drawJunk(){
+let b=el('zap'),d=s.debris;
+b.disabled=!!mode||!d;
+b.className=d&&!mode?(s.clog?'hot jam':'hot'):'';
+b.textContent=mode||!d?'[C] ZAP JUNK':s.clog?'[C] UNCLOG '+Math.ceil(s.clog)+'s':'[C] ZAP +'+fmt(loot())+' / '+Math.ceil(d.left)+'s';
+if(mode)return;
+ctx.save();ctx.shadowColor='#100d17';ctx.shadowBlur=6;
+ctx.font='bold 17px Courier New';
+if(d){
+let [x,y]=position(),color=s.clog||d.left<2?'#ff8297':'#ffe288';
+junk[d.id][1].forEach((line,i)=>glyph(x,y+(i-1)*14,line,color));
+glyph(x-81,y,'[C] >>>',color);
+glyph(417,28,s.clog?'!! CLOGGED !!':junk[d.id][0].toUpperCase(),color)}
+if(flash&&time-flash.start<.85){
+let t=time-flash.start,[x,y]=flash.xy;
+ctx.globalAlpha=Math.min(1,(.85-t)*3);
+if(t<.24)for(let i=0;i<22;i++)glyph(x+(510-x)*i/22,y+(300-y)*i/22+Math.sin(i*12.3+t*90)*8,'#','#77e6f4');
+for(let i=0;i<12;i++)glyph(x+Math.cos(i*2.4)*105*t,y+Math.sin(i*2.4)*105*t,i%2?'*':'$','#ffe288');
+ctx.font='bold 23px Courier New';
+glyph(x+93,Math.max(25,y-58*t),flash.bonus?'+'+fmt(flash.bonus):'CLEAR!','#cef981')}
+ctx.restore()}
+const reward=()=>Math.ceil(rate()*1.25);
+function burp(){
+tick();
+if(mode||s.lock||s.wait||s.total>=goal)return;
+let bonus=Math.min(reward(),goal-s.total);
+burst={start:time,bonus};
+s.wait=1;s.ulcer=Math.min(100,s.ulcer+30);
+s.log='BUUURP! +'+fmt(bonus)+'. My sister opened a window.';
+if(s.ulcer===100){s.lock=8;s.log='Ulcer! Half pay and no burping for 8 seconds.'}
+credit(bonus);render();save()}
+el('burp').onclick=burp;
+function effects(){
+let age=burst?time-burst.start:10;
+let kick=9*Math.max(0,1-age/.42);
+el('art').style.transform=kick?'translate('+kick*Math.cos(age*111)+'px,'+kick*Math.sin(age*86)+'px)':'';
+if(age>1.15)return;
+ctx.save();ctx.globalAlpha=Math.min(1,(1.15-age)*4);
+ctx.font='bold 21px Courier New';ctx.shadowColor='#100d17';ctx.shadowBlur=5;
+for(let i=0;i<17;i++){
+let x=320+(i-8)*age*33,y=165-(160+(i*47)%180)*age+265*age*age;
+glyph(x,y,'$',i%3?'#cef981':'#ffefdb')}
+ctx.font='bold 29px Courier New';
+glyph(313,115-68*age,'+'+fmt(burst.bonus),'#cef981');ctx.restore()}
+function tick(){
+let now=Date.now(),dt=Math.max(0,now-s.last)/1000;s.last=now;
+if(s.paused||confirming||s.total>=goal)return;
+time+=dt;
+let docked=Math.min(s.lock,dt);
+s.wait=Math.max(0,s.wait-dt);
+s.lock=Math.max(0,s.lock-dt);
+s.ulcer=Math.max(0,s.ulcer-12.5*docked-4*(dt-docked));
+if(docked&&!s.lock){s.ulcer=0;s.log='Ulcer settled. Full pay restored.'}
+let blocked=Math.min(s.clog,dt);
+if(s.clog){
+s.clog=Math.max(0,s.clog-dt);
+if(!s.clog){clearJunk();s.log='The clog passed. Income restored.'}
+}else advanceJunk(dt);
+credit(rate()*(dt-blocked-Math.max(0,docked-blocked)/2))}
+function credit(amount){
+let gain=Math.min(goal-s.total,amount);s.cash+=gain;s.total+=gain;
+if(s.total>=goal){s.log='My sister stopped crying. She let me keep the marble.';save()}
+}
+function buy(i){
+tick();if(s.paused||confirming||s.total>=goal)return;
+let p=cost(i);
+if(s.cash>=p){s.cash-=p;s.levels[i]++;s.log=stock[i][3]}
+else s.log='Need '+fmt(Math.ceil(p-s.cash))+' more for '+stock[i][0]+'.';
+render();save()}
+const buttons=stock.map(([name,p,r],i)=>{
+let button=document.createElement('button');button.className='row';
+button.innerHTML='<span class="key">'+(i+1)+'</span><span class="desc">'+name+'<small>+'+fmt(r)+'/sec &nbsp; Lv <span id="lv'+i+'"></span></small></span><span class="price" id="price'+i+'"></span>';
+button.onclick=()=>buy(i);el('shop').append(button);return button});
+for(let i=0;i<40;i++)el('bar').append(document.createElement('i'));
+function control(action){
+tick();
+if(action==='new'){s=fresh();burst=null;flash=null;fizz=null;time=0;confirming=false}
+else if(action==='reset')confirming=!confirming;
+else if(confirming)confirming=false;
+else if(s.total<goal)s.paused=!s.paused;
+render();save()}
+function panel(next){
+if(next===mode)return;mode=next;
+el('overlay').hidden=!mode;el('actions').replaceChildren();
+function option(label,action){let b=document.createElement('button');b.textContent=label;b.onclick=()=>control(action);el('actions').append(b)}
+if(mode==='reset'){
+el('heading').textContent='Start over?';el('message').textContent='This clears your cash and upgrades.';
+option('[Y] Restart','new');option('[N] Cancel','reset')}
+if(mode==='pause'){
+el('heading').textContent='Gut on pause';el('message').textContent='The marble can wait.';option('[P] Resume','pause')}
+if(mode==='win'){
+el('heading').textContent='MARBLE PASSED!';el('message').textContent='You win. $4,000 earned, one marble recovered intact.';option('[R] Play again','new')}
+}
+function render(){
+let won=s.total>=goal;
+panel(confirming?'reset':won?'win':s.paused?'pause':'');
+el('live').textContent=mode?mode==='win'?'* CLEAR':'|| PAUSED':'* LIVE';
+el('pause').innerHTML='<em>[P]</em> '+(s.paused?'Resume':'Pause');
+el('pause').disabled=won||confirming;
+el('money').textContent=fmt(s.cash);let income=mode||s.clog?0:rate()/(s.lock?2:1);
+el('rate').textContent='+'+fmt(income)+(income%1?'.50':'')+'/sec';
+el('rate').style.color=s.lock||s.clog?'var(--pink)':'';
+el('burp').disabled=!!(mode||s.lock||s.wait);
+el('burp').innerHTML='[SPACE] <span>'+(s.lock?'LOCKED':s.wait?'...':'BURP +'+fmt(Math.min(reward(),goal-s.total)))+'</span>';
+el('antacid').disabled=!!mode||(!s.ulcer&&!s.lock);
+el('fee').textContent='10% of bank ('+feeText(s.cash/10)+')';
+el('heat').textContent=s.lock?'HALF PAY '+Math.ceil(s.lock)+'s':Math.ceil(s.ulcer)+'%';
+el('fill').style.width=s.ulcer+'%';
+el('warning').textContent=s.lock?'Press B to end half pay now.':s.ulcer>=70?'Next burp halves pay for 8s!':'+30% per burp. Full = half pay for 8s.';
+el('meter').textContent=fmt(s.total)+' / $4,000';
+Array.from(el('bar').children).forEach((a,i)=>a.className=i<Math.floor(s.total/100)?'on':'');
+el('log').textContent=s.log;
+buttons.forEach((b,i)=>{b.disabled=!!mode;b.className='row'+(s.cash>=cost(i)&&!mode?' ready':'');el('lv'+i).textContent=s.levels[i];el('price'+i).textContent=fmt(cost(i))});
+draw(time,won);effects();drawFizz();drawJunk()}
+el('pause').onclick=()=>control('pause');
+el('reset').onclick=()=>control(s.total>=goal?'new':'reset');
+window.addEventListener('keydown',e=>{
+if(e.key===' '&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+e.preventDefault();if(!e.repeat)burp();return}
+if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+let k=e.key.toLowerCase();if(k==='b'){antacid();return}if(k==='c'){zap();return}
+if(/^[1-5]$/.test(k))buy(+k-1);
+else if(k==='r')el('reset').click();
+else if(confirming&&k==='y')control('new');
+else if(confirming&&(k==='n'||k==='escape'))control('reset');
+else if(k==='p'&&!confirming)control('pause')});
+function frame(now){if(now-lastPaint>=(fizz!==null||(flash&&time-flash.start<.85)||(burst&&time-burst.start<1.2)?16:s.debris?40:90)){lastPaint=now;tick();if(!mode)render()}requestAnimationFrame(frame)}
+window.addEventListener('pagehide',()=>{tick();save()});
+setInterval(save,1000);tick();render();requestAnimationFrame(frame);
+</script>
+</body></html>
+
+
+

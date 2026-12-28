@@ -1,0 +1,472 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadcast</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4efdf;color:#161d27;font-family:Arial,sans-serif;--ink:#161d27;--paper:#fff9e9;--yellow:#ffcc42;--red:#ed4935}
+main{width:min(94%,1320px);margin:auto;padding-bottom:24px}header,.row,.controls,.brand,.score,.top,.handTitle,.deck,.person,.choice{display:flex;align-items:center}
+header,.top,.handTitle{justify-content:space-between}header{height:clamp(78px,11vh,112px)}
+.brand{font-size:clamp(36px,4.2vw,64px);font-weight:1000;letter-spacing:-.075em;gap:.22em}.brand svg{width:1.04em}
+button{color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #498efa;outline-offset:3px}
+.controls{gap:20px;font-size:15px;font-weight:bold}.choice{gap:3px}.choice span{margin-right:8px}
+.choice button,.outline{border:2px solid;border-radius:40px;height:38px;min-width:38px}
+.choice button{border-color:transparent}.choice .active,.controls button:hover,.outline:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.outline{padding:0 16px}.reset{font-size:23px;padding:0}
+.board{position:relative;isolation:isolate;border-radius:22px;background-color:#17212e;background-image:radial-gradient(#ffffff15 1px,transparent 1px);background-size:18px 18px;color:var(--paper);overflow:hidden;height:clamp(365px,51vh,580px);--card:min(11vw,17vh,164px)}
+.map{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.top{position:absolute;inset:22px 26px auto}.label,.top,.tag,.name,.bonus,.small{font:bold 14px 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
+.live{display:flex;align-items:center;gap:8px;background:#ff5143;color:#151c27;padding:6px 11px;border-radius:5px;font:bold 14px Arial;letter-spacing:.06em}.live:before{content:'';width:10px;height:10px;background:currentColor;border-radius:100%}
+.wave{display:flex;align-items:center;gap:3px;margin-left:12px}.wave i{background:#ff5646;width:3px;border-radius:3px;animation:pulse .85s alternate infinite}
+@keyframes pulse{to{transform:scaleY(.35)}}
+.person{position:absolute;left:50%;transform:translateX(-50%);top:5%;gap:16px;width:max-content;max-width:60%}.portrait{width:clamp(76px,10.8vh,118px);flex:none}.tag{color:var(--yellow);font-size:13px;margin-bottom:5px}
+#speech{font-weight:bold;font-size:clamp(18px,1.65vw,26px);letter-spacing:-.035em}#speech b{color:var(--yellow)}
+.table{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2.2vw}
+.slot,.card,.back{width:var(--card);aspect-ratio: .738;border-radius:13px}
+.slot{display:grid;place-items:center}.empty{border:2px dashed #ffffff75;color:#fffae7ad;text-align:center;background:#ffffff06;font-size:14px;font-weight:bold}.plus{font:36px Arial;display:block;margin-bottom:6px}
+.vs{font-size:clamp(20px,2vw,34px);font-weight:1000;letter-spacing:-.07em;font-style:italic}
+.back{background:#17212e;overflow:hidden;border:5px solid var(--paper);box-shadow:0 5px #090f17;transform:rotate(5deg)}.back svg{width:100%;height:100%;display:block}
+.score{position:absolute;top:55%;transform:translate(-50%,-50%);flex-direction:column;left:21%}.score.boss{left:79%}.score strong{font-size:clamp(58px,8vh,92px);letter-spacing:-.06em;line-height:1.12}
+.stops{display:flex;gap:7px;position:relative;color:#4cd5bd}.boss .stops{color:#ff644e}.stops:before{content:'';position:absolute;top:5px;left:0;right:0;height:3px;background:currentColor}.stops i{position:relative;width:13px;height:13px;border:3px solid;border-radius:50%;background:#17212e}.stops i.won{background:currentColor}
+#status{position:absolute;bottom:5%;width:100%;text-align:center;font-size:16px;font-weight:bold}
+.next{background:var(--yellow);color:var(--ink);padding:11px 22px;border-radius:30px;font-weight:bold;margin-left:16px}
+.handTitle{margin:clamp(16px,2.7vh,32px) 0 17px}.handTitle h2{margin:0;font-size:clamp(22px,2vw,32px);letter-spacing:-.05em}.bonus{display:flex;align-items:center;gap:8px;letter-spacing:.02em}
+.dot{display:inline-grid;place-items:center;width:1.65em;height:1.65em;border-radius:50%;background:var(--color);color:white;font:bold 16px Arial}
+.deck{gap:1.4%;justify-content:center;--card:min(14.1%,19vh,185px)}
+.card{position:relative;background:var(--paper);color:var(--color);border:2.5px solid var(--ink);box-shadow:0 5px var(--ink);overflow:hidden;transition:transform .15s;flex:none;container-type:inline-size}
+button.card:hover:enabled,button.card:focus-visible{transform:translateY(-9px) rotate(-1deg)}
+.card svg{position:absolute;inset:20% 0 auto;width:100%;height:64%}.rank{position:absolute;top:3%;left:7%;font:bold 29cqw/.98 Arial;letter-spacing:-.08em}.card .dot{position:absolute;right:7%;top:6%;font-size:11cqw}.name{position:absolute;bottom:5%;left:0;right:0;text-align:center;font-size:9cqw;color:var(--ink);letter-spacing:.055em}
+.card.hot{background:#fff4c9}.boost{position:absolute;top:6%;left:37%;background:var(--yellow);color:var(--ink);font:bold 10cqw Arial;padding:2px 4px;border-radius:5px}
+.slot .card{width:100%;animation:flip .3s ease-out}@keyframes flip{from{transform:rotateY(85deg)}}
+.or{font:bold 14px monospace;opacity:.65}.call{width:16%;display:grid;gap:10px;text-align:center}.call button{background:var(--yellow);border:2px solid;border-radius:13px;box-shadow:0 5px;font-size:clamp(16px,1.5vw,24px);font-weight:900;letter-spacing:-.04em;padding:15px 3px}.call button:hover:enabled,.next:hover{background:#ffdf77}.call small{font-size:14px;line-height:1.35;margin-top:5px}
+button:disabled{cursor:default;opacity:.65}
+dialog{background:var(--paper);color:var(--ink);border:3px solid;border-radius:18px;padding:28px;width:min(92%,480px);box-shadow:0 7px}dialog::backdrop{background:#101924bb}dialog h2{margin:0;letter-spacing:-.05em;font-size:30px}dialog p{line-height:1.5}dialog .next{border:2px solid}
+@media(max-width:850px){.controls{gap:7px}.choice span{display:none}.board{--card:14vw}.score{left:17%}.boss.score{left:83%}.map{opacity:.55}.stops{gap:3px}.deck{--card:14.5%}.call small{font-size:12px}.wave{display:none}}
+@media(max-width:650px){header{height:auto;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px}.brand{font-size:38px}.controls{width:100%;justify-content:space-between;font-size:13px}.choice span{display:inline;margin:0}.choice button,.outline{min-width:31px;height:31px}.outline{padding:0 9px}.board{height:380px;--card:min(22vw,112px)}.top{inset:12px 14px auto;font-size:12px}.live{font-size:11px;padding:4px 7px}.person{max-width:94%;top:11%;gap:9px}.portrait{width:61px}#speech{font-size:16px}.tag,.label{font-size:11px}.table{top:55%;gap:2vw}.score{left:10%;top:55%}.boss.score{left:90%}.score strong{font-size:40px}.stops{gap:2px}.stops i{width:8px;height:8px;border-width:2px}.stops:before{top:3px;height:2px}.map{opacity:.23}.empty{font-size:12px}.slot,.back,.card{border-radius:8px}#status{font-size:14px;padding:0 12px;bottom:4%}.next{display:block;margin:7px auto 0;padding:8px 18px}.handTitle{margin:15px 0}.handTitle h2{font-size:19px}.bonus{font-size:11px;gap:4px}.deck{flex-wrap:wrap;--card:18.8%;gap:1.5%}.or{display:none}.call{width:100%;display:flex;align-items:center;justify-content:center;margin-top:21px}.call button{padding:11px 20px}.card{box-shadow:0 3px var(--ink);border-width:2px}.boost{padding:1px}.call small{max-width:140px}.back{border-width:3px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wild{display:grid;place-items:center;gap:.26em;width:clamp(72px,7vw,100px);padding:.55em 0;position:relative;background:var(--yellow);border:2px solid ivory;box-shadow:0 4px 0 #070e17;border-radius:8px;color:#141b25;font:bold clamp(10px,.91vw,13px) Arial;text-transform:uppercase;transform:rotate(-6deg)}
+.wild:before,.wild:after{content:"";height:.55em;width:100%;background:repeating-linear-gradient(130deg,#141b25 0 5px,transparent 5px 10px)}
+.wild .dot{font-size:1.75em;border:2px solid white}
+.wild.slam{animation:slam .62s cubic-bezier(.15,.83,.3,1)}
+@keyframes slam{0%{transform:translate(12vw,-28vh) rotate(34deg) scale(2)}65%{transform:rotate(-9deg) scale(.93)}80%{transform:rotate(-4deg) scale(1.09)}}
+.table:has(.wild){gap:1.3vw}
+.card.locked:disabled{opacity:1;background:#c9c7bc;color:#555}
+.locked:after{content:"× CLOSED";position:absolute;inset:40% -12% auto;transform:rotate(-14deg);font:bold 12cqw Arial;padding:6% 0;background:#17212e;color:var(--yellow);border-block:3px solid var(--yellow)}
+#map .cut{opacity:.28;filter:grayscale(1)}#map .cut path{stroke-dasharray:13 9}
+@media(max-width:650px){.wild{width:16vw;font-size:clamp(8px,2.55vw,11px)}.bonus{flex-wrap:wrap;justify-content:end;max-width:54%}.handTitle h2{flex-shrink:0}}
+
+#sound{font:bold 12px Arial;color:var(--paper);margin-left:10px;padding:5px;border-bottom:1px dotted}
+#sweat{display:none;fill:#59e5ff;stroke:#11283a;stroke-width:1.9}
+#sweat.on{display:block}
+#sweat path{animation:drip 1.15s ease-in infinite}
+#sweat path+path{animation-delay:-.64s}
+@keyframes drip{0%{transform:translateY(-5px)}80%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+#transfer{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:14px;border:2px solid;border-radius:8px;padding:5px 12px;background:#a5f4ed;box-shadow:0 3px var(--ink)}
+#transfer:enabled:hover{background:#5ff7e2;transform:translateY(-2px)}
+#transfer:disabled{background:transparent;opacity:.63}
+#transfer svg{height:28px;width:23px}
+#transfer strong{font:bold 16px monospace}
+.wild.restored{background:#67efda}
+@media(max-width:760px){.handTitle{flex-wrap:wrap;row-gap:11px}#transfer{order:3;justify-content:center;width:100%}#sound{margin:0 0 0 5px;padding:2px;font-size:11px}}
+
+#tower:not([hidden]){display:flex;align-items:center;gap:14px;background:#401c21;color:var(--paper);border-radius:13px;padding:10px 18px;margin-top:12px;border:2px solid #ec5038}
+#tower svg{width:53px;flex:none;color:#ff765a}
+#tower b{display:block;color:#ff987c;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+#towerInfo{flex:1;font-size:15px;line-height:1.4}
+#clock{font:bold 30px monospace;color:#ffcb43}
+#wire{height:5px;margin-top:6px;border-radius:4px;background:#ffffff30}
+#burn{height:100%;border-radius:4px;background:#ff794e;transform-origin:left;transition:transform .1s linear}
+#tower.safe{background:#113931;border-color:#32b598}
+#tower.safe :is(b,svg,#clock){color:#78ffce}
+#tower.urgent #clock{color:#ff8266;animation:alarm .45s alternate infinite}
+@keyframes alarm{to{transform:scale(1.09)}}
+.card.defuse:enabled{outline:4px solid #0282ff;outline-offset:2px}
+.card.defuse:after{content:"DISARM";position:absolute;left:0;right:0;bottom:15%;background:#1264be;color:white;font:bold 10cqw Arial;padding:2%}
+.card.fried:disabled{background:#392e30;color:#ff9d67;opacity:1}
+.fried .name{color:#ffb996}
+@media(max-width:650px){#tower:not([hidden]){padding:9px;gap:7px}#tower svg{width:32px}#towerInfo,#tower b{font-size:12px}#clock{font-size:19px}.card.defuse:enabled{outline-width:2px;outline-offset:1px}}
+
+.tools{display:flex;gap:12px}
+#splice,#fire,#cancelSplice{border:2px solid var(--ink);border-radius:8px;font-size:14px;font-weight:bold;padding:7px 12px;background:var(--yellow);box-shadow:0 3px var(--ink)}
+#splice:disabled{background:transparent}
+kbd{font: bold 12px monospace;border:1px solid;border-radius:4px;padding:2px 4px;margin-right:5px}
+#mix:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px;border-radius:10px;background:var(--ink);color:var(--paper);margin:0 0 20px;font-weight:bold;font-size:15px}
+#fire,#cancelSplice{color:var(--ink);border:none;box-shadow:none}
+#cancelSplice{background:var(--paper)}
+.card[data-picked="yes"]{background:#ffdf71;transform:translateY(-7px);box-shadow:0 6px var(--ink)}
+.card.fused{background:#ffdf71;color:var(--ink)}
+.card.fused .rank{font-size:24cqw}
+@media(max-width:1020px){.handTitle{flex-wrap:wrap;row-gap:11px}.tools{order:3;width:100%;justify-content:center}.tools #transfer{width:auto;order:0}}
+@media(max-width:570px){kbd{display:none}.tools #transfer,#splice{flex:1;padding:5px;font-size:12px;gap:3px}.tools #transfer svg{width:18px}#mix{font-size:13px}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 64 58" fill="none" stroke="#ed4935" stroke-width="5" stroke-linecap="round"><path d="M12 5Q-4 22 12 39M52 5Q68 22 52 39M20 12Q11 22 20 32M44 12Q53 22 44 32M20 55L32 22 44 55M25 45H39"/><circle cx="32" cy="22" r="5" fill="#ed4935"/></svg>Broadcast</div>
+<div class="controls"><div class="choice"><span>Players</span><button>1</button><button>2</button><button>3</button></div><button class="outline" id="help">How to play</button><button class="outline reset" id="reset" aria-label="Restart" title="Restart">↻</button></div></header>
+<section class="board">
+<svg class="map" viewBox="0 0 1200 460" preserveAspectRatio="none" aria-hidden="true" id="map"></svg>
+<div class="top"><div class="row"><span class="live">ON AIR</span><span class="wave" id="wave"></span><button id="sound" aria-pressed="true">Sound on</button></div><span id="round"></span></div>
+<div class="person"><svg class="portrait" viewBox="0 0 110 110" stroke="#101924" stroke-width="3.5" stroke-linejoin="round" fill="#101924" aria-hidden="true">
+<circle cx="55" cy="55" r="52" fill="#ffca42" stroke="#fff9e9"/><clipPath id="crop"><circle cx="55" cy="55" r="52"/></clipPath><g clip-path="url(#crop)">
+<path d="M9 115L16 91Q19 84 44 78L79 80Q98 85 104 115" fill="#4179c1"/><path d="M37 78L60 112 77 79" fill="white"/><path d="M53 88L64 88 60 95 64 110H55L57 95Z" fill="#ff503c"/>
+<path d="M32 41L39 75 55 87 76 82 88 63 81 30 55 22Z" fill="#ffb37d"/>
+<path d="M36 63L22 40 14 33 26 31 18 18Q38 22 53 13Q85 0 92 25L84 34 79 25Q71 36 42 36L40 58Z"/>
+<path d="M29 26Q57 26 71 16" stroke="#527592" fill="none"/>
+<path d="M40 43L63 46 61 54Q46 62 40 43M70 45L90 39 85 52Q74 58 70 45M61 47L72 46"/>
+<path d="M68 49L75 60 67 61" fill="none"/><path d="M50 64Q66 70 80 62Q71 84 50 64" fill="white" stroke-width="2.5"/>
+<path d="M25 56Q9 18 49 9Q77 3 86 23" fill="none" stroke-width="6"/><rect x="18" y="42" width="18" height="28" rx="8" fill="#ee4936"/><path d="M26 61Q25 81 52 78" fill="none"/><rect x="46" y="74" width="13" height="7" rx="3"/></g><g id="sweat"><path d="M37 39Q23 55 36 56Q46 56 37 39Z"/><path d="M93 27Q81 42 92 43Q102 43 93 27Z"/></g></svg>
+<div><div class="tag">Station boss</div><div id="speech" aria-live="polite"></div></div></div>
+<div class="score"><span class="label" id="crew"></span><strong id="ours"></strong><div class="stops"></div></div>
+<div class="table"><div id="play" class="slot"></div><div id="middle" aria-live="polite"></div><div class="slot" id="hidden"></div></div>
+<div class="score boss"><span class="label">Boss</span><strong id="theirs"></strong><div class="stops"></div></div>
+<div id="status" aria-live="polite"></div></section>
+<section id="tower" hidden><svg id="mast" viewBox="0 0 100 90" aria-hidden="true"></svg><div id="towerInfo"><div role="status"><b id="alarm"></b><span id="warning"></span></div><div id="wire"><div id="burn"></div></div></div><span id="clock" role="timer"></span></section>
+<div class="handTitle"><h2 id="hand"></h2><div class="tools"><button id="transfer" title="Reopen the closed line and move the +2 bonus to it before playing"><svg viewBox="0 0 26 32" aria-hidden="true"><rect x="2" y="3" width="19" height="27" rx="3" stroke="#151e29" stroke-width="2" fill="#ffcc42"/><rect x="5" y="1" width="19" height="27" rx="3" stroke="#151e29" stroke-width="2" fill="#151e29"/><path d="M18 4L8 16H14L11 25 21 12H15Z" fill="#ffdc40"/></svg><span id="transferLabel"></span><strong id="stock"></strong></button><button id="splice" aria-keyshortcuts="Space" title="Combine two unlocked cards ranked 1–4, plus 4 power"><kbd>Space</kbd><span id="spliceLabel"></span></button></div><div class="bonus" id="bonus"></div></div>
+<div id="mix" hidden><span id="preview" aria-live="polite"></span><button id="fire">Play splice</button><button id="cancelSplice">Cancel</button></div>
+<section class="deck" id="deck"></section>
+</main><dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const colors=['#dd4030','#1264be','#008367','#773bb1','#ce5708']
+const routes=['Mic','Antenna','Headphones','Cassette','Power']
+const icons=[
+'M0 45H30L50 65V83M33 84H67M35 21V42Q35 57 50 57T65 42V21Q65 6 50 6T35 21M35 27H46M35 36H46M23 39V44Q23 68 50 68T77 44V39L90 26H100',
+'M0 75H32L50 39 68 75H100M41 59H59M29 13Q5 36 29 57M38 22Q24 35 38 48M71 13Q95 36 71 57M62 22Q76 35 62 48M50 35V36',
+'M0 57H18V40Q18 10 50 10T82 40V57H100M18 45H32V73H22L18 69ZM82 45H68V73H78L82 69ZM75 73V81H50',
+'M0 46H12V23L17 18H83L88 23V46H100M12 46V72H88V46M25 72L31 59H69L75 72M34 32H66A9 9 0 0 1 66 50H34A9 9 0 0 1 34 32ZM34 41H35M66 41H67',
+'M0 51H25L59 8 52 38H77L40 84 48 51H25M77 38H100']
+const nodes=[[[30,45],[50,68],[77,39],[50,7]],[[32,75],[50,35],[68,75]],[[18,57],[82,57],[50,10],[50,81]],[[12,46],[88,46],[34,41],[66,41]],[[25,51],[59,8],[77,38],[40,84]]]
+function line(path,c,w,points,r,fill='#fff9e9'){
+return '<g stroke="'+c+'"><path stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" fill="none" d="'+path+'"/>'+points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke-width="'+w*.52+'"/>').join('')+'</g>'}
+$('map').innerHTML=[
+['M-10 89H128L208 169H302L356 115V-5','#ff5743',[[63,89],[160,121],[265,169],[356,64]]],
+['M-10 305H75L146 234V112L203 55H253L318 -10','#39c6aa',[[38,305],[146,194],[146,112],[226,55]]],
+['M-10 173H62L102 213V334L227 459V470','#ffcb43',[[40,173],[102,256],[147,379]]],
+['M-5 417H70L129 358H296L404 466','#549cff',[[46,417],[205,358],[329,391]]],
+['M-5 247H38L77 208V-5','#b180df',[[77,142],[38,247]]],
+['M1205 130H1094L1018 54H931L871 -6','#ffca43',[[1154,130],[1057,93],[961,54]]],
+['M1205 272H1162L1107 217V79L1022 -6','#559eff',[[1107,185],[1107,79],[1063,35]]],
+['M1205 367H1151L1042 258V198L989 145H875L830 100V-5','#b587ef',[[1114,330],[1042,211],[939,145],[830,65]]],
+['M1205 205H1146L1084 267V331L1000 415V465','#ff5846',[[1172,205],[1084,278],[1042,373]]],
+['M1205 425H1102L1027 350H901L784 467','#3cc6a7',[[1154,425],[960,350],[855,396]]]
+].map(a=>line(a[0],a[1],9,a[2],6,'#17212e')).join('')+[[77,89],[146,107],[102,278],[126,361],[1107,130],[1084,300],[1034,357]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="10" stroke="#151e29" stroke-width="4" fill="ivory"/>').join('')
+$('wave').innerHTML=[6,13,22,10,17,28,14,9,21,15,7,12,5].map((h,i)=>'<i style="height:'+h+'px;animation-delay:-'+i*.19+'s"></i>').join('')
+const badge=i=>'<span class="dot" style="--color:'+colors[i]+'">'+'ABCDE'[i]+'</span>'
+function card([v,i],interactive=false,boost=false){
+let tag=interactive?'button':'div'
+return '<'+tag+' class="card '+(boost?'hot':'')+'" style="--color:'+colors[i]+'" aria-label="'+routes[i]+' '+v+(boost?' plus two':'')+'"><span class="rank">'+v+'</span>'+badge(i)+(boost?'<span class="boost">+2</span>':'')+'<svg viewBox="0 0 100 90" preserveAspectRatio="none">'+line(icons[i],'currentColor',4.6,nodes[i],4.3)+'</svg><span class="name">'+routes[i]+'</span></'+tag+'>'
+}
+const back='<div class="back"><svg viewBox="0 0 100 140" preserveAspectRatio="none">'+
+['#ff5743','#ffcc44','#49cfad','#539fff','#ac82de'].map((c,i)=>line('M'+(i*14-32)+' -5V'+(54-i*6)+'L'+(82+i*14)+' '+(168-i*6),c,8,[[i*14-32,54-i*6],[44+i*14,130-i*6]],4,'#17212e')).join('')+
+'<circle cx="50" cy="70" r="29" fill="#17212e" stroke="#fff9e9" stroke-width="3"/><g transform="translate(24 47) scale(.52)">'+line(icons[1],'#fff9e9',6,[[50,35]],6)+'</g></svg></div>'
+let transfers, audio, sound=true, burst
+function enableAudio(){
+ if(!sound)return
+ try{
+  const Context=window.AudioContext||window.webkitAudioContext
+  if(!Context)return
+  audio??=new Context()
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
+ }catch{}
+}
+document.addEventListener('click',enableAudio,true)
+function staticBurst(){
+ if(!sound||!audio)return
+ const size=Math.floor(audio.sampleRate*.48)
+ const buffer=audio.createBuffer(1,size,audio.sampleRate),data=buffer.getChannelData(0)
+ let prev=0
+ for(let k=0;k<size;k++){
+  const t=k/size,noise=Math.random()*2-1
+  data[k]=(noise-prev)*.095*Math.min(1,t*60,(1-t)*12)*(t>.34&&t<.48?.08:1)
+  prev=noise
+ }
+ burst=audio.createBufferSource()
+ burst.buffer=buffer
+ burst.connect(audio.destination)
+ burst.start()
+}
+function tell(active){
+ $('sweat').classList.toggle('on',active)
+ $('speech').setAttribute('aria-label',$('speech').textContent+(active?' The boss is sweating.':''))
+ if(active)staticBurst()
+}
+$('sound').onclick=()=>{
+ sound=!sound
+ $('sound').textContent=sound?'Sound on':'Sound off'
+ $('sound').setAttribute('aria-pressed',sound)
+ if(!sound)burst?.stop()
+ else{enableAudio();if(!done&&actual<claim)staticBurst()}
+}
+let firstGame=true,n,hands,turn,a,b,claim,actual,hot,done,over,closed=-1,reopens=0
+function sabotage(){
+ const round=a+b+1
+ if(round>=reopens)closed=-1
+ if(round%3===2){
+  const strength=([v,i])=>v+(i===hot?2:0)
+  closed=hands[turn].reduce((best,c)=>strength(c)>strength(best)?c:best)[1]
+  reopens=round+2
+ }
+ const left=reopens-round
+ const duration=left+' turn'+(left===1?'':'s')
+ $('middle').innerHTML=closed<0?'<span class="vs">VS</span>':
+ '<div class="wild '+(left===2?'slam':'')+'" title="'+routes[closed]+' closed for '+duration+'">Sabotage'+badge(closed)+'<span>Closed</span><span>'+duration+'</span></div>'
+ document.querySelectorAll('#map > g').forEach((el,k)=>el.classList.toggle('cut',[0,2,4,1,3,4,1,3,0,2][k]===closed))
+ if(hot===closed)hot=-1
+}
+const rand=k=>Math.floor(Math.random()*k)
+const pick=()=>[1+rand(7),rand(5)]
+const players=[...document.querySelectorAll('.choice button')]
+let stockSplice, mixing=false, selected=[]
+function eligible(c){return c&&c[0]<=4&&c[1]!==closed}
+function combination(i,j){
+ const x=hands[turn][i],y=hands[turn][j]
+ if(!stockSplice||i===j||!eligible(x)||!eligible(y))return null
+ const live=x[1]===hot||y[1]===hot
+ return {x,y,power:x[0]+y[0]+4+(live?2:0),live,antenna:x[1]===1||y[1]===1}
+}
+function fusionCard(f){
+ const left=colors[f.x[1]],right=colors[f.y[1]]
+ return '<div class="card fused"><span class="rank">'+f.power+'</span><svg viewBox="0 0 100 90">'+
+ line('M0 22H23L50 49H100',left,7,[[23,22],[74,49]],5)+
+ line('M0 76H23L50 49H100',right,7,[[23,76],[50,49]],5)+
+ line('M50 49L79 20H100',left,7,[[79,20],[50,49]],5)+'</svg><span class="name">Splice</span></div>'
+}
+function updateMix(){
+ const full=selected.length===2
+ const f=full?combination(...selected):null
+ $('fire').disabled=!f
+ $('preview').textContent=f?f.x[0]+' + '+f.y[0]+' + 4'+(f.live?' + 2 live':'')+' = '+f.power+' vs '+claim+(deadline?(f.antenna?' · Disarms fuse':' · Fries hand'):''):
+ 'Pick '+(selected.length?'one more card':'two cards')+' ranked 1–4 for +4 power.'
+ document.querySelectorAll('#deck .card').forEach((el,k)=>{
+  const picked=selected.includes(k)
+  el.disabled=!eligible(hands[turn][k])||full&&!picked
+  el.setAttribute('data-picked',picked?'yes':'no')
+  el.setAttribute('aria-pressed',picked)
+  el.onclick=()=>{
+   if(!mixing||el.disabled)return
+   selected=picked?selected.filter(v=>v!==k):[...selected,k]
+   updateMix()
+  }
+ })
+}
+function toggleMix(){
+ if(done||!stockSplice)return
+ mixing=!mixing
+ selected=[]
+ renderHand()
+}
+$('splice').onclick=$('cancelSplice').onclick=toggleMix
+$('fire').onclick=()=>{if(mixing&&selected.length===2)resolveRound(...selected)}
+document.addEventListener('keydown',e=>{
+ if(modal.open||done||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='Escape'&&mixing){toggleMix();return}
+ if(e.code!=='Space'&&e.key!==' ')return
+ e.preventDefault()
+ if(e.repeat||!stockSplice)return
+ if(mixing&&selected.length===2)$('fire').onclick()
+ else if(!$('splice').disabled)toggleMix()
+})
+function start(count){
+ stockSplice=1
+ transfers=2;n=count;turn=a=b=reopens=0;closed=-1
+ hands=Array.from({length:n},(_,i)=>i||!firstGame?Array.from({length:5},pick):[[3,0],[6,1],[4,2],[7,3],[2,4]])
+ players.forEach((el,i)=>{el.className=i+1===n?'active':'';el.setAttribute('aria-pressed',i+1===n)})
+ deal()
+}
+function score(){
+ $('ours').textContent=a;$('theirs').textContent=b
+ document.querySelectorAll('.stops').forEach((el,i)=>el.innerHTML=Array.from({length:5},(_,k)=>'<i class="'+(k<(i?b:a)?'won':'')+'"></i>').join(''))
+}
+$('mast').innerHTML=line(icons[1],'currentColor',6,nodes[1],5,'#18212e')
+let deadline=0,ticker
+function stopFuse(){
+ clearInterval(ticker)
+ deadline=0
+}
+function tick(){
+ if(!deadline)return
+ const ms=Math.max(0,deadline-performance.now())
+ $('clock').textContent='00:'+String(Math.ceil(ms/1000)).padStart(2,'0')
+ $('burn').style.transform='scaleX('+(ms/20000)+')'
+ $('tower').classList.toggle('urgent',ms<=5000)
+ if(!ms)resolveRound(-2)
+}
+function armTower(){
+ const h=hands[turn]
+ if(!h.some(c=>c[1]===1)){
+  const weakest=h.reduce((i,c,k)=>c[0]<h[i][0]?k:i,0)
+  h[weakest]=[h[weakest][0],1]
+ }
+ $('tower').hidden=false
+ $('tower').className=''
+ $('wire').hidden=false
+ $('alarm').textContent='Studio tower • Fuse armed'
+ $('warning').textContent='Play an Antenna before time runs out. Any other move fries your hand.'+(closed===1?' Locked Antennas disarm for 0 points. Transfer first for full power.':'')
+ $('speech').innerHTML='“Tower’s rigged. Beat my <b>'+claim+'</b>.”'
+ deadline=performance.now()+20000
+ ticker=setInterval(tick,100)
+ tick()
+}
+function finishFuse(safe,expired){
+ stopFuse()
+ $('tower').className=safe?'safe':''
+ $('wire').hidden=true
+ $('clock').textContent=safe?'SAFE':expired?'00:00':'FRIED'
+ $('alarm').textContent=safe?'Tower disarmed':'Tower overload'
+ $('warning').textContent=safe?'Antenna grounded the surge. Hand saved.':(expired?'Time ran out. ':'')+'All five cards in this hand dropped to 1.'
+}
+function deal(){
+ mixing=false;selected=[]
+ stopFuse()
+ $('tower').hidden=true
+ done=over=false
+ claim=a+b||!firstGame?[6,7,8,8,9,9][rand(6)]:6
+ actual=!firstGame&&Math.random()<.22?1+rand(claim-1):claim
+ hot=a+b||!firstGame?rand(5):2;firstGame=false
+ sabotage()
+ const name=n===1?'Your':'Player '+(turn+1)+'’s'
+ $('crew').textContent=n===1?'You':'Crew'
+ $('round').textContent='Round '+String(a+b+1).padStart(2,'0')+' / 09'
+ $('speech').innerHTML=['“I’ve got a <b>#</b>. Trust me.”','“That’s a <b>#</b>, loud and clear.”','“G’mornin’, commuters. It’s a <b>#</b>.”','“A solid <b>#</b>. No static here.”','“Read my lips. It’s a <b>#</b>.”'][a+b?rand(5):0].replace('#',claim)
+ $('play').className='slot empty';$('play').innerHTML='<div><span class="plus">+</span>Your card</div>'
+ $('hidden').innerHTML=back
+ $('status').textContent='Play '+claim+' or higher to win, or call his bluff.'
+ $('hand').textContent=name+' hand'
+ if(closed>=0){
+  if(reopens-a-b===3)$('speech').innerHTML='“Line <b>'+'ABCDE'[closed]+'</b> is down. I’ve got a <b>'+claim+'</b>.”'
+  if(hands[turn].every(c=>c[1]===closed))$('status').textContent=transfers?'Your whole hand is shut down. Transfer or call bluff!':'Your whole hand is shut down. Call his bluff!'
+ }
+ if(a+b===5){
+  armTower()
+  $('status').textContent='Play Antenna to disarm. Match '+claim+' to win.'
+ }
+ tell(actual<claim)
+ renderHand()
+ score()
+}
+function renderHand(){
+ $('transfer').disabled=closed<0||!transfers
+ $('transferLabel').textContent=closed>=0&&transfers?'⚡ Transfer · Reopen '+'ABCDE'[closed]+' (+2)':'High-voltage transfer'
+ $('stock').textContent='×'+transfers
+ $('bonus').innerHTML=hot<0?'Live line '+badge(closed)+' offline':'Live line '+badge(hot)+routes[hot]+' +2'
+ $('deck').innerHTML=hands[turn].map(c=>card(c,true,c[1]===hot)).join('')+'<span class="or">OR</span><div class="call"><button id="call">Call bluff</button><small>Win if the boss<br>is lying.</small></div>'
+ document.querySelectorAll('#deck .card').forEach((el,i)=>{
+  if(deadline&&hands[turn][i][1]===1){
+   el.classList.add('defuse')
+   el.title=closed===1?'Disarm with zero power':'Play Antenna to disarm'
+   el.onclick=()=>resolveRound(i)
+  }else if(hands[turn][i][1]===closed){
+   el.disabled=true
+   el.classList.add('locked')
+   el.title=routes[closed]+' closed for '+(reopens-a-b-1)+' more crew turn(s), including this one'
+   el.setAttribute('aria-label',el.title)
+  }else el.onclick=()=>resolveRound(i)
+ })
+ $('call').onclick=()=>resolveRound(-1)
+ $('mix').hidden=!mixing
+ const enough=hands[turn].filter(eligible).length>=2
+ $('splice').disabled=done||!stockSplice||!enough
+ $('spliceLabel').textContent=!stockSplice?'Splice spent':mixing?'Cancel splice':enough?'Emergency splice ×1':'Splice · Need two 1–4s'
+ if(mixing){
+  $('call').disabled=true
+  $('transfer').disabled=true
+  updateMix()
+ }
+}
+$('transfer').onclick=()=>{
+ if(done||closed<0||!transfers)return
+ if(deadline&&performance.now()>=deadline){tick();return}
+ if(deadline&&closed===1)$('warning').textContent='Antenna restored! Play it before time runs out or your hand fries.'
+ transfers--
+ hot=closed
+ closed=-1
+ reopens=0
+ document.querySelectorAll('#map > g').forEach(el=>el.classList.toggle('cut',false))
+ $('middle').innerHTML='<div class="wild restored slam">Transfer'+badge(hot)+'<span>Live +2</span></div>'
+ $('status').textContent='Line '+'ABCDE'[hot]+' restored! Play '+claim+' or higher, or call bluff.'
+ renderHand()
+}
+function resolveRound(i,j){
+ if(done)return
+ if(deadline&&performance.now()>=deadline)i=-2
+ const expired=i===-2
+ const fused=!expired&&j!==undefined?combination(i,j):null
+ if(!expired&&j!==undefined&&!fused)return
+ const safe=!!deadline&&i>=0&&(fused?fused.antenna:hands[turn][i][1]===1)
+ const fried=!!deadline&&!safe
+ if(i>=0&&!safe&&hands[turn][i][1]===closed)return
+ if(deadline)finishFuse(safe,expired)
+ done=true
+ if(fused)stockSplice=0
+ if(mixing){mixing=false;selected=[];renderHand()}
+ $('splice').disabled=true
+ burst?.stop()
+ $('transfer').disabled=true
+ let lie=actual<claim,challenge=i<0,c=hands[turn][i],boost=!challenge&&c[1]===hot
+ let power=fused?fused.power:challenge||safe&&closed===1?0:c[0]+(boost?2:0)
+ let win=!expired&&(challenge?lie:power>=claim)
+ if(win)a++;else b++
+ score();over=Math.max(a,b)===5
+ const openLines=colors.map((_,k)=>k).filter(k=>k!==closed)
+ $('hidden').innerHTML=card([actual,openLines[rand(openLines.length)]])
+ if(expired){
+ $('play').innerHTML='<div><span class="plus">⚡</span>Time up</div>'
+ }else if(challenge){
+ $('play').innerHTML='<div><span class="plus">!</span>Bluff called</div>'
+ }else{
+ $('play').className='slot';$('play').innerHTML=fused?fusionCard(fused):card(c,false,boost)
+ if(fused)hands[turn][j]=pick()
+ hands[turn][i]=pick()
+ }
+ if(fried){
+  hands[turn]=hands[turn].map(c=>[1,c[1]])
+  renderHand()
+  $('transfer').disabled=true
+  document.querySelectorAll('#deck .card').forEach(el=>el.classList.add('fried'))
+ }
+ document.querySelectorAll('#deck button').forEach(el=>el.disabled=true)
+ $('speech').innerHTML=lie?'“I said <b>'+claim+'</b>? Must’ve been static.”':'“A real <b>'+actual+'</b>. For once.”'
+ tell(false)
+ const result=over?(win?'You own the airwaves!':'Boss takes the station.'):(win?'You win!':'Boss wins.')
+ const reason=expired?'Fuse expired.':challenge?(lie?'Caught him lying.':'He told the truth.'):(power+(win?' ≥ ':' < ')+claim+' claimed.')
+ $('status').innerHTML=result+' '+reason+' <button class="next" id="next">'+(over?'Play again':n===1?'Next round →':'Player '+((turn+1)%n+1)+' →')+'</button>'
+ if(a+b===5&&!over)$('next').textContent='Start 20s fuse →'
+ $('next').onclick=()=>{if(over)start(n);else{turn=(turn+1)%n;deal()}}
+ $('next').focus({preventScroll:true})
+}
+const modal=$('modal')
+function restart(count){
+ if(a+b===0||over){start(count);return}
+ modal.innerHTML='<h2>Start a new game?</h2><p>This clears the score and deals fresh hands for '+count+' player'+(count===1?'':'s')+'.</p><button class="outline" id="cancel">Keep playing</button> <button class="next" id="yes">New game</button>'
+ $('cancel').onclick=()=>modal.close()
+ $('yes').onclick=()=>{modal.close();start(count)}
+ modal.showModal()
+}
+players.forEach((el,i)=>el.onclick=()=>{if(i+1!==n)restart(i+1)})
+$('reset').onclick=()=>restart(n)
+$('help').onclick=()=>{
+ modal.innerHTML='<h2>Take over the station</h2><p>First to <b>five stops</b> wins. Play solo or pass the screen between up to three DJs. Each DJ has a hand of five cards and shares the crew score.</p><p>The boss announces a number. Sometimes he inflates it. Choose one move per round.</p><p><b>Play a card.</b> Tap it to match or beat his announced number. The live line adds 2 to matching cards. A lower total loses, even if he lied. Spend a weak card to draw a replacement.</p><p><b>Emergency splice.</b> Once per game, press Space or tap Emergency splice. Select two unlocked cards ranked 1–4. Add their ranks plus 4, with one extra +2 if either is live. Press Space again or tap Play splice to commit and draw two replacements. An Antenna in the pair disarms the fuse. Cancel with Escape to keep the splice.</p><p><b>Wild sabotage.</b> On rounds 2, 5 and 8, the boss shuts down the line of your strongest card, counting bonuses. Every card on that line is locked for this crew turn and the next, even when players switch. The yellow card counts down to reopening. You can always call bluff.</p><p><b>Round 6 · Tower fuse.</b> Play a blue B Antenna within 20 seconds to save your hand. If you have none, your lowest card becomes one. A locked Antenna can disarm at zero power, or transfer first. A different move scores normally but burns all five cards in the active hand down to 1. Running out of time also loses the round. The clock keeps running in menus.</p><p><b>Call bluff.</b> Keep your hand and win if his hidden number is lower than his claim. If it matches, he wins. Watch his portrait for sweat and listen for a short burst of radio static. Both give away a bluff.</p><p><b>High-voltage transfers.</b> The crew shares two transfer cards per game. Use one before your move to cancel a shutdown for everyone. The +2 bonus switches to that line for this turn. You still get to play a card or call bluff.</p><p>Your cards range from 1 to 7. The boss claims 6 to 9, favoring 8s and 9s. Only your cards get the live line bonus.</p><button class="next" id="close">Got it</button>'
+ $('close').onclick=()=>modal.close();modal.showModal()
+}
+start(1)
+</script></html>
+
+
+
+
