@@ -1,0 +1,381 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead Air • A Hostage Broadcast</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:linear-gradient(#fff4be,#e6ad48 42%,#9b551b 51%,#ffda79 77%,#b87828);--rim:#d49d50;--light:#ffe4a3}
+body{margin:0;color:#ffedc8;background:#420315;font:18px Georgia,serif;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 16px;isolation:isolate}
+#velvet,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+#velvet{inset:0 -12vw;transform-origin:50% 0;background:radial-gradient(ellipse at 50% 32%,#c0183644,transparent 58%,#160007a6),repeating-linear-gradient(94deg,#35000d,#66021b 3%,#900e25 5%,#510114 8%,#30000c 10%,#770821 15%,#580317 18%,#35000d 20%)}
+body:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");opacity:.22;mix-blend-mode:overlay}
+main{min-width:0;width:min(920px,100%);position:relative}
+header,footer,.line,.stats,.tools,.label,.brand{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:20px}
+small,.caps,footer,button.icon,.live,.identity,.tag{font:bold 12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#efc37a}
+button{color:inherit;cursor:pointer;font:inherit}
+button:focus-visible{outline:3px solid ivory;outline-offset:3px}
+.tools{gap:9px}
+.icon{background:#30030d99;border:1px solid #c69149;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;padding:0}
+.icon svg{width:18px;fill:currentColor}
+.icon:hover{background:#7d1726}
+.brand{gap:14px;justify-content:center;flex:1}
+h1,.money,b.key,h2{background:var(--gold);background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #572504) drop-shadow(0 3px 4px #180004)}
+h1{font:bold clamp(42px,6.6vw,84px)/1 'Times New Roman',serif;letter-spacing:.045em;margin:0;text-align:center;white-space:nowrap}
+.wing{width:min(13vw,152px);color:#eabc67}
+.wing:last-child{transform:scaleX(-1)}
+header>.caps,.tools{width:90px}
+.frame{padding:22px 26px 24px;position:relative;background:linear-gradient(115deg,#721024b5,#400312d9 62%,#61081cb8);border:2px solid #dfa653;outline:1px solid #c18743;outline-offset:5px;box-shadow:0 12px 40px #180007a1,inset 0 0 48px #21000999}
+.corner{position:absolute;width:18px;height:18px;background:var(--gold);border:2px solid #5b220c;outline:1px solid #e8bc78;transform:rotate(45deg)}
+.top{top:-10px}.bottom{bottom:-10px}.left{left:-10px}.right{right:-10px}
+.line{gap:12px;justify-content:center;margin:0 0 18px;text-align:center}
+.line:before,.line:after{content:"";height:1px;background:linear-gradient(90deg,transparent,#ce914b);flex:1}
+.line:after{transform:scaleX(-1)}
+.scene{display:grid;grid-template-columns:47% 1fr;gap:30px}
+.tv{align-self:center;position:relative;border:5px solid #251610;outline:2px solid #c89550;box-shadow:0 0 0 5px #361409,0 6px 12px #160007;border-radius:8%/11%;overflow:hidden;background:#142332}
+.tv:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0b102733 2px 4px),linear-gradient(120deg,#fff3,transparent 32%);box-shadow:inset 0 0 28px 5px #0009;border-radius:inherit}
+.tv svg{display:block;width:100%}
+.live,.identity,.tag{position:absolute;color:white}
+.live{top:7%;left:5%;background:#c31f28;padding:5px 9px;letter-spacing:1px}
+.tag{right:6%;top:6%;font:italic 900 26px Arial;letter-spacing:-2px;text-shadow:1px 2px #12203e}
+.identity{bottom:7%;background:linear-gradient(95deg,#071c3c,#184777 72%,transparent);border-top:2px solid #ffcc70;width:96%;padding:7px 7%;font-size:clamp(14px,1.5vw,19px);letter-spacing:1px}
+.identity span{display:block;font:bold 10px Arial;letter-spacing:2px;color:#ffda8b;margin-top:3px}
+.info{display:flex;flex-direction:column;justify-content:center}
+.stats{align-items:flex-start;gap:16px}
+.money{display:block;font-size:34px;line-height:1.15}
+.panic{flex:1;max-width:60%;padding-top:5px}
+.track{background:#19040a;border:1px solid #b17a42;box-shadow:0 1px #ffcf7833,inset 0 2px 4px black;height:17px;margin-top:10px;padding:2px}
+#fill{height:100%;background:repeating-linear-gradient(90deg,transparent 0 8px,#370718 8px 10px),linear-gradient(#ffce86,#f86738 55%,#ce291d);width:15%}
+.danger{filter:drop-shadow(0 0 6px red)}
+blockquote{font-size:clamp(22px,2.1vw,30px);line-height:1.19;margin:17px 0;border-top:1px solid #ba834b88;padding-top:15px;text-shadow:0 2px 2px #21000a}
+#tell{font-style:italic;color:#f6cb83;font-size:17px}
+#tell:before{content:"✦";margin-right:8px}
+#cue{margin:23px 0 13px;color:var(--light);min-height:16px}
+#options{display:grid;gap:9px}
+.choice{position:relative;display:flex;align-items:center;gap:18px;width:100%;background:linear-gradient(#841933,#530817 58%,#630a1e);border:1px solid #bf8342;border-radius:5px;padding:8px 17px;text-align:left;box-shadow:inset 0 2px #ffcf7e29,inset 0 -3px #26000977,0 3px 5px #21000988;font-size:20px;text-shadow:0 2px 1px #33030b}
+.choice:after{content:"◆";color:#cf9047;font-size:12px;margin-left:auto}
+.key{flex:none;background:var(--gold);width:35px;height:35px;display:grid;place-items:center;color:#481905;font-weight:bold;font-size:23px;border:1px solid #ffe298;border-radius:5px;box-shadow:0 2px 0 #713807,0 3px 5px #240005;text-shadow:0 1px #ffe0a2}
+.choice:hover:enabled,.choice.selected{border-color:#ffe69d;background:linear-gradient(#a12b3b,#720f21);box-shadow:inset 0 0 15px #f4af4538,0 0 8px #ea9b3844}
+.choice:disabled{cursor:default}
+.choice:disabled:not(.selected){opacity:.52}
+footer{justify-content:center;text-align:center;margin-top:22px;font-size:11px;letter-spacing:1.6px}
+dialog{background:linear-gradient(130deg,#66091d,#350410);border:3px double #f5bd66;color:inherit;width:min(440px,92vw);text-align:center;box-shadow:0 12px 100px black;padding:32px}
+dialog::backdrop{background:#170007bc}
+h2{font-size:40px;margin:0}
+p{line-height:1.45}
+dialog button{background:var(--gold);color:#390812;padding:10px 24px;border:1px solid #f6db9c;font-weight:bold}
+@media(max-height:800px) and (min-width:701px){body{padding-block:14px}h1{font-size:59px}header{margin-bottom:14px}.frame{padding:14px 22px}.line{margin-bottom:12px}#cue{margin:16px 0 10px}.choice{padding-block:6px}footer{margin-top:16px}.scene{grid-template-columns:43% 1fr}blockquote{font-size:24px}}
+@media(max-width:700px){body{padding:14px 17px}header{margin-bottom:15px}.wing{display:none}header>.caps,.tools{width:68px}.tools{gap:5px}.icon{width:31px;height:31px}h1{font-size:min(9vw,calc((100vw - 172px)/5.7))}.frame{padding:13px}.scene{display:flex;flex-direction:column;gap:14px}.tv{width:min(75%,300px)}.info{width:100%}.caps,small,footer{font-size:10px;letter-spacing:1px}.line{margin-bottom:13px;gap:5px}.money{font-size:26px}.panic{padding-top:4px}.track{margin-top:6px;height:14px}blockquote{font-size:20px;margin:8px 0;padding-top:9px}#tell{font-size:15px}#cue{margin:14px 0 9px}.choice{font-size:16px;padding:7px;gap:9px}.choice:after{display:none}.key{width:28px;height:30px;font-size:19px}.identity{padding-block:4px}.identity span{font-size:8px}.live{font-size:9px}.tag{font-size:19px}footer{line-height:1.5}}
+@media(max-width:500px){main{max-width:calc(100vw - 34px)}} 
+#headset,#desk{display:none}
+.ot #desk{display:inline}
+#fist{transform-origin:70px 222px}
+@media(prefers-reduced-motion:reduce){#velvet,#fist{transform:none!important}#impact{opacity:0!important}}
+.ot #headset{display:inline}
+.ot .live{background:#e01122;box-shadow:0 0 15px #f51c26}
+.ot .identity{background:linear-gradient(95deg,#570617,#af1b28 72%,transparent)}
+.ot #quote{font:bold clamp(18px,1.7vw,23px)/1.22 Arial,sans-serif;color:#fff3d3}
+.ot .tv{outline-color:#ffb877;box-shadow:0 0 0 5px #361409,0 0 22px #fa45399c}
+.ot #person{transform:translate(-22px,-7px) scale(1.1)}
+.ot #station{color:#ffdc91}
+@media(prefers-reduced-motion:no-preference){
+.ot.talking #head{animation:rattle .15s steps(2) infinite}
+.ot.talking #mouth{animation:yell .21s alternate infinite;transform-origin:220px 149px}
+.ot.talking .live{animation:pulse .45s alternate infinite}
+@keyframes pulse{to{box-shadow:0 0 22px #ff321a;background:#991021}}
+@keyframes yell{to{transform:scale(.88,.28)}}
+@keyframes rattle{50%{transform:translate(1px,-2px)}to{transform:translate(-1px,1px)}}
+}
+
+#bribe{display:none}
+.ot #bribe{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding:8px 4px;border:1px solid #e6b35c;border-radius:5px;background:linear-gradient(#530a16,#30030d);box-shadow:inset 0 1px #fff3,0 2px 4px #21000988;color:var(--light);font:bold 13px Arial,sans-serif;letter-spacing:.5px}
+#bribe kbd{font:bold 11px Arial;letter-spacing:1px;padding:4px 8px;background:var(--gold);color:#361205;border-radius:4px;box-shadow:0 2px #803f10}
+#bribe:hover:enabled{background:#841933}
+#bribe:disabled{opacity:.57;cursor:default}
+@media(max-width:400px){.ot #bribe{font-size:12px;gap:6px;letter-spacing:0}}
+</style>
+<div id="velvet" aria-hidden="true"></div><main id="stage">
+<header><div class="caps" id="round"></div><div class="brand">
+<svg class="wing" viewBox="0 0 150 40"><path fill="currentColor" d="M0 20L128 18V22ZM32 9L121 12V14ZM32 31L121 28V26ZM139 6Q140 19 150 20Q140 21 139 34Q137 21 127 20Q137 19 139 6"/></svg>
+<h1>DEAD AIR</h1></div>
+<div class="tools"><button class="icon" id="sound" aria-label="Mute sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M2 9H7L13 4V20L7 15H2Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><button class="icon" id="pause" aria-label="Pause and instructions" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
+<section class="frame"><i class="corner left top"></i><i class="corner right top"></i><i class="corner left bottom"></i><i class="corner right bottom"></i>
+<div class="line caps" id="station"></div>
+<div class="scene">
+<div class="tv">
+<svg viewBox="0 0 440 302" role="img" aria-label="Local news anchor on a vintage television">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#132855"/><stop offset=".58" stop-color="#4492a4"/><stop offset=".8" stop-color="#f0ab77"/></linearGradient>
+<pattern id="win" width="17" height="23" patternUnits="userSpaceOnUse"><rect width="17" height="23" fill="#132f4d"/><path stroke="#64a3b2" stroke-width="5" d="M4 5h4M11 16h4"/><path stroke="#f8c683" stroke-width="5" d="M4 16h4"/></pattern>
+</defs>
+<rect width="440" height="302" fill="url(#sky)"/>
+<circle cx="358" cy="93" r="37" fill="#ffdb9a"/>
+<path fill="#285473" d="M0 200V98H47V168H61V134H77V152H290V125H336V169H354V139H410V81H440V251H0"/>
+<path fill="url(#win)" d="M0 260V155H44V202H77V110H83V93H94V68H97V93H110V110H119V190H311V158H355V206H380V120H423V182H440V280Z"/>
+<path stroke="#122238" stroke-width="10" d="M0 220H440M54 0V230M375 0V230"/>
+<g id="person" stroke="#291421" stroke-width="3" stroke-linejoin="round">
+<path id="backhair" fill="var(--hair)" d="M163 120Q100 220 147 222H311Q336 213 280 100Z"/>
+<path fill="var(--suit)" d="M35 313L58 244Q64 226 91 218L183 183H257L355 219Q376 225 382 244L405 313Z"/>
+<path fill="#fcf1d9" d="M165 199L186 177H253L276 200L225 310Z"/>
+<path fill="var(--skin)" d="M185 144V188L220 215L255 188V144Z"/>
+<path fill="#5a1926" opacity=".45" stroke="none" d="M186 150V185L211 206L253 183V150"/>
+<path fill="#bf2e30" d="M200 225L219 214L240 225L228 241L241 307H199L211 241Z"/>
+<path fill="#fffbed" d="M182 174L220 214L192 242L166 199ZM258 174L220 214L248 242L274 199Z"/>
+<path fill="#ffffff1f" d="M166 189L119 216L151 228L130 245L205 306ZM274 189L321 216L289 228L310 245L235 306Z"/>
+<path fill="#ffe4ba" d="M310 266L343 248L354 266Z"/>
+<g id="head">
+<path fill="var(--skin)" d="M156 105Q131 85 143 122Q148 139 160 133M284 105Q309 85 297 122Q292 139 280 133"/>
+<path fill="var(--skin)" d="M152 70Q155 31 220 35Q285 31 288 70L279 143Q276 159 242 183Q220 195 198 183Q164 159 161 143Z"/>
+<path fill="#66152e" stroke="none" opacity=".29" d="M158 82L242 58L271 76L263 115L275 130L252 158L231 185L246 179L276 151L287 66L196 34Z"/>
+<path fill="var(--hair)" id="hair"/>
+<path fill="none" stroke="#fff4cb" opacity=".35" stroke-width="5" d="M162 54Q190 22 230 31M182 53Q209 36 235 39"/>
+<g id="eyes" fill="ivory">
+<path d="M173 102Q188 85 207 102Q190 114 173 102M233 102Q252 85 267 102Q250 114 233 102"/>
+<circle cx="193" cy="101" r="5" fill="#241725"/><circle cx="247" cy="101" r="5" fill="#241725"/>
+</g>
+<path id="brows" fill="none" stroke="var(--hair)" stroke-width="8" d="M169 88Q187 78 207 88M233 88Q253 78 271 88"/>
+<path fill="none" d="M218 102L208 124L223 128L231 124M211 167H229"/>
+<path id="mouth" fill="#631427" d="M197 149Q218 137 243 149Q221 145 197 149"/>
+<path id="stache" fill="var(--hair)" d="M181 145Q196 124 220 135Q244 124 259 145L220 141Z"/>
+<path id="sweat" fill="#a2e3ec" stroke-width="2" d="M275 88Q260 112 274 113Q285 113 275 88"/>
+<g id="headset" fill="#222439" stroke="#120e21">
+<path d="M142 109C115 -19 326 -19 298 109" stroke-width="12" fill="none"/>
+<path d="M142 109C115 -19 326 -19 298 109" stroke-width="3" stroke="#94867b" fill="none"/>
+<rect x="128" y="84" width="26" height="51" rx="10"/><rect x="285" y="84" width="26" height="51" rx="10"/>
+<path d="M301 110Q304 162 253 155" stroke-width="6" fill="none"/>
+<rect x="239" y="149" width="26" height="15" rx="7"/><circle cx="251" cy="156" r="3" fill="red" stroke="none"/>
+<path d="M165 91H211V105Q210 119 188 117Q167 117 165 103ZM229 91H275V103Q272 117 250 117Q229 117 229 105ZM211 98Q220 91 229 98" fill="#caffff22" stroke-width="4"/>
+</g></g></g>
+<g id="desk" stroke="#291421" stroke-width="3" stroke-linejoin="round">
+<path fill="#622c23" d="M0 221H440V245H0Z"/><path stroke="#e0a061" d="M0 224H440"/>
+<g id="fist">
+<path fill="#39384c" d="M-32 157L64 179L57 222H-32Z"/>
+<path fill="#ffefdb" d="M38 169L60 173L56 220L32 218Z"/>
+<path fill="#ec906a" d="M50 179Q53 162 68 161L95 161Q107 161 108 173L115 205Q118 220 104 221H60Q45 221 46 206Z"/>
+<path fill="#ffb28c" d="M68 162L97 160Q109 159 108 171Q107 180 92 179L80 183Q65 187 62 175"/>
+<path fill="none" stroke="#8c3d34" d="M85 183L108 182M89 196L112 195M86 209L114 208"/>
+<path fill="#cc694f" stroke="none" d="M48 204Q59 216 114 212Q113 220 101 219H57Q49 219 48 204"/>
+</g>
+<path id="impact" fill="#ffdf77" stroke="none" opacity="0" d="M118 216L143 197L134 209L163 205L139 216ZM31 214L8 198L14 211L0 216Z"/>
+</g></svg>
+<div class="live" id="live">● LIVE</div><div class="tag" id="channel"></div><div class="identity" id="name"></div></div>
+<div class="info"><div class="stats"><div><small>The take</small><strong class="money" id="cash">$0</strong></div><div class="panic"><div class="label caps">Panic <span id="percent"></span></div><div class="track"><div id="fill"></div></div></div></div>
+<div aria-live="polite"><blockquote id="quote"></blockquote><div id="tell"></div></div>
+<button id="bribe" aria-keyshortcuts="Space"><kbd>SPACE</kbd> Bribe Hal · $500 <span>−20 panic</span></button></div></div>
+<div class="line caps" id="cue" role="status"></div><div id="options"></div>
+</section>
+<footer id="hint"></footer></main>
+<dialog id="modal"><h2 id="title"></h2><p id="desc"></p><button id="go"></button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelector('.brand').append(document.querySelector('.wing').cloneNode(true))
+const cast=[
+['Buck Sterling','Evening News','WGLD','6','Buck will buy anything that flatters him.','#f1ae7c','#51252a','#24395e','M156 112Q129 85 146 55Q117 25 176 25Q232 -7 278 33Q309 43 284 112L269 72L253 59Q197 87 166 62Z'],
+['Rita Moon','Weather Desk','KFOG','9','Rita trusts omens more than radar.','#c97c54','#48162b','#176373','M155 123Q117 91 146 47Q170 1 232 18Q313 17 286 123Q274 74 245 51Q216 88 168 81Z'],
+['Chip Penny','Consumer Watch','WBUY','12','Chip lives for a bargain. Even a terrible one.','#eeb082','#797176','#69304a','M155 111Q124 60 167 41L185 53Q168 61 165 82ZM285 111Q316 60 273 41Q226 1 176 39L188 56Q254 32 274 82Z'],
+['Hal Hertz','Station Manager','WBUY','12','Hal would sell his own mother for higher ratings.','#ec906a','#393142','#39384c','M153 109L140 63L153 69L146 44L169 55L167 77ZM286 110L300 65L286 69L293 44L270 55L272 77ZM189 41Q206 5 238 28L226 14Q252 15 258 49Q221 26 189 41Z']
+]
+// Each scene lists the pitch that lands, a weak excuse, and a disastrous one.
+const scenes=[
+["You’ve taken our mascot hostage? Why would I pay to get a foam goose back?","He won’t come out until he hears your velvet voice.","He’s still under warranty. Probably.","He’s testing better than you in prime time."],
+["That honking sounds canned. How do I know you’ve really got him?","He just asked for your autograph. In bread crumbs.","He’s doing a very convincing impression of a tape.","He says your hair looks canned, too."],
+["If I pay up, who gets the exclusive on his big return?","You do. We’ve already lit your good side. Both of them.","Whoever gets to the pond first.","The goose wants a solo special."],
+["Buck paid you! Why is that goose still tied to a chair on my weather map?","Mercury’s in retrograde. The release went backwards.","The chair’s part of his new look.","That’s the last chair before the apocalypse."],
+["He just laid an egg on the five-day forecast. What does that mean?","A golden yolk means good fortune for his benefactor.","It means we’re out of breakfast cereal.","That’s how the great flood starts."],
+["Give me one sign that paying you will bring him home tonight.","See those stars? The Big Dipper’s turned into a nest.","We’ve got a very punctual wheelbarrow.","The moon just filed a missing bird report."],
+["Two anchors have paid already. What exactly am I getting for my money?","A full goose at half price, plus a free chair.","A commemorative photo of the chair.","A recurring monthly goose fee."],
+["Hold it. Is that a price tag hanging off his wing?","That’s the old price. You’re saving a bundle.","That’s his backstage pass to the duck pond.","That’s just the deposit on his beak."],
+["One last thing. Does this ransom come with a guarantee?","Lifetime coverage. Every loose feather replaced free.","Our word is as good as our papier-mâché.","All sales final. Honking billed separately."],
+["CUT THE FEED! WHY IS THAT GOOSE STILL ON MY AIR?!","Every time he honks, another thousand people tune in.","His wing’s stuck in the commercial break.","We lost the last viewer, but the goose is having a ball."],
+["HE WANTS HIS OWN SHOW?! WHO’S GONNA WATCH THAT?!","Every dog in town. We just got pets counted in the ratings.","His mother promised to tape it.","Nobody. We’re putting it up against the duck playoffs."],
+["WHAT DO YOU MEAN MY MIC’S STILL ON?! HOW MANY PEOPLE HEARD THAT?!","Half the state. Scream again and we’ll beat the Super Bowl.","Just the night janitor. He loved it.","Everyone switched over to the aquarium cam."]
+]
+let rant=0
+let turn,panic,take,phase,order,last,delay,muted=false,ctx,paused=false,best=0
+try{best=Number(localStorage.deadAirBest)||0}catch{}
+const money=n=>'$'+n.toLocaleString('en-US')
+function tone(hz,end,len=.13,offset=0,level=.12){
+ if(muted)return
+ try{
+ ctx??=new AudioContext()
+ if(ctx.state==='suspended')ctx.resume()
+ const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+offset
+ o.type='triangle';o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,t+len)
+ g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0001,t+len)
+ o.connect(g).connect(ctx.destination);o.start();o.stop(t+len)
+ }catch{}
+}
+function cashChirp(){
+ tone(920,1490,.083,0,.1)
+ tone(1530,2240,.16,.085,.09)
+ tone(3170,3100,.095,.09,.025)
+}
+let slam=-1
+function moveDesk(dt){
+ if(slam<0)return
+ const prev=slam
+ slam+=dt
+ const t=slam-390
+ if(prev<390 && t>=0){
+  tone(155,42,.22,0,.32)
+  tone(740,125,.055,0,.09)
+ }
+ const lift=t<0?(slam<280?Math.sin(slam/280*Math.PI/2):1-((slam-280)/110)**2):Math.max(0,Math.sin(t/145*Math.PI))*(t<145?.14:0)
+ $('fist').style.transform='translateY('+(-71*lift)+'px) rotate('+(-12*lift)+'deg)'
+ $('impact').style.opacity=t>=0&&t<165?1-t/165:0
+ if(t>=0){
+  const swing=Math.sin(t*.022)*Math.exp(-t/290)
+  $('velvet').style.transform='translateX('+(swing*1.6)+'vw) skewX('+(swing*3.2)+'deg) scaleX('+(1+.036*swing)+')'
+ }
+ if(t>=1250){slam=-1;$('velvet').style.transform=''}
+}
+function canBribe(){
+ return turn>=9 && phase==='play' && !paused && take>=500 && panic>=1
+}
+function bribe(){
+ if(!canBribe())return
+ const before=Math.floor(panic)
+ take-=500
+ panic=Math.max(0,panic-20)
+ $('cash').textContent=money(take)
+ $('cue').textContent='Hal pockets $500  •  −'+(before-Math.floor(panic))+' panic'
+ tone(1080,430,.18)
+ meter()
+}
+$('bribe').onclick=bribe
+function meter(){
+ $('bribe').disabled=!canBribe()
+ let v=Math.min(100,Math.floor(panic))
+ $('fill').style.width=v+'%';$('percent').textContent=v+'%'
+ $('fill').classList.toggle('danger',v>=70)
+ $('sweat').style.opacity=v>50||turn>=9?1:0
+ $('brows').setAttribute('transform','translate(0 '+(-v*.09)+')')
+ if(turn>=9){
+ $('brows').setAttribute('d','M168 73L208 90M232 90L272 73')
+ $('mouth').setAttribute('d','M196 151C196 126 244 126 244 151C244 174 196 174 196 151Z')
+ return
+ }
+ $('brows').setAttribute('d','M169 88Q187 78 207 88M233 88Q253 78 271 88')
+ $('mouth').setAttribute('d','M197 149Q218 '+(137-v*.1)+' 243 149Q221 '+(145+v*.27)+' 197 149')
+}
+function show(){
+ const a=Math.floor(turn/3),[who,desk,id,ch,weak,skin,hair,suit,path]=cast[a]
+ const ot=a===3
+ slam=ot?0:-1
+ $('velvet').style.transform=''
+ $('fist').style.transform=''
+ $('impact').style.opacity=0
+ rant=ot?3500:0
+ $('stage').classList.toggle('ot',ot)
+ $('stage').classList.toggle('talking',ot)
+ $('live').textContent=ot?'● HOT MIC':'● LIVE'
+ if(ot)tone(680,turn===9?1800:1100,.16)
+ $('station').textContent=ot?'Round 4  •  Overtime  /  Control Room':id+'  •  Local News   /   Anchor '+(a+1)+' of 3'
+ $('channel').textContent=id+' '+ch
+ $('name').innerHTML=who+'<span>'+desk+'</span>'
+ $('round').textContent='Lie '+(turn+1)+' / '+scenes.length
+ $('person').style.cssText='--skin:'+skin+';--hair:'+hair+';--suit:'+suit
+ $('hair').setAttribute('d',path)
+ $('backhair').style.display=a===1?'':'none'
+ $('stache').style.display=a===0?'':'none'
+ $('quote').textContent='“'+scenes[turn][0]+'”'
+ $('tell').textContent=weak
+ $('cue').textContent=ot?'Overtime  •  Pick your lie':'Pick your lie'
+ $('hint').textContent=turn?'1 – 3  •  Pick a lie before panic hits 100%   /   P  •  Pause':'Press 1 – 3 or tap a lie  •  Panic starts rising after your first pick'
+ order=[1,2,3]
+ for(let i=2;i;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ $('options').replaceChildren()
+ order.forEach((v,i)=>{
+ const b=document.createElement('button')
+ b.className='choice';b.innerHTML='<span class="key">'+(i+1)+'</span>'+scenes[turn][v]
+ b.onclick=()=>choose(i);$('options').append(b)
+ })
+ phase=turn?'play':'ready';meter()
+}
+function choose(i){
+ if(paused||!['play','ready'].includes(phase))return
+ const v=order[i],gain=[0,500,150,0][v]
+ take+=gain;panic=Math.max(0,panic+[0,-18,12,35][v])
+ $('cash').textContent=money(take);meter()
+ $('cue').textContent=['','Hooked!  +$500  /  −18 panic','A tough sell  +$150  /  +12 panic','Busted!  +35 panic'][v]
+ Array.from($('options').children).forEach((b,k)=>{b.disabled=true;b.classList.toggle('selected',k===i)})
+ if(gain>0)cashChirp()
+ else tone(200,46,.28)
+ $('stage').classList.toggle('talking',false);rant=0
+ phase='result';delay=1300;$('bribe').disabled=true
+ if(panic>=100)finish(false)
+}
+function popup(t,d,label){
+ $('title').textContent=t;$('desc').textContent=d;$('go').textContent=label;$('modal').showModal()
+}
+function finish(win){
+ $('stage').classList.toggle('talking',false);rant=0
+ phase='end';$('bribe').disabled=true;tone(win?480:170,win?1620:38,.6)
+ if(win){best=Math.max(best,take);try{localStorage.deadAirBest=best}catch{}}
+ popup(win?'Off the Air':'Signal Lost',win?'You pocketed '+money(take)+'. Hal gave the goose your time slot. The chair got a producer credit. '+(take===scenes.length*500?'A perfect con! ':'')+'Best haul: '+money(best)+'.':'Panic hit 100%. The goose unmasked himself on live TV. Your entire '+money(take)+' take went to the station’s legal fund.','Play again')
+}
+function reset(){
+ phase='ready';turn=0;panic=15;take=0;paused=false;$('cash').textContent='$0';show()
+}
+function toggle(){
+ if(phase==='end')return
+ paused=!paused
+ $('stage').classList.toggle('talking',!paused&&rant>0)
+ if(paused)popup('Intermission','You’re holding a foam goose for ransom on local TV. Fool three anchors, then survive the station manager’s three overtime questions. Panic rises faster in overtime. Press Space or tap Bribe Hal to spend $500 and cut panic by 20 points. Match each lie to the anchor’s weakness to earn $500 and calm them down. Panic carries over. At 100%, you lose the lot.','Resume')
+ else $('modal').close()
+}
+$('pause').onclick=toggle
+$('go').onclick=()=>{if(paused)toggle();else{$('modal').close();reset()}}
+$('modal').oncancel=e=>{e.preventDefault();if(paused)toggle()}
+$('sound').onclick=()=>{
+ muted=!muted;$('waves').style.display=muted?'none':''
+ $('sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound');tone(490,740)
+}
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space' || e.key===' '){
+  if(turn>=9 && !paused && phase!=='end' && !e.ctrlKey && !e.altKey && !e.metaKey){
+   e.preventDefault()
+   if(!e.repeat)bribe()
+  }
+  return
+ }
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.key.toLowerCase()==='p'||(e.key==='Escape'&&!$('modal').open)){e.preventDefault();toggle()}
+ if(/^[123]$/.test(e.key))choose(+e.key-1)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&['play','result'].includes(phase))toggle()})
+function tick(t){
+ const dt=Math.min(250,t-last||0);last=t
+ if(!paused){
+ if(phase!=='end')moveDesk(dt)
+ if(phase==='play'){
+ if(rant>0&&(rant-=dt)<=0)$('stage').classList.toggle('talking',false)
+ panic+=dt*(turn>=9?5.5:2.5+Math.floor(turn/3)*.65)/1000;meter()
+ if(panic>=100)finish(false)
+ }else if(phase==='result'&&(delay-=dt)<=0){if(++turn===scenes.length)finish(true);else show()}
+ $('eyes').style.transform=(t+500)%3860<115?"translateY(91px) scaleY(.1)":""
+ }
+ requestAnimationFrame(tick)
+}
+reset();requestAnimationFrame(tick)
+</script></html>
+
+
+

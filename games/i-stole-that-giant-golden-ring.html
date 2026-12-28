@@ -1,0 +1,340 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no">
+<title>I Stole That Giant Golden Ring</title>
+<style>
+*{margin:0}body{background:#a6aeb2;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;image-rendering:pixelated;touch-action:none}
+</style>
+<canvas aria-label="I Stole That Giant Golden Ring. Press left and right arrows to balance."></canvas>
+<script>
+'use strict'
+const c=document.querySelector('canvas'),g=c.getContext('2d'),bg=document.createElement('canvas'),b=bg.getContext('2d'),{sin:S,cos:C,PI,abs:A,max,min}=Math,T=2*PI
+let W,H,X,Y,seed
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function rect(ctx,col,x,y,w,h){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function poly(ctx,col,...p){ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<p.length;i+=2)ctx.lineTo(Math.round(p[i]),Math.round(p[i+1]));ctx.closePath();ctx.fill()}
+function scene(){
+W=c.width=bg.width=Math.round(540*innerWidth/innerHeight);H=c.height=bg.height=540;X=W>>1;Y=347;seed=171
+let sky=b.createLinearGradient(0,0,0,320)
+sky.addColorStop(0,'#89939f');sky.addColorStop(.8,'#d7d9d6');sky.addColorStop(1,'#c6cbca')
+rect(b,sky,0,0,W,H)
+const P=(...p)=>poly(b,...p),R=(...p)=>rect(b,...p)
+for(let layer=0;layer<3;layer++){
+for(let x=-30;x<W+50;x+=5+rnd()*18){
+let h=30+rnd()*78+35*S(x/112+layer),k=layer===0?'#bec4c5':layer===1?'#aab4b6':'#919fa2'
+for(let j=0;j<4;j++)P(k,x,305-h*(1-j*.19),x-h*(.11+j*.025),305-h*(.62-j*.21),x+h*(.11+j*.025),305-h*(.62-j*.21))
+}
+b.fillStyle='rgba(213,217,217,.32)';b.fillRect(0,0,W,310)
+}
+R('#859582',0,296,W,245)
+for(let side of [-1,1]){
+let u=v=>X+side*v
+for(let d of [158,316,560]){
+let y=223-(d-158)*.42,x=u(d),w=d*.16
+R('#79858b',x-3,y,6,313-y)
+P('#657178',x-w,y-w*.39,x+w,y-w*.39,x+w,y+w*.39,x-w,y+w*.39)
+for(let i=-2;i<=2;i++)for(let j of [-1,1])R('#f9f4d7',x+(i*.38-.14)*w,y+(j*.18-.14)*w,w*.28,w*.26)
+}
+for(let i=0;i<8;i++){
+let a=142+i*3,z=285+i*4
+P(i%2?'#57616a':'#818b91',u(a),z,u(960),z+(i-4)*64,u(960),z+8+(i-3)*64,u(a),z+5)
+}
+for(let d=155;d<920;d*=1.32){
+let y=289-(d-155)*.3
+R('#505960',u(d),y-23,d/90,d*.35)
+P(side<0?'#c43e29':'#247e86',u(d),y-22,u(d+24),y-19,u(d),y-9)
+}
+}
+P('#a55440',X-89,296,X+89,296,X+919,540,X-919,540)
+for(let i=-5;i<=5;i++){
+let a=i*18
+P('#f5dfc2',X+a,296,X+a+1,296,X+a*10+10,540,X+a*10,540)
+}
+for(let i=0;i<3400;i++){let x=rnd()*W,y=297+rnd()*243;R(i%2?'#ffffff19':'#23090722',x,y,rnd()*5+1,1)}
+let fog=b.createLinearGradient(0,125,0,505)
+fog.addColorStop(0,'#cbd0d058');fog.addColorStop(.46,'#cbd0d0dd');fog.addColorStop(.78,'#bfc4c340');fog.addColorStop(1,'#a4a8aa00')
+R(fog,0,0,W,540)
+for(let side of [-1,1])for(let i of [0,1,2,3]){
+let d=130*1.62**i,x=X+side*d,y=296+(d-90)/2.75,h=d*.155
+b.globalAlpha=.44+.18*i
+P('#54362b88',x-h,y+2,x+h*.5,y+2,x+h,y-5,x,y-5)
+R('#462f29',x-h*.51,y-4,h,6)
+P('#f75b18',x-h*.4,y-4,x-h*.07,y-h,x+h*.07,y-h,x+h*.4,y-4)
+P('#fff3cf',x-h*.24,y-h*.51,x-h*.16,y-h*.72,x+h*.16,y-h*.72,x+h*.24,y-h*.51)
+P('#67190866',x,y-h,x+h*.07,y-h,x+h*.4,y-4,x,y-4)
+}
+b.globalAlpha=1
+for(let i=0;i<W*540*.07;i++)R(i%2?'#ffffff12':'#1015200c',rnd()*W,rnd()*540,1,1)
+}
+onresize=scene;scene()
+const glyph={
+A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0f10101711110f',H:'1111111f111111',I:'0e04040404040e',L:'1010101010101f',M:'111b1515111111',N:'11191915131311',O:'0e11111111110e',P:'1e11111e101010',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',Y:'11110a04040404',
+0:'0e11131519110e',1:'040c040404040e',2:'1e01010e10101f',3:'1e01010e01011e',4:'02060a121f0202',5:'1f10101e01011e',6:'0e10101e11110e',7:'1f010204080808',8:'0e11110e11110e',9:'0e11110f01010e','.':'00000000000606',
+a:'000e010f11110f',d:'01010f1111110f',e:'000e111f10100e',g:'00000f11110f010e',h:'10101e11111111',i:'04000404040404',l:'0c040404040406',n:'00001e11111111',o:'00000e1111110e',t:'00081e08080806'
+}
+function label(str,x,y,s,color,title=false){
+let data=[],w=0
+for(let ch of str){
+if(ch===' '){w+=3;continue}
+const bits=glyph[ch] || glyph[ch.toUpperCase()] || '0e110102040004'
+let rows=[],left=5,right=0
+for(let k=0;k<bits.length;k+=2)rows.push(parseInt(bits.slice(k,k+2),16))
+rows.forEach((v,j)=>{for(let i=0;i<5;i++)if(v&(16>>i)){left=min(left,i);right=max(right,i)}})
+rows.forEach((v,j)=>{for(let i=0;i<5;i++)if(v&(16>>i))data.push([w+i-left,j])})
+w+=right-left+2
+}
+let sy=title?s*1.48:s
+for(let pass of title?[2,1,0]:[1,0]){
+let pad=pass?Math.ceil(s*.61):0
+for(let [i,j] of data){
+let col=pass===2?'#161921':pass?'#25202a':title?['#ffffd8','#fff68c','#ffea51','#ffce21','#ffb408','#ff9e08','#ff7820'][min(j,6)]:color
+rect(g,col,x+(i-(w-1)/2+(title?(3-j)*.24:0))*s-pad,y+j*sy-pad+(pass===2?s:pass&&!title?1:0),Math.ceil(s)+pad*2,Math.ceil(sy)+pad*2)
+}
+}
+}
+let faces=[],pivot=0,tilt=0
+function project([x,y,z]){
+let f=1200/(1200-z)
+return [X+(x*C(tilt)-y*S(tilt))*f+pivot,Y+(x*S(tilt)+y*C(tilt))*f,z]
+}
+function face(col,...points){
+let p=points.map(project);faces.push([p.reduce((a,v)=>a+v[2],0)/p.length,col,p])
+}
+function flush(){
+faces.sort((a,b)=>a[0]-b[0])
+for(let [,col,p] of faces){
+g.beginPath();for(let [x,y] of p)g.lineTo(Math.round(x),Math.round(y));g.closePath();g.strokeStyle=g.fillStyle=col;g.lineWidth=.85;g.stroke();g.fill()
+}
+faces=[]
+}
+function shade(hex,k){return 'rgb('+[16,8,0].map(n=>min(255,Math.round(((hex>>n)&255)*k))).join(',')+')'}
+function ball(x,y,z,a,h,r,col,n=10,m=7,angle=0){
+function v(i,j){
+let l=i*T/n,q=PI*(j/m-.5),u=S(l)*C(q),w=S(q),d=C(l)*C(q)
+return [x+a*u*C(angle)-h*w*S(angle),y+a*u*S(angle)+h*w*C(angle),z+r*d]
+}
+for(let i=-Math.ceil(n/4);i<Math.ceil(n/4);i++)for(let j=0;j<m;j++){
+let q=PI*((j+.5)/m-.5),l=(i+.5)*T/n
+let k=.78+.32*C(q)*C(l+.66)-.24*S(q)
+face(shade(col,k),v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1))
+}
+}
+function kid(t,a){
+tilt=a*.32;pivot=31*a
+let skin=0xe9915e
+for(let s of [-1,1]){
+let h=126+S(t*4+s)*5-s*a*47
+ball(s*115,h-9,-42,94,15,16,skin,10,6,s*(h-117)/90)
+ball(s*197,2*h-128,-39,23,17,14,skin)
+ball(s*170,2*h-128,-18,10,17,10,0xf5ebca)
+ball(s*61,119,-26,31,24,24,0x098e96,10,6,s*.26)
+}
+ball(0,179,-32,68,88,45,0x05828e)
+ball(0,120,7,37,16,12,0xffefcf)
+ball(0,107,13,28,21,16,skin)
+flush()
+ball(0,41,-33,81,68,48,0x482733,14)
+for(let s of [-1,1]){
+ball(71*s,64,2,17,20,13,skin)
+ball(74*s,65,16,8,11,5,0xb35946)
+for(let i=0;i<3;i++)ball(s*(65-i*17),32-i*16,-7,22,25,24,i%2?0x66332a:0x502632,8,5)
+}
+flush()
+ball(0,55,0,68,62,47,skin,14,10)
+flush()
+ball(0,18,8,74,19,44,0xd73025,16)
+ball(0,19,13,74,9,44,0xffefce,16)
+flush()
+for(let s of [-1,1]){
+const p=panic,look=(26+7*p)*s+4*a+p*1.6*S(58*t)
+ball((31+4*p)*s,46-7*p,51+37*p,19+10*p,20+13*p,11+14*p,0xfff5dc)
+ball(look,40-10*p,63+52*p,8-3*p,11-5*p,4,0x241e28)
+ball(look-2,36-10*p,68+52*p,2,3,1,0xffffff)
+ball(36*s,26-26*p,65+32*p,18,4,3,0x3f2021,8,4,s*(.31-.82*p))
+ball(47*s,71,43,11,5,3,0xe47250)
+}
+ball(0,90,52,16-4*panic,9+8*panic,4,0x572326)
+ball(0,94+6*panic,57,9,3,2,0xf26a5b)
+flush()
+ball(0,34,73,23,34,21,0xf49559,10,6)
+for(let s of [-1,1])ball(11*s,56,92,5,3,2,0x8f4333)
+flush()
+}
+function ring(t,a,drop){
+tilt=a;pivot=31*a
+let yaw=.42*S(t*2.7)+.15,spin=t*1.95,step=T/32
+function v(l,q){
+let r=106+19*C(q),x=S(l)*r,z=19*S(q)
+return [x*C(yaw)+z*S(yaw),-125-C(l)*r+drop,z*C(yaw)-x*S(yaw)]
+}
+let gold=['#51240e','#7c3e0c','#a3600d','#bf7912','#e5950b','#ffb815','#ffda32','#ffeb62','#fff4a1','#ffffdf']
+for(let i=0;i<32;i++)for(let j=0;j<10;j++){
+let l=i*step+spin,q=j*T/10,p=l+step/2,k=q+PI/10
+let bright=4+2.2*C(k)*C(p+.65)+1.85*C(3*p+2*k+yaw*3)+1.65*S(5*p-k)+.8*S(k)+(i%8===0?-1:0)
+face(gold[max(0,min(9,Math.round(bright)))],v(l,q),v(l+step,q),v(l+step,q+T/10),v(l,q+T/10))
+}
+flush()
+for(let i=0;i<3;i++){
+let [x,y]=project(v(i*2.11-.78+.12*S(4*t),1.1)),r=4+13*((1+C(5*t+i*2))/2)**3
+poly(g,'#ffffdf',x-r,y,x-2,y-2,x,y-r*1.4,x+2,y-2,x+r,y,x+2,y+2,x,y+r*1.4,x-2,y+2)
+}
+}
+const panicAngle=PI/4,fallAngle=67*PI/180
+let panic=0,spray=[],nextSpray=0
+function react(dt){
+ const scared=mode===1&&A(a)>panicAngle
+ panic=scared?min(1,max(.7,panic+dt*6)):max(0,panic-dt*3)
+ if(!scared||time<nextSpray)return
+ nextSpray=time+.22
+ for(const side of [-1,1])for(let i=0;i<4;i++){
+  const angle=a*.32
+  spray.push({born:time,x:31*a+side*64*C(angle)-36*S(angle),
+   y:36*C(angle)+side*64*S(angle),dx:side*(.04+Math.random()*.37)*W,
+   dy:-75-i*75+Math.random()*65,flight:.25+Math.random()*.22})
+ }
+}
+function sweat(){
+ spray=spray.filter(d=>time-d.born<d.flight+.27)
+ for(const d of spray){
+  const u=min(1,(time-d.born)/d.flight),hit=max(0,time-d.born-d.flight)
+  const z=1/(1-.89*u),q=u*z*.11
+  const x=X+d.x+d.dx*q,y=347+d.y+d.dy*q-56*u*(1-u)+hit*hit*420
+  const r=2.7*z*(1+hit*2),angle=Math.atan2(d.dy,d.dx)
+  const px=C(angle)*r,py=S(angle)*r
+  g.globalAlpha=(1-hit/.27)*(hit>0?.56:.92)
+  if(!hit)poly(g,'#6be4ff',x-2.6*px,y-2.6*py,x-py,y+px,x+py,y-px)
+  const bead=(cx,cy,size,col)=>{
+   let pts=[]
+   for(let j=0;j<8;j++)pts.push(cx+size*C(j*PI/4),cy+size*S(j*PI/4))
+   poly(g,col,...pts)
+  }
+  bead(x,y,r,'#1685bf')
+  bead(x,y-r*.13,r*.84,'#68e1fc')
+  bead(x-r*.29,y-r*.46,r*.29,'#f1ffff')
+  if(hit>0)for(let j=0;j<5;j++)bead(x+2*r*C(j*1.26+angle),y+2*r*S(j*1.26+angle),r*.17,'#90eeff')
+ }
+ g.globalAlpha=1
+}
+let mode=0,score=0,best=0,a=0,speed=0,fall=0,time=.1,last=0,left=false,right=false,dir=1
+try{const saved=Number(localStorage.giantRingBest);if(saved>0&&saved<1e10)best=saved}catch{}
+let gust=null,nextGust=0
+function windForce(level){
+ if(score>=nextGust){
+  gust={start:time,side:Math.random()<.5?-1:1,power:2.55+Math.random()*.75+level*.38,
+        duration:.53+Math.random()*.24,phase:Math.random()*T}
+  nextGust=score+4.4+Math.random()*2.5-level*1.1
+ }
+ if(!gust)return 0
+ // Leaves arrive just before the pressure hits the loop.
+ const u=(time-gust.start-.24)/gust.duration
+ return gust.side*gust.power*max(0,min(1,u*9,(1-u)*3))
+}
+function debris(front){
+ if(!gust)return
+ const age=time-gust.start,d=gust.side
+ if(age>1.65)return
+ const fade=min(1,age*10,(1.65-age)*3)
+ const colors=[['#dc6022','#7d3118'],['#dc9e28','#8d5216'],['#868532','#474f23']]
+ for(let i=front?0:1;i<138;i+=front?6:1){
+  if(!front&&i%6===0)continue
+  const phase=i*19.31+gust.phase,spin=phase+age*(9+3*C(phase))
+  const depth=front?1.35:.8+.25*S(phase)
+  const progress=age*(1.04+.18*C(phase))-.68*((i*47)%137)/137
+  const x=X+d*((progress-.5)*(W+100)+12*S(spin))
+  if(x < -130||x>W+130)continue
+  const y=330+107*S(phase*1.37)+depth*28*C(spin*.63)-56*S(age*PI)
+  g.globalAlpha=fade
+  if(i>=48){
+   const r=depth*(25+15*S(phase))
+   if(i%4===0)poly(g,'#ab79452b',x-r*3,y,x-r,y-12,x+r,y-16,x+r*3,y+1,x,y+12)
+   rect(g,i%2?'#633e26ac':'#f1cb88aa',x,y,i%3?3:r,2)
+   continue
+  }
+  const len=depth*10,dx=len*C(spin),dy=len*S(spin),w=.2+.32*A(C(spin*.74))
+  const [light,dark]=colors[(i+Math.floor(i/6))%3]
+  poly(g,light,x-dx,y-dy,x-dy*w,y+dx*w,x+dx,y+dy)
+  poly(g,dark,x-dx,y-dy,x+dy*w,y-dx*w,x+dx,y+dy)
+  poly(g,'#52321c',x-dx*1.44,y-dy*1.44,x-dx+1,y-dy,x,y)
+ }
+ g.globalAlpha=1
+}
+function press(d){
+if(mode===2&&fall<.65)return
+if(mode!==1){panic=nextSpray=0;spray=[];gust=null;nextGust=1.6+Math.random()*1.2;mode=1;score=0;speed=0;a=.05*S(time*2);dir=Math.random()<.5?-1:1}
+speed+=d*.16
+if(d<0)left=true;else right=true
+}
+onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(!e.repeat)press(e.key==='ArrowLeft'?-1:1)}}
+onkeyup=e=>{if(e.key==='ArrowLeft')left=false;if(e.key==='ArrowRight')right=false}
+onblur=()=>left=right=false
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);press(e.clientX<innerWidth/2?-1:1)}
+c.onlostpointercapture=()=>left=right=false
+function tick(dt){
+time+=dt
+if(!mode)a=.05*S(time*2)
+if(mode===1){
+score+=dt
+let level=min(2,score/25)
+speed+=dt*(windForce(level)+(5+level)*a-1.6*speed+4.6*(right-left)+dir*(.53*C(score*2)+.32*S(score*4.7)+.25)+(.32+level)*S(time*3.1))
+a+=speed*dt
+if(A(a)>fallAngle){
+mode=2;fall=0;best=max(best,score)
+try{localStorage.giantRingBest=best}catch{}
+}
+}else if(mode===2)fall+=dt
+react(dt)
+}
+function frame(now){
+let dt=min(.055,(now-last)/1000);last=now
+while(dt>0){tick(min(.008,dt));dt-=.008}
+g.drawImage(bg,0,0)
+debris(false)
+kid(time,a)
+if(mode!==2||fall<.7){Y=347+(mode===2?750*fall*fall:0);ring(time,a+(mode===2?Math.sign(a)*fall*1.65:0),0);Y=347}
+debris(true)
+sweat()
+let small=W<560
+label('I Stole That Giant Golden Ring',X,16,min(5,(W-16)/154),'',true)
+for(let side of [-1,1]){
+let x=side<0?min(78,W*.16):W-min(78,W*.16),y=small?65:91
+label(side<0?'TIME':'BEST',x,y,small?1.5:2,'#ffde45')
+label((side<0?score:best).toFixed(2),x,y+20,small?2:3,'#fff9de')
+}
+if(mode===2&&fall>.55){
+rect(g,'#201e29e8',X-141,185,282,95)
+label('ATE DIRT',X,199,5,'#ffcc2b')
+label(score.toFixed(2)+' S',X,249,2.5,'#fffadf')
+}
+let hint=mode===2?'RETRY':'BALANCE'
+for(let s of [-1,1]){
+let active=s<0?left:right,x=X+s*97,y=501+(active?3:0)
+rect(g,'#201c26',x-24,y-18,48,40)
+rect(g,active?'#ce8921':'#999697',x-21,y-15,42,33)
+rect(g,active?'#ffcf35':'#fff4d8',x-21,y-15,42,28)
+poly(g,'#241f2b',x+s*14,y-1,x+s*2,y-12,x+s*2,y-5,x-s*12,y-5,x-s*12,y+3,x+s*2,y+3,x+s*2,y+10)
+}
+label(hint,X,490,3,A(a)>.52?'#ffbd23':'#fff5cd')
+requestAnimationFrame(frame)
+}
+frame(0)
+</script></html>
+
+
+

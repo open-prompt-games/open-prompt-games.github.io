@@ -1,0 +1,441 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Now Hiring | Submarine Welder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:#040e17;color:#e3faf8;font: bold 14px "Courier New",monospace;display:grid;place-items:center}
+main{width:min(1120px,96vw,calc((100svh - 220px)*2.037));min-width:min(96vw,700px);padding:16px 0}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:18px}
+h1{font-size:clamp(20px,3.2vw,40px);margin:3px 0 0;letter-spacing:-.045em;line-height:1}
+small{display:block;color:#89adbb;font-size:12px;letter-spacing:1.6px}
+.gold{color:#ffcb54}
+nav{gap:20px}
+button{color:#c3e3ec;border:1px solid #335465;background:#0a1e2b;border-radius:4px;padding:10px 14px;font:inherit;cursor:pointer;touch-action:none;user-select:none}
+button:hover,button.on,button:active{color:#ffcf62;border-color:#ffcf62;background:#25261d}
+.hud{display:grid;grid-template-columns:1.4fr 1fr 1fr .85fr;background:#0a202e;border:1px solid #2a5263;border-bottom:none}
+.hud>div{padding:12px 6%;border-right:1px solid #244554}
+.hud>div:last-child{border:0}
+b{font-size:22px}
+.row{margin-top:5px;gap:6px}
+.row small{letter-spacing:0;font-size:13px;font-weight:400}
+#bar{letter-spacing:-1px;white-space:nowrap;font-size:clamp(10px,1.35vw,16px)}
+canvas{display:block;width:100%;border:1px solid #2a5263;background:#061e30}
+footer{padding-top:14px;color:#91b6c4;font-size:13px;gap:10px}
+footer button{padding:8px 11px;margin-right:5px}
+footer nav{gap:10px;flex-wrap:wrap;justify-content:center}footer{flex-wrap:wrap}#torch{color:#ffcb54}
+#status{color:#6af3c5;letter-spacing:1px}
+@media(max-width:800px){.hud>div{padding:8px 4%}.row{flex-wrap:wrap}small,.row small,footer,button{font-size:10px}b{font-size:16px}nav,footer nav{gap:6px}button,footer button{padding:8px}#bar{font-size:10px}}
+@media(max-width:600px){footer{flex-wrap:wrap;justify-content:center}header nav{flex-direction:column}footer button{padding:14px 9px}#bar{display:none}.row{display:block}.row small{margin-top:4px}.hud{grid-template-columns:repeat(4,1fr)}small{letter-spacing:0}header{margin-bottom:10px}}
+</style>
+<main>
+<header><div><small class="gold">/// NOW HIRING</small><h1>SUBMARINE WELDER</h1></div>
+<nav><span id="thermal" style="color:#64ffd0"></span><span id="dive"></span><button id="restart">[R] RESTART</button></nav></header>
+<section class="hud">
+<div><small>FUEL</small><div class="row gold"><b id="fuel"></b><span id="bar"></span></div></div>
+<div><small>DESCENT</small><div class="row"><b id="down"></b><small>MAX 1.5 m/s</small></div></div>
+<div><small>DRIFT</small><div class="row"><b id="side"></b><small>MAX 1.0 m/s</small></div></div>
+<div><small>TILT</small><div class="row"><b id="tilt"></b><small>MAX 10 deg</small></div></div>
+</section>
+<canvas aria-label="Land both skids on the green pad before running out of fuel."></canvas>
+<footer><nav><span><button data-key="ArrowLeft">&lt;-</button><button data-key="ArrowRight">-&gt;</button>TILT</span><span><button data-key="ArrowUp">UP</button>THRUST</span><button data-key="Space" id="torch">[SPACE] TORCH</button><button id="pause">[P] PAUSE</button></nav><span id="status" role="status"></span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),W=1100,H=540;
+canvas.width=2*W;canvas.height=2*H;c.scale(2,2);
+const bg=document.createElement('canvas');bg.width=2200;bg.height=1080;
+const g=bg.getContext('2d');g.scale(2,2);
+const mint='#64ffd0',yellow='#ffcb54',white='#e1ffff',red='#ff846b';
+function print(s,x,y,color,size=14,ctx=c,align='center'){
+ ctx.fillStyle=color;ctx.font='bold '+size+'px "Courier New", monospace';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y)
+}
+function art(lines,x,y,color,size=14,ctx=c){
+ lines.forEach((s,i)=>print(s,x,y+i*size*.93,color,size,ctx))
+}
+let seed=123;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const dives=[[420,574,432,455],[710,416,392,439],[310,755,356,463],[820,300,324,425],[248,842,292,449]];
+const beamHeight=128;
+let lock=null;
+let level=0,x,y,vx,vy,a,fuel,pad,pw,py,state,t=0,cool,jet,reason,keys={},bubbles=[];
+function scenery(){
+ seed=157+level;
+ const grad=g.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,'#0c4055');grad.addColorStop(.52,'#062739');grad.addColorStop(1,'#03121f');
+ g.fillStyle=grad;g.fillRect(0,0,W,H);
+ for(let i=0;i<2000;i++){
+ let X=rand()*W,Y=rand()*H;
+ let light=Math.sin((X+Y*.48)/56)+.6*Math.cos((X+Y*.5)/18);
+ if(light>.45&&rand()>Y/420) print(rand()<.85?'.':':',X,Y,'#247084',11,g)
+ }
+ for(let i=0;i<390;i++)print('..:..+\''[Math.floor(rand()*7)],rand()*W,rand()*H,rand()<.8?'#227187':'#4b98a4',11,g)
+ // Distant subsea pipework
+ for(let i=0;i<6;i++){
+ let X=85+i*186,Y=340+rand()*120;
+ for(let j=Y;j<540;j+=12)print('|:|   |:|',X,j,'#104055',13,g);
+ art(['  __|__  ','|=======|','|| [ ] ||','++=====++'],X,Y-36,'#144960',13,g);
+ }
+ for(let i=0;i<138;i++)print(i%14===0?'H':'=',i*8,414,'#13445a',14,g)
+ for(let layer=0;layer<2;layer++){
+ for(let i=0;i<139;i++){
+ let X=i*8,d=Math.min(X,W-X),h=508-18*Math.cos(X/52)-rand()*16-37*layer;
+ if(d<155+layer*55)h-=Math.pow(1-d/(155+layer*55),1.6)*(345+rand()*145);
+ if(Math.abs(X-pad)<pw/2+26)h=Math.max(h,py+20);
+ for(let Y=Math.floor(h/12)*12;Y<550;Y+=12){
+ g.fillStyle=layer?'#051a28':'#041420';g.fillRect(X-4,Y-6,9,13);
+ print(':/+%#=:. '[Math.floor(rand()*9)],X,Y,Y<h+10?(layer?'#26647a':'#398495'):(layer?'#12374b':'#0e3042'),14,g)
+ }
+ }
+ }
+ for(let X of [75,116,149,228,905,963,1008,1045]){
+ if(Math.abs(X-pad)<pw/2+25)continue;
+ for(let k=0;k<4;k++){
+ let len=4+rand()*11;
+ for(let j=0;j<len;j++)print(j%2?'(/': '\\)',X+k*8+5*Math.sin(j+k),505-j*12,k%2?'#208782':'#146060',15,g)
+ }}
+ for(let i=0;i<140;i++)for(let j=0;j<4;j++)print('=+#:.'[Math.floor(rand()*5)],i*8,505+12*j+Math.cos(i/6)*6,j?'#155269':'#318394',14,g)
+}
+function reset(){
+ [x,pad,pw,py]=dives[level];y=101;vx=vy=a=cool=jet=0;fuel=25;keys={};bubbles=[];state='ready';
+ $('dive').textContent='DIVE 0'+(level+1)+' / 05';$('pause').textContent='[P] PAUSE';
+ lock=null;seaTime=heat=warm=0;clouds=[];arms=[{},{}];flame=recharge=0;torchLabel();
+ $('status').textContent=level?'RED SONAR  //  CUT THRUST 0.4s EARLY':'ENTER THE GREEN BEAM TO AUTO-LAND';scenery();hud()
+}
+let warm=0;
+function sonar(){
+ const side=pad>dives[level][0]?-1:1;
+ const ex=side===1?127:W-127,ey=79;
+ const period=8-level*.48,phase=seaTime%period;
+ const duration=3.9-level*.26;
+ const u=Math.min(1,Math.max(0,(phase-1.6)/duration));
+ const angle=-.09+u*1.62,dx=side*Math.cos(angle),dy=Math.sin(angle);
+ const along=(x-ex)*dx+(y-ey)*dy,dist=Math.abs((x-ex)*dy-(y-ey)*dx);
+ const active=phase>=1.6&&phase<1.6+duration;
+ return {ex,ey,dx,dy,phase,active,hit:active&&along>=0&&dist<17+Math.hypot(44*dy,24*dx)}
+}
+function leviathan(){
+ if(!level||lock)return;
+ const {ex,ey,dx,dy,phase,active,hit}=sonar();
+ const charging=phase<1.6,scarlet='#ff394d';
+ c.save();
+ if(active||charging){
+  c.shadowColor=scarlet;c.shadowBlur=active?12:0;
+  for(let d=35;d<1200;d+=active?11:25){
+   let X=ex+d*dx,Y=ey+d*dy;
+   if(X<0||X>W||Y>H||Y<0)break;
+   if(active){
+    for(let n of [-13,13])print(':',X-n*dy,Y+n*dx,scarlet,17);
+    print(d%3?'#':'*',X,Y,'#ff7782',17)
+   }else print('.',X,Y,'#ff7a7a',18)
+  }
+ }
+ c.shadowBlur=8;c.shadowColor='#ef1834';
+ const lid=active||charging?'#ff5362':'#a94657';
+ for(let i=-11;i<=11;i++){
+  const h=35*(1-(i/11)**2);
+  for(let j=-h;j<=h;j+=11)print(':',ex+i*10,ey+j,'#70263e',14);
+  for(let n of [-1,1])print(i*n>0?'/':'\\',ex+i*10,ey+n*h,lid,18)
+ }
+ let cx=ex+dx*35,cy=ey+dy*11;
+ art([' .===. ','/##|##\\','|#|||#|','\\##|##/',' \'===\' '],cx,cy-24,active?'#ffab85':lid,13);
+ print('|',cx,cy,'#fff2c9',23);
+ c.shadowBlur=0;
+ print(charging?'SCAN IN '+(1.6-phase).toFixed(1)+'s':active?(hit?'IN BEAM':'SONAR SWEEP'):'LEVIATHAN',ex,ey-55,lid,16);
+ print(charging||active?'CUT THRUST':'[ IDLE ]',ex,ey+56,active||charging?'#ffc0b0':lid,15);
+ c.restore()
+}
+function hud(){
+ $('thermal').textContent=!level?'':lock?'SAFE':warm>0?'HOT '+(Math.ceil(warm*10)/10).toFixed(1)+'s':'COLD';
+ $('thermal').style.color=warm>0&&!lock?red:mint;
+ $('fuel').textContent=fuel*4+'%';let n=Math.ceil(fuel*.6);
+ $('bar').textContent='['+'#'.repeat(n)+'-'.repeat(15-n)+']';
+ $('fuel').parentNode.style.color=fuel<=5?red:yellow;
+ for(let [id,v,max] of [['down',vy/20,1.5],['side',vx/20,1],['tilt',a,10]]){
+ $(id).textContent=(id==='tilt'?Math.round(v)+' deg':v.toFixed(2));
+ $(id).style.color=(id==='down'?v:Math.abs(v))>max?red:white
+ }}
+function blast(){warm=.4;
+ let r=a*Math.PI/180;vx+=28*Math.sin(r);vy-=28*Math.cos(r);fuel--;jet=.17;cool=.21;
+ for(let i=0;i<12;i++)bubbles.push([x+(i%2?25:-25)+Math.random()*10,y+32,Math.random()*30-15-50*Math.sin(r),45+Math.random()*70,1])
+}
+function finish(msg){
+ reason=msg;state=msg?'lost':'won';$('status').textContent=msg?'R TO RETRY':level===4?'ALL WELDS COMPLETE':'UP FOR NEXT DIVE'
+}
+let seaTime=0,heat=0,clouds=[],arms=[],flame=0,recharge=0,aim=0;
+function torchLabel(){
+ const label=flame>0?'FIRING':recharge>0?recharge.toFixed(1)+'s':'TORCH';
+ $('torch').textContent='[SPACE] '+label
+}
+function ink(paint){
+ for(const puff of clouds){
+  const age=seaTime-puff.born;
+  const X=puff.x+10*Math.sin(age*1.6),Y=puff.y-age*7;
+  const r=35*Math.min(1,.25+age*2,(3.4-age)*1.6);
+  if(r<=0)continue;
+  if(paint){
+   c.save();c.shadowBlur=15;c.shadowColor='#aaff26';
+   for(let i=0;i<24;i++){
+    const angle=i*2.4+age*.64,dist=r*Math.sqrt(i/24);
+    print(':%*o'[i%4],X+dist*Math.cos(angle),Y+.75*dist*Math.sin(angle),i%3?'#aeef37':'#77b329',10+r*.22)
+   }
+   print('X',X,Y,'#f3ffc0',17);c.restore()
+  }else if(age>.28&&((x-X)/(r+37))**2+((y-Y)/(.75*r+19))**2<1){
+   finish('Toxic ink exposure');return
+  }
+ }
+}
+function drawTorch(){
+ if(flame<=0||lock||state==='lost')return;
+ c.save();c.translate(x,y);c.rotate(aim);c.shadowBlur=17;c.shadowColor='#ff6f20';
+ for(let i=0;i<11;i++){
+  const X=36+i*12,Y=Math.sin(t*46+i)*i*.6;
+  for(let sign of [-1,1])print(i%2?'*':'~',X,Y+sign*(4+Math.sin(i*.32)*10),'#ff762a',19);
+  print(i<4?'=':'>',X,Y,i<4?'#dfffff':'#ffe875',19)
+ }
+ c.restore()
+}
+function hazards(paint){
+ if(!level||lock)return;
+ const from=Math.sign(dives[level][0]-pad),clock=seaTime;
+ const base=pad+from*(pw/2+100),orange='#ff9651',pink='#ff80b8';
+ const cycle=clock%(6.2-level*.42);
+ const power=Math.max(0,Math.min(1,(cycle-1)*2,(3.7-cycle)*2));
+ const bend=(52+level*14)*Math.sin(clock*1.35);
+ let hot=false;
+ for(let h=0;h<=260+level*19;h+=14){
+  const X=base+h/310*(bend+18*Math.sin(h/46+clock*3)),Y=480-h;
+  if(h>power*(260+level*19)){
+   if(paint&&cycle<=1)print('!',X,Y,'#e5a464',13);
+   continue
+  }
+  if(paint){
+   print(h%28?'( ^ )':'(( ))',X,Y,orange,16);
+   print('^',X,Y+6-(clock*70%14),'#ffe197',15)
+  }else if(Math.abs(x-X)<62&&Math.abs(y-Y)<25)hot=true
+ }
+ if(paint)art(['[=====]','/#####\\','/#######\\'],base,486,orange,14);
+ if(hot&&heat<=0){
+  vy=Math.min(-56,vy-106);vx+=from*44;heat=.95;
+  $('status').textContent='VENT BLAST  //  CORRECT YOUR DRIFT'
+ }
+ if(!paint){
+  clouds=clouds.filter(p=>clock-p.born<3.4);
+  ink(false);if(state==='lost')return
+ }
+ let nearest=Infinity;
+ for(let arm=0;arm<(level>=3?2:1);arm++){
+  const side=arm?from:-from,edge=side>0?W:0;
+  const phase=(clock+(arm?3.6:0))%(7.7-level*.46);
+  const reach=arm?440:505+level*50;
+  const line=arm?314:198+level*5;
+  const wave=d=>line+30*Math.sin(d/68-clock*2.7)+14*Math.cos(d/37+clock*2);
+  const u=Math.max(0,Math.min(1,(phase-1.6)/1.15,(4.45-phase)/1.18));
+  const memory=arms[arm],cycleId=Math.floor((clock+(arm?3.6:0))/(7.7-level*.46));
+  let len=76+(reach-76)*u*u*(3-2*u);
+  if(memory.scared===cycleId){
+   len=76+(memory.length-76)*Math.max(0,1-(clock-memory.start)/.26);
+   if(!paint)continue
+  }else if(!paint){
+   if(flame>0){
+    let best=Infinity,direction=0;
+    for(let d=0;d<=len;d+=10){
+     const dx=edge-side*d-x,dy=wave(d)-y,dist=Math.hypot(dx,dy);
+     if(dist<best){best=dist;direction=Math.atan2(dy,dx)}
+    }
+    if(best<nearest){nearest=best;aim=direction}
+    if(best<=165&&len>76){
+     Object.assign(memory,{scared:cycleId,length:len,start:clock});
+     $('status').textContent='SQUID REPELLED  //  AVOID LIME INK';
+     continue
+    }
+   }
+   if(phase>=3.27&&phase<4.45&&len>125&&(memory.round!==cycleId||memory.last-len>=132)){
+    clouds.push({x:edge-side*len,y:wave(len),born:clock});
+    memory.round=cycleId;memory.last=len
+   }
+  }
+  if(paint&&phase<1.6){
+   for(let d=104;d<reach;d+=25)print('!',edge-side*d,wave(d),'#eb80a7',14);
+   print('[ SQUID ]',edge-side*129,line-57,pink,16)
+  }
+  for(let d=0;d<=len;d+=10){
+   const X=edge-side*d,Y=wave(d),r=5+16*(1-d/len);
+   if(paint){
+    print('#',X,Y,'#c24f95',r+9);
+    print('~',X,Y-r*.62,pink,16);
+    print(d%20?'o':'O',X,Y+r*.65,'#ffb4cf',Math.min(15,r+5))
+   }else{
+    const angle=a*Math.PI/180,dx=X-x,dy=Y-y;
+    if(((dx*Math.cos(angle)+dy*Math.sin(angle))/(48+r))**2+
+       ((dy*Math.cos(angle)-dx*Math.sin(angle))/(20+r))**2<1){
+     finish('Caught by a giant squid');return
+    }
+   }
+  }
+ }
+}
+
+function tick(dt){
+ if(state==='paused')return;
+ t+=dt;
+ for(let b of bubbles){b[0]+=dt*b[2];b[1]+=dt*b[3];b[3]-=dt*230;b[4]-=dt}
+ bubbles=bubbles.filter(b=>b[4]>0);
+ if(state!=='run')return;
+ cool-=dt;jet-=dt;warm=Math.max(0,warm-dt);
+ if(fuel<=0)return finish('Fuel depleted');
+ if(!lock && Math.abs(x-pad)<=pw/2 && y+32>=py-beamHeight && y+32<=py){
+  lock={x,y,a,time:0,duration:Math.max(1.2,(py-y-32)/54,Math.abs(x-pad)/85)};
+  keys={};jet=flame=recharge=0;torchLabel();
+  $('status').textContent='TRACTOR BEAM LOCKED  //  AUTO-LANDING'
+ }
+ if(lock){
+  lock.time+=dt;
+  let u=Math.min(1,lock.time/lock.duration),s=u*u*(3-2*u);
+  let nx=lock.x+(pad-lock.x)*s,ny=lock.y+(py-32-lock.y)*s;
+  vx=(nx-x)/dt;vy=(ny-y)/dt;x=nx;y=ny;a=lock.a*(1-s);
+  if(u===1){vx=vy=0;finish('')}
+  hud();return
+ }
+ seaTime+=dt;
+ if(recharge>0){
+  recharge=Math.max(0,recharge-dt);flame=Math.max(0,flame-dt);torchLabel()
+ }
+ if(heat>0){
+  heat-=dt;
+  if(heat<=0)$('status').textContent='RED SONAR  //  CUT THRUST 0.4s EARLY'
+ }
+ hazards(false);
+ if(state!=='run')return;
+ let dir=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft);
+ a+=Math.max(-110*dt,Math.min(110*dt,dir*45-a));
+ if(keys.ArrowUp&&cool<=0)blast();
+ if(level&&warm>0&&sonar().hit){finish('Vaporized by sonar');hud();return}
+ vx-=vx*.42*dt;vy+=(43-vy*.42)*dt;x+=vx*dt;y+=vy*dt;
+ let r=Math.abs(a)*Math.PI/180,foot=y+32*Math.cos(r)+30*Math.sin(r);
+ if(fuel<=0)finish('Fuel depleted');
+ else if(x<49||x>1051||y<38)finish('Left the dive zone');
+ else if(foot>=py&&Math.abs(x-pad)<=pw/2+30){
+ if(Math.abs(x-pad)>pw/2-30)finish('Skids off the pad');
+ else if(vy>30)finish('Descent too fast');
+ else if(Math.abs(vx)>20)finish('Too much drift');
+ else if(Math.abs(a)>10)finish('Tilt too steep');
+ else finish('')
+ }else if(foot>=492)finish('Missed the pad');
+ hud()
+}
+function pause(){
+ if(!['run','paused'].includes(state))return;
+ state=state==='run'?'paused':'run';keys={};$('pause').textContent=state==='paused'?'[P] RESUME':'[P] PAUSE'
+}
+function press(k){
+ if(k==='r')return reset();
+ if(k==='p')return pause();
+ if(k==='ArrowUp'&&state==='won'){level=(level+1)%5;reset();return}
+ if(k==='ArrowUp'&&state==='lost'){reset();return}
+ if(state==='ready')state='run';
+ if(state!=='run'||lock)return;
+ if(k==='Space'){
+  if(recharge<=0){flame=.42;recharge=2.5;aim=pad>x?0:Math.PI;torchLabel()}
+  return
+ }
+ keys[k]=true;
+ if(k==='ArrowUp'&&cool<.14){blast();if(!fuel)finish('Fuel depleted');hud()}
+}
+window.onkeydown=e=>{
+ let k=e.key===' '?'Space':e.key.length===1?e.key.toLowerCase():e.key;
+ if(!['ArrowUp','ArrowLeft','ArrowRight','Space','p','r'].includes(k))return;
+ e.preventDefault();if(!e.repeat)press(k)
+};
+window.onkeyup=e=>delete keys[e.key];
+window.onblur=()=>{if(state==='run')pause()};
+$('pause').onclick=pause;$('restart').onclick=reset;
+for(let btn of document.querySelectorAll('[data-key]')){
+ btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);press(btn.dataset.key)};
+ btn.onlostpointercapture=()=>delete keys[btn.dataset.key]
+}
+function draw(){
+ c.drawImage(bg,0,0,W,H);
+ for(let i=0;i<48;i++){
+ let Y=510-(i*89+t*(9+i%9))%540;
+ print(i%4?'o': 'O',(i*223)%1090+6*Math.sin(i+Y/22),Y,'#398097',9+i%5)
+ }
+ for(let [X,Y,n,d] of [[810,117,6,1],[190,294,4,-1],[920,331,3,1]]){
+ for(let i=0;i<n;i++)print(d===1?'<(())<': '><> ',X+Math.cos(i*8)*63-d*(t*7%158)+d*45,Y+i*16+4*Math.sin(t+i),'#4295a2',12+i%3)
+ }
+ leviathan();hazards(true);if(!lock)ink(true);drawTorch();
+ // Mark the capture area with slow-moving ASCII guide rails.
+ for(let row=0;row<8;row++){
+  let Y=py-beamHeight+row*16+6;
+  for(let sign of [-1,1]){
+   print(row===0?'+':':',pad+sign*pw/2,Y,lock?mint:'#46baa0',17);
+   print(sign<0?'>>':'<<',pad+sign*(pw/2-26),Y,lock?'#46c9a6':'#267763',13)
+  }
+ }
+ for(let j=-3;j<=3;j++){
+  let h=(t*25+Math.abs(j)*8)%32;
+  for(let k=0;k<4;k++)print('^',pad+j*(pw-96)/7,py-5-h-32*k,lock?'#4ed2ac':'#236953',14)
+ }
+ for(let i=0;i<2;i++){
+ let X=pad+(i?1:-1)*(pw/2-7);
+ for(let j=py+18;j<510;j+=13)print('|X|',X,j,'#31a992',14);
+ print('|',X,py-10,mint,15);print('*',X,py-21,t%1<.7?white:mint,17)
+ }
+ c.shadowBlur=14;c.shadowColor=mint;
+ print('='.repeat(Math.round(pw/9)),pad,py,mint,15);
+ print(lock?'>> BEAM LOCKED <<':'>> CRADLE 0'+(level+1)+' <<',pad,py+20,mint,19);
+ c.shadowBlur=0;
+ for(let b of bubbles)print('o',b[0],b[1],'#7dd9ee',8+6*b[4]);
+ c.save();c.translate(x,y+(state==='ready'?Math.sin(t*2)*2:0));c.rotate(a*Math.PI/180);
+ c.shadowBlur=10;c.shadowColor='#eda93377';
+ art(['   _|_   ',' ___|___|___ ','/===========\\','}=|  (O) (O)  | ','\\___________/',' |_/     \\_| '],0,-32,yellow,14);
+ print('O) (O',4.2,7,white,14);
+ if(jet>0&&state==='run')for(let X of [-27,27])art(['V','::',' . '],X,39,'#9afaff',13);
+ c.restore();
+ if(state==='ready')print('[ UP TO START ]',x,y+65,white,15);
+ if(['won','lost','paused'].includes(state)){
+ c.fillStyle='#041420f5';c.fillRect(335,181,430,148);
+ let lost=state==='lost',won=state==='won';
+ print('+-------------------------------------------+',550,190,'#48899d',16);
+ print(lost?'DIVE FAILED':won?(level===4?'YOU ARE HIRED':'WELD COMPLETE'):'PAUSED',550,227,lost?red:mint,28);
+ print(lost?reason:won?'Pad 0'+(level+1)+' secured':'Dive suspended',550,262,white,17);
+ print(lost?'[ UP ] RETRY':won?level===4?'[ UP ] PLAY AGAIN':'[ UP ] NEXT DIVE':'[ P ] RESUME',550,296,yellow,16);
+ print('+-------------------------------------------+',550,323,'#48899d',16)
+ }
+ for(let btn of document.querySelectorAll('[data-key]'))btn.classList.toggle('on',!!keys[btn.dataset.key])
+}
+reset();let prev=0;
+function frame(now){
+ let dt=Math.min(.06,(now-prev)/1000);prev=now;
+ while(dt>0){let s=Math.min(dt,1/120);tick(s);dt-=s}
+ draw();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+</script>
+</html>
+
+
+
+
+
+
+

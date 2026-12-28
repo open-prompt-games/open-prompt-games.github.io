@@ -1,0 +1,265 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meat Mayhem ? Pinball</title>
+<style>*{margin:0}body{background:black;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,146.66667dvh);height:auto;image-rendering:pixelated;image-rendering:crisp-edges}</style>
+<canvas width="440" height="300" aria-label="Meat Mayhem pinball. Space launches, left and right arrows flip, P pauses, M toggles sound."></canvas>
+<script>
+'use strict';
+const c=document.querySelector('canvas').getContext('2d'),W='#fff',B='#000',round=Math.round,dist=Math.hypot;
+function box(x,y,w,h,k=W){c.fillStyle=k;c.fillRect(round(x),round(y),round(w),round(h))}
+function disk(x,y,r,k=W){for(let i=-r;i<=r;i++){let d=Math.floor(Math.sqrt(r*r-i*i));box(x-d,y+i,2*d+1,1,k)}}
+function line(x,y,a,b,r=0,k=W){let n=Math.max(1,Math.ceil(Math.max(Math.abs(a-x),Math.abs(b-y))));for(let i=0;i<=n;i++)disk(x+(a-x)*i/n,y+(b-y)*i/n,r,k)}
+function path(p,r=0,k=W){for(let i=2;i<p.length;i+=2)line(...p.slice(i-2,i+2),r,k)}
+function poly(p,k=W){let ys=p.filter((_,i)=>i%2);for(let y=Math.min(...ys);y<Math.max(...ys);y++){let xs=[];for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)if((p[i+1]>y)!=(p[j+1]>y))xs.push(p[i]+(y-p[i+1])*(p[j]-p[i])/(p[j+1]-p[i+1]));xs.sort((a,b)=>a-b);for(let i=0;i<xs.length;i+=2)box(xs[i],y,xs[i+1]-xs[i]+1,1,k)}}
+const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-!',font='0e11111f111111 1e11111e11111e 0f10101010100f 1e11111111111e 1f10101e10101f 1f10101e101010 0f10101711110f 1111111f111111 1f04040404041f 0702020212120c 11121418141211 1010101010101f 111b1515111111 11191513111111 0e11111111110e 1e11111e101010 0e11111115120d 1e11111e141211 0f10100e01011e 1f040404040404 1111111111110e 11111111110a04 1111111515150a 11110a040a1111 11110a04040404 1f01020408101f 0e11131519110e 040c040404040e 0e11010204081f 1e01010e01011e 02060a121f0202 1f10101e01011e 0e10101e11110e 1f010204080808 0e11110e11110e 0e11110f01010e 0004041f040400 0000001f000000 04040404040004'.split(' ');
+function txt(s,x,y,z=1,k=W,h=z,b=0,sl=0){x-=Math.floor(((6*s.length-1)*z+b)/2);[...s].forEach((a,i)=>{let g=font[chars.indexOf(a)];if(g)for(let j=0;j<7;j++)for(let m=0;m<5;m++)if(parseInt(g.slice(j*2,j*2+2),16)&16>>m)box(x+(6*i+m)*z+(6-j)*sl,y+j*h,z+b,h,k)})}
+function shine(x,y,r){for(let i=-r;i<=r;i++){let d=Math.floor((r-Math.abs(i))**3/r/r);box(x-d,y+i,d*2+1,1)}}
+function orb(x,y){disk(x,y,8,B);disk(x,y,6);box(x-4,y-4,9,9,B);box(x-3,y-4,5,2);box(x-4,y-2,3,3);box(x+1,y+2,3,2);box(x+3,y,2,2)}
+function burger(x,y){
+for(let i=0;i<18;i++){let w=round(34*Math.sqrt(1-((17-i)/18)**2));box(x-w,y+i,w*2,1)}
+for(let [u,v] of [[-23,11],[-14,6],[-6,11],[1,4],[9,9],[18,6],[24,12]])line(x+u,y+v,x+u+2,y+v-1,0,B)
+for(let i=-32;i<33;i++)box(x+i,y+21+round(1.7*Math.sin(i*.48)),1,3)
+box(x-32,y+26,64,2);poly([x-21,y+27,x-11,y+34,x-3,y+27])
+for(let i=-31;i<=31;i+=4)box(x+i,y+30+(i%3),2,1)
+box(x-32,y+34,64,3);box(x-29,y+37,58,3)
+}
+let balls=[],streak=0,shake=0,t=0,score=0,best=0,lives=3,state='ready',paused=false,mute=false,flash=0,particles=[],pop=[],ac;
+try{best=+localStorage.meatMayhem||0}catch{}
+function beep(f,d=.08,end=f){if(!ac||mute)return;let o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime;o.type='square';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,a+d);g.gain.value=.035;g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(a+d)}
+const walls=[],pads=[],flips=[],keys=[false,false],bars=[];
+for(let i=0;i<2;i++){
+let s=i?-1:1,X=x=>i?248-x:x;
+let rail=[124,11,X(61),11,X(33),23,X(13),50,X(13),204,X(25),221,X(68),249];
+bars.push(rail);
+for(let j=2;j<rail.length;j+=2)walls.push([...rail.slice(j-2,j+2),3]);
+for(let [x,y,r] of [[55,78,22],[83,138,15]])pads.push({x:X(x),y,r,guard:y===78,lit:0});
+walls.push([X(43),177,X(76),222,3,true],[X(43),177,X(43),204,3],[X(43),204,X(76),222,3]);
+flips.push({x:X(68),y:249,s,a:.43,v:0});
+}
+pads.push({x:124,y:58,r:32,lit:0,boss:true});
+function gargoyle(p){
+ const {x,y}=p, open=balls.some(q=>q.mouth===p), hot=p.lit>0;
+ disk(x,y,22,B)
+ // Swept horns, folded bat wings, and a square stone jaw.
+ for(let s of [-1,1]){
+  const X=u=>x+s*u;
+  poly([X(12),y-6,X(28),y-14,X(24),y+3,X(19),y+1,X(17),y+11,X(10),y+6])
+  path([X(15),y+1,X(24),y-9,X(22),y-3],1,B)
+  poly([X(6),y-12,X(16),y-16,X(20),y-24,X(19),y-11,X(12),y-5])
+ }
+ poly([x-16,y-9,x-8,y-16,x+8,y-16,x+16,y-9,x+16,y+5,x+11,y+17,x+6,y+20,x-6,y+20,x-11,y+17,x-16,y+5])
+ for(let s of [-1,1]){
+  const X=u=>x+s*u;
+  poly([X(1),y-4,X(14),y-10,X(11),y-1,X(4),y+1],B)
+  box(X(7)-1,y-5,3,2)
+  line(X(2),y+1,X(3),y+3,1,B)
+  line(X(15),y+2,X(12),y+5,1,B)
+  path([X(3),y-9,X(5),y-12,X(8),y-12],0,B)
+ }
+ let h=open?14:hot?10:7;
+ box(x-11,y+5,23,h,B)
+ for(let s of [-1,1]){
+  let u=x+8*s;poly([u-2,y+5,u+2,y+5,u,y+10])
+  box(x+s*4-1,y+4+h,3,2)
+ }
+ if(hot&&!open)for(let s of [-1,1])line(x+6*s,y+19,x+10*s,y+25,1)
+}
+function cult(){
+let x=124,y=58;
+for(let i=0;i<32;i++){let a=i*Math.PI/16,u=Math.cos(a),v=Math.sin(a),l=i%2?38:43;line(x+35*u,y+35*v,x+l*u,y+l*v)}
+disk(x,y,32);disk(x,y,30,B);
+if(flash>0){shine(x,y,27);txt('5M',124,50,2,B);return}
+poly([98,74,103,54,112,41,123,36,135,40,145,54,150,74,136,82,112,82]);
+poly([103,73,109,55,123,44,138,54,145,73,132,79,115,79],B);
+poly([111,56,123,50,137,56,136,66,131,69,130,74,118,74,117,69,112,66]);
+for(let s of [-1,1]){
+let X=u=>124+s*u;
+poly([X(2),61,X(11),57,X(10),64,X(5),65],B);
+line(X(2),70,X(2),75,0,B);line(X(5),78,X(15),82,1);
+poly([124,41,X(5),34,X(15),32,X(12),39,X(7),42]);line(X(3),40,X(11),35,0,B)}
+poly([124,64,121,68,127,68]);box(123,66,3,3,B);
+box(104,91,41,13);txt('5 MIL',124,94,1,B)
+}
+function bumper(p){let {x,y,r}=p,k=p.lit>0?W:B,l=k===W?B:W;
+disk(x,y,r);disk(x,y,r-2,B);disk(x,y,r-4);disk(x,y,r-5,k);
+let pts=[];for(let i=0;i<10;i++){let a=i*Math.PI/5,d=(i%2?.28:.65)*r;pts.push(round(x+Math.sin(a)*d),round(y-Math.cos(a)*d))}poly(pts,l)}
+function panel(){
+for(let i=0;i<3;i++){box(257+i*4,25+i*7,23-i*4,3);box(410-i*2,25+i*7,16-i*2,3)}
+txt('MEAT',337,15,5,W,5,2,2);txt('MAYHEM',337,54,5,W,5,2,2);
+for(let [x,l] of [[258,6],[264,11],[293,5],[329,8],[370,6],[402,10],[411,4]]){box(x,88,3,l);disk(x+1,88+l,1)}
+box(257,110,169,1);box(317,106,49,10,B);txt('SCORE',341,107)
+txt(String(score).padStart(9,'0'),341,120,score>=1e9?2:3,W,3,1)
+txt('BEST '+String(best).padStart(9,'0'),341,149)
+box(257,164,169,1)
+txt('LIVES',288,175,2);for(let i=0;i<3;i++){disk(363+i*25,182,6);disk(363+i*25,182,5,B);if(i<lives)orb(363+i*25,182)}
+const multi=balls.length>1;
+burger(341,200);
+box(309,216,65,17,B)
+for(let i=0;i<3;i++){
+ let x=322+19*i;
+ if(multi){path([x-4,221,x,226,x+4,221],1);box(x-3,230,7,1)}
+ else if(i<streak)orb(x,224);
+ else {disk(x,224,6);disk(x,224,5,B);box(x-1,223,3,3)}
+}
+txt('BURGER',281,207);txt('VAULT',281,221)
+txt(multi?'LIVE':'HITS',401,207);txt(multi?String(balls.length):String(streak),401,220,2)
+if(multi){shine(304,203,4);shine(378,235,4)}
+box(256,249,171,21);txt(paused?'P RESUME':state==='over'?'SPACE RETRY':state==='ready'?'SPACE LAUNCH':multi?'MULTIBALL!':streak===2?'ONE MORE!':'HIT BOSS 3X',341,253,2,B)
+txt('     FLIP   P PAUSE   M '+(mute?'ON':'OFF'),341,280)
+
+for(let s of [-1,1]){let x=269+s*7;line(x-4,283,x+4,283);path([x,280,x+3*s,283,x,286])}
+}
+function draw(){
+box(0,0,440,300,B);c.save();let amp=paused?0:8*(shake/.34)**1.4;c.translate(round(amp*Math.cos(172*t)),round(.8*amp*Math.sin(221*t)));panel()
+for(let i=0;i<2;i++){
+let X=x=>i?248-x:x;
+let b=bars[i];path(b,4);path(b,2,B);path(b);
+for(let y=58;y<171;y+=9)box(X(23),y,1,3)
+for(let j=0;j<3;j++){let y=27+j*7;path([X(53),y+5,X(63),y,X(73),y],1)}
+for(let y=115;y<=145;y+=10)path([X(34),y+6,X(41),y,X(48),y+6],1)
+let p=[X(43),177,X(43),204,X(76),222,X(43),177];path(p,3);path(p,1,B);poly(p);
+for(let j=0;j<4;j++)line(X(46+j*4),191+j*6,X(46+j*4),204+j*2,1,B)
+for(let j=0;j<6;j++){let x=X(12+8*j);box(x,246+j*5,4,43-j*5)}
+path([X(9),291,X(63),291,X(80),274],1)
+shine(X(60),110,3);shine(X(84),50,4);shine(X(93),184,4);shine(X(34),48,3)
+}
+for(let p of pads)p.boss?cult():p.guard?gargoyle(p):bumper(p)
+for(let y=158;y<215;y+=14)path([116,y+6,124,y,132,y+6],1)
+for(let i=0;i<10;i++)for(let j=0;j<2;j++)box(94+i*6+j*3,282+j*3,3,3)
+for(let f of flips){let x=f.x+f.s*46*Math.cos(f.a),y=f.y+46*Math.sin(f.a);line(f.x,f.y,x,y,6);disk(f.x,f.y,8);disk(f.x,f.y,5,B);disk(f.x,f.y,2);line(f.x+f.s*10*Math.cos(f.a),f.y+10*Math.sin(f.a),x,y,1,B)}
+for(let v of particles)box(v.x,v.y,2,2)
+for(let v of pop){box(v.x-25,v.y-2,51,11,B);txt(v.s,v.x,v.y)}
+for(let q of balls)orb(q.x,q.y)
+if(paused||state==='over'){box(47,124,155,33);box(49,126,151,29,B);txt(paused?'PAUSED':'GAME OVER',124,134,2)}c.restore()
+}
+function newBall(x,y){return {x,y,vx:0,vy:0,mouth:null,wind:0,flight:0,cool:new Map()}}
+function unlock(){
+ streak=0
+ for(let lane=-1;lane<=1;lane++){
+  let q=newBall(341+19*lane,224)
+  q.flight=.36;q.lane=lane;balls.push(q)
+ }
+ beep(160,.48,1450)
+}
+function serve(){streak=0;shake=0;for(let p of pads)p.lit=0;state='ready';balls=[newBall(148,250)];particles=[];pop=[];flash=0}
+serve()
+function launch(){
+if(state==='over'){score=0;lives=3;serve()}
+if(state!=='ready'||paused)return
+state='play';let ball=balls[0];ball.vx=-188+Math.random()*65;ball.vy=-530;beep(100,.22,900)
+}
+function award(ball,x,y,n){
+score+=n;if(score>best){best=score;try{localStorage.meatMayhem=best}catch{}}
+pop.push({x,y,s:n===5e6?'+5 MIL':'+'+n/1000+'K',life:.55})
+for(let i=0;i<(n===5e6?45:9);i++){let a=Math.random()*6.29,v=Math.random()*145;particles.push({x:ball.x,y:ball.y,u:v*Math.cos(a),v:v*Math.sin(a),life:.35})}
+}
+function collide(q,x,y,a,b,r,kick=false,f=null,p=null){
+let dx=a-x,dy=b-y,u=Math.max(0,Math.min(1,((q.x-x)*dx+(q.y-y)*dy)/(dx*dx+dy*dy||1))),nx=q.x-x-dx*u,ny=q.y-y-dy*u,d=dist(nx,ny);
+if(d>=r+6||!d)return
+nx/=d;ny/=d;q.x+=nx*(r+6-d);q.y+=ny*(r+6-d)
+let v=q.vx*nx+q.vy*ny,sv=f?f.v*u*(-dy*f.s*nx+dx*f.s*ny):0;
+if(v>=sv)return
+let impulse=(sv-v)*(f?1.52:1.76)
+if((p&&!p.boss)||kick)streak=0;
+if(p&&p.guard&&p.lit<=0){
+ q.mouth=p;q.wind=.16;p.lit=.42;q.vx=q.vy=0;beep(90,.16,280);return
+}
+if(p&&!p.guard&&t>=(q.cool.get(p)||0)){
+ q.cool.set(p,t+.14);p.lit=.14;impulse=Math.max(impulse,285-v);award(q,x,p.boss?112:y-20,p.boss?5e6:25000);if(p.boss){if(balls.length===1&&++streak===3)unlock();flash=.15;shake=.34;beep(126,.35,28)}beep(p.boss?1250:720,.17,p.boss?110:320)}
+else if(kick&&v<-20){impulse=Math.max(impulse,205-v);award(q,x,190,10000);beep(230,.09,500)}
+else if(v<-60)beep(125,.05,60)
+q.vx+=nx*impulse;q.vy+=ny*impulse
+if(f&&sv>30){q.vy=Math.min(q.vy,-385-150*u);q.vx+=f.s*75*(1-u)}
+if(Math.abs(nx)<.015&&ny<0&&Math.abs(q.vx)<8)q.vx+=q.x<124?16:-16
+}
+const dt=1/240;
+function step(){
+if(paused)return
+t+=dt;shake=Math.max(0,shake-dt);flash-=dt;for(let p of pads)p.lit-=dt;
+for(let v of particles){v.x+=v.u*dt;v.y+=v.v*dt;v.v+=320*dt;v.life-=dt}
+particles=particles.filter(v=>v.life>0)
+for(let v of pop){v.y-=37*dt;v.life-=dt}pop=pop.filter(v=>v.life>0)
+for(let i=0;i<2;i++){let f=flips[i],old=f.a;f.a=keys[i]?Math.max(-.55,old-14*dt):Math.min(.43,old+8*dt);f.v=(f.a-old)/dt}
+let q=balls[0];
+if(state==='ready'){let a=flips[1].a;q.x=180-30*Math.cos(a)-12*Math.sin(a);q.y=249+30*Math.sin(a)-12*Math.cos(a)}
+if(state!=='play')return
+// Newly released balls all start moving on the same physics tick.
+let count=balls.length
+for(let i=0;i<count;i++)moveBall(balls[i])
+for(let i=0;i<count;i++)for(let j=0;j<i;j++){
+ let a=balls[i],b=balls[j]
+ if(a.flight||b.flight||a.mouth||b.mouth)continue
+ let dx=a.x-b.x,dy=a.y-b.y,d=dist(dx,dy)
+ if(d>0&&d<12){
+  let k=((a.vx-b.vx)*dx+(a.vy-b.vy)*dy)/(d*d)
+  if(k<0){a.vx-=k*dx;a.vy-=k*dy;b.vx+=k*dx;b.vy+=k*dy}
+ }
+}
+if(balls.some(b=>b.y>308)){
+ balls=balls.filter(b=>b.y<=308);streak=0
+ if(balls.length){beep(215,.1,95);return}
+ beep(300,.55,36);if(--lives)serve();else state='over'
+}
+}
+function moveBall(q){
+if(q.flight>0){
+ q.flight=Math.max(0,q.flight-dt)
+ let u=1-q.flight/.36,s=q.lane
+ q.x=(341+19*s)*(1-u)+(124+27*s)*u
+ q.y=224-39*u-(33+23*s)*Math.sin(Math.PI*u)
+ if(!q.flight){q.vx=s*125+42;q.vy=-460+45*s;beep(800,.12,195)}
+ return
+}
+if(q.mouth){
+ let p=q.mouth;q.wind-=dt
+ q.x=p.x;q.y=p.y+11
+ if(q.wind<=0){
+  q.mouth=null;q.y=p.y+p.r+7
+  let side=p.x<124?-1:1
+  q.vx=side*(130+Math.random()*165);q.vy=530
+  beep(470,.18,50)
+  for(let i=0;i<14;i++)particles.push({x:q.x,y:q.y,u:q.vx*.6+Math.random()*200-100,v:100+Math.random()*240,life:.17})
+ }
+ return
+}
+q.vy+=630*dt;let z=Math.max(1,dist(q.vx,q.vy)/610);q.vx/=z;q.vy/=z;q.x+=q.vx*dt;q.y+=q.vy*dt
+for(let w of walls)collide(q,...w)
+for(let p of pads)collide(q,p.x,p.y,p.x,p.y,p.r,false,null,p)
+for(let f of flips)collide(q,f.x,f.y,f.x+f.s*46*Math.cos(f.a),f.y+46*Math.sin(f.a),6,false,f)
+
+}
+addEventListener('keydown',e=>{
+let k=e.code;if(!['Space','ArrowLeft','ArrowRight','KeyP','KeyM'].includes(k))return;e.preventDefault();if(e.repeat)return
+try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume()}catch{}
+if(k==='KeyM')mute=!mute;
+if(k==='KeyP'&&state!=='over')paused=!paused
+if(k==='Space')launch()
+if(k.startsWith('Arrow')){keys[+(k==='ArrowRight')]=true;if(!paused)beep(160,.05,45)}
+})
+addEventListener('keyup',e=>{if(e.code==='ArrowRight')keys[1]=false;if(e.code==='ArrowLeft')keys[0]=false})
+addEventListener('blur',()=>{keys.fill(false);if(state==='play')paused=true})
+let last=0,acc=0;
+function frame(now){acc+=Math.min(.05,(now-last)/1000);last=now;while(acc>=dt){step();acc-=dt}draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
+
+
+
