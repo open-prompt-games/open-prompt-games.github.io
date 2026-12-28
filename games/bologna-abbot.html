@@ -1,0 +1,337 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>The Crooked Friar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06050b;color:#ffeab3;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+main{width:min(100vw,160vh);height:min(62.5vw,100vh);aspect-ratio:8/5;position:absolute;inset:0;margin:auto;container-type:inline-size;overflow:hidden;user-select:none}
+svg{display:block;width:100%;height:100%}
+header,footer,.row{display:flex;align-items:center;justify-content:center}
+header,footer{position:absolute;width:100%;background:#0d0a12;border:solid #a0753e;border-width:0 0 .14cqw;box-shadow:0 0 2cqw black}
+header{height:5.25cqw;top:0;padding:0 3.4cqw;justify-content:space-between}
+.brand{font-size:2.28cqw;font-weight:bold;letter-spacing:-.08cqw}
+.brand svg{width:2.5cqw;margin-right:.85cqw;color:#ffca66}
+.deal,.score,.small{font:bold 1.08cqw Georgia;letter-spacing:.22cqw;text-transform:uppercase}
+.deal{position:absolute;left:50%;transform:translateX(-50%);color:#ffd17d}
+.deal:before,.deal:after{content:'✦';margin:0 1.25cqw;color:#af7440}
+.hint,footer{font:1.22cqw 'Trebuchet MS',Arial;color:#efdfc4}
+kbd{font:bold 1.07cqw Arial;border:1px solid #ac8552;border-bottom-width:.21cqw;border-radius:.37cqw;padding:.26cqw .56cqw;background:#251c20;color:#ffe3a3;margin-right:.64cqw;display:inline-block}
+footer{bottom:0;height:4.15cqw;border-width:1px 0 0;gap:2.15cqw}
+footer b{color:#b6803f;font-size:1cqw}
+.score{position:absolute;top:19.2cqw;width:17.2cqw;text-align:center;padding:1.35cqw 0 1.5cqw;background:linear-gradient(#211519,#0d0911);box-shadow:0 .5cqw 1cqw #080412, inset 0 0 0 .23cqw #130d12,inset 0 0 0 .31cqw #825535;border:.16cqw solid #e4ad55;border-radius:1cqw;font-size:1.35cqw}
+#you{left:6cqw}#friar{right:6cqw}
+.score:before,.score:after{position:absolute;content:'✦';top:37%;background:#130e16;color:#ffc362;border:1px solid #d09345;line-height:2cqw;width:2cqw;border-radius:100%}
+.score:before{left:-1.1cqw}.score:after{right:-1.1cqw}
+.gems{margin-top:1.05cqw;gap:1cqw}
+i{width:1.16cqw;height:1.16cqw;transform:rotate(45deg);background:#342630;border:.13cqw solid #a87b45;box-shadow:inset .15cqw .15cqw .18cqw black}
+.on{background:linear-gradient(135deg,#fffbaa,#ffae13);box-shadow:0 0 1cqw orange;border-color:#fff8bc}
+#msg{position:absolute;top:35.5cqw;width:100%;text-align:center;font-size:2.2cqw;font-weight:bold;text-shadow:0 .17cqw .25cqw black}
+#msg:before,#msg:after{content:'── ✦';font-size:1.15cqw;vertical-align:middle;color:#d9a85b;margin:0 1.4cqw}
+#msg:after{content:'✦ ──'}
+#sub{font:1.14cqw 'Trebuchet MS',Arial;letter-spacing:.03cqw;color:#cae2d7;position:absolute;top:38.1cqw;text-align:center;width:100%}
+#rules{position:absolute;inset:0;background:#040311cd;display:grid;place-items:center}
+#rules[hidden]{display:none}
+article{width:43cqw;padding:3cqw 4cqw;background:#151019;border:.23cqw double #daa353;outline:1px solid #bf8d44;outline-offset:-.65cqw;box-shadow:0 1cqw 6cqw black;font:1.42cqw/1.5 'Trebuchet MS',Arial;color:#f8eedc}
+h1{text-align:center;font: bold 3cqw Georgia;margin:0;color:#ffda8b}
+strong{color:#ffcd7d}
+.flame{animation:flicker 1.6s ease infinite alternate;transform-box:fill-box;transform-origin:bottom}
+@keyframes flicker{to{transform:skewX(6deg) scaleY(.88);opacity:.85}}
+.arrive{animation:deal .33s ease-out}
+@keyframes deal{from{transform:translateY(60px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#timer{position:absolute;left:64%;width:13%;font:bold 1.7cqw/1.2 Consolas,monospace;text-align:center;color:#ffda8b;font-variant-numeric:tabular-nums}
+#timer.urgent{color:#ff735b;text-shadow:0 0 .8cqw #f33219}
+#timer:after{content:"";display:block;height:.23cqw;background:currentColor;transform:scaleX(var(--left,1));transform-origin:left;margin-top:.25cqw}
+#lives{font:2cqw/1 Georgia;letter-spacing:.35cqw;margin-top:.7cqw;color:#ff5266;text-shadow:0 0 .6cqw #a31b37}
+#lives span{color:#59404a;text-shadow:none}
+#wafer,#cough{visibility:hidden}
+main.danger #msg,main.danger #sub{visibility:hidden}
+main.danger footer{background:#1c3517;color:#e3ff95;font-weight:bold}
+main.danger #cards>g:first-child{filter:drop-shadow(0 0 10px #c8ff39)}
+article{width:48cqw;padding:2cqw 3cqw;font-size:1.28cqw}
+</style>
+<main>
+<svg viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs id="defs">
+<filter id="grain"><feTurbulence baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter>
+<filter id="shade" x="-60%" y="-50%" width="220%" height="220%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#020010" flood-opacity=".85"/></filter>
+<path id="spade" d="M0 -47C-9 -29 -44 -15 -44 9A24 24 0 0 0 -5 27Q-7 38 -18 44H18Q7 38 5 27A24 24 0 0 0 44 9C44 -15 9 -29 0 -47"/>
+<path id="heart" d="M0 44C-8 29 -46 10 -46 -15C-46 -41 -16 -51 0 -28C16 -51 46 -41 46 -15C46 10 8 29 0 44"/>
+<path id="diamond" d="M0 -48L36 0 0 48 -36 0Z"/>
+<g id="club"><circle cy="-20" r="24"/><circle cx="-22" cy="12" r="23"/><circle cx="22" cy="12" r="23"/><path d="M-5 0Q-2 36 -20 45H20Q2 36 5 0"/></g>
+<path id="star" d="M0 -30L5 -6 22 0 5 6 0 30 -5 6 -22 0 -5 -6Z"/>
+</defs>
+<g id="glass"></g>
+<g id="monk" stroke="#100915" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<!-- shoulders and cowl -->
+<path fill="url(#robe)" d="M367 518Q363 395 430 363L546 310Q533 253 602 239H835Q911 262 894 313L1014 365Q1078 403 1075 526Z"/>
+<path fill="#422038" d="M395 494Q426 404 524 383L468 423 543 409 592 508M886 508L921 376 1011 415 960 409 1040 488"/>
+<path fill="url(#robe)" d="M555 269Q486 277 511 345Q555 410 737 474Q904 402 932 329Q946 272 863 265L731 330Z"/>
+<path fill="#5b2534" d="M534 308Q542 365 733 426Q881 376 910 301L820 263Z"/>
+<path fill="#2b1425" d="M565 293Q605 373 727 397Q832 363 882 288Z"/>
+<path fill="#ec9951" d="M510 301Q516 368 700 441Q514 387 510 301M886 364L922 290Q945 321 886 364" stroke-width="4"/>
+<!-- face -->
+<g id="head" transform="rotate(-6 720 240)">
+<path fill="#532235" d="M598 261Q554 235 585 189Q590 138 653 135H792Q852 138 859 183Q888 232 841 264Z"/>
+<path fill="#eb774b" d="M619 238C563 178 550 264 612 278M832 238C880 181 902 256 838 277"/>
+<path fill="url(#skin)" d="M614 217C594 166 639 116 725 117Q844 118 827 211C846 233 868 265 835 304Q821 339 784 343Q721 401 662 348Q614 342 596 299Q576 263 614 217Z"/>
+<path fill="#bf493b" stroke-width="4" d="M614 219L633 236 604 273 632 306 669 329Q716 373 784 343Q721 401 662 348Q614 342 596 299Q576 263 614 219"/>
+<path fill="#ffcc72" stroke-width="4" d="M623 191Q637 123 737 127L787 144 714 141Z"/>
+<path fill="#71302b" d="M586 207Q571 183 605 166Q610 139 656 139Q623 164 632 183L612 199 613 228ZM806 142Q852 145 850 174Q881 191 858 221L833 233 828 201 807 183Z"/>
+<path fill="#ffb355" stroke-width="4" d="M586 203L607 172 632 153 614 181ZM827 165L852 182 857 204Z"/>
+<path fill="#ffe6aa" d="M638 218L706 237Q662 259 638 218M746 235L813 209Q798 251 746 235"/>
+<path stroke-width="14" d="M682 232l1 5M782 224l1 6"/>
+<path d="M623 202Q649 184 708 223L695 204Q645 172 623 202M741 218Q791 176 824 191Q788 163 749 200Z" fill="#341525"/>
+<path d="M710 180Q737 174 761 181M668 257L636 239M787 248L818 228" fill="none" stroke="#8a392b" stroke-width="4"/>
+<path fill="#db5034" stroke-width="4" d="M619 269L641 251 672 270 644 282ZM792 261L823 241 840 265 815 273Z"/>
+<path fill="#220f19" d="M642 285Q722 316 811 261Q741 354 642 285"/>
+<path fill="#ffe7a7" stroke-width="3" d="M659 291Q732 308 799 269Q748 317 680 303Z"/>
+<path fill="#ffc140" stroke-width="3" d="M755 288L771 282 766 292 751 298Z"/>
+<path fill="none" d="M636 294Q631 281 650 276M802 255Q815 251 820 267M701 340Q727 346 747 333"/>
+<path fill="#ef7541" d="M714 219L705 249C678 265 701 288 727 281C755 287 775 258 745 245L739 229"/>
+<path fill="#ffbe63" d="M719 231L707 262 732 251Z" stroke="none"/>
+</g>
+<g id="fan" stroke="none"></g>
+<!-- fist -->
+<path fill="url(#robe)" d="M415 510L451 436Q495 391 550 420L607 503Z"/>
+<path fill="url(#skin)" d="M487 481Q468 467 477 449Q459 428 477 415Q471 394 491 391Q499 376 519 383L578 410Q605 426 582 437Q591 457 573 458Q583 475 558 480L538 505Z"/>
+<path fill="none" stroke-width="5" d="M491 391L582 437M477 415L573 458M477 449L558 480"/>
+<!-- sleeve -->
+<path fill="url(#robe)" d="M827 504Q854 390 939 375Q1031 357 1082 505Z"/>
+<path fill="#261226" d="M844 498Q881 371 956 394Q1009 416 1018 503Z"/>
+<g id="secret" stroke="none"></g>
+<path fill="url(#skin)" d="M967 467Q954 412 908 409L847 398Q824 393 797 417L758 448Q746 472 776 467L814 447 788 482Q787 503 810 497L834 475Q829 502 853 497L872 481Q875 502 897 487L929 472Z"/>
+<path fill="none" stroke-width="5" d="M814 447L834 431M834 475L855 445M872 481L887 454"/>
+<path fill="#ffbb40" stroke-width="4" d="M829 460L842 442 861 456 850 473Z"/>
+<path fill="url(#red)" stroke-width="3" d="M834 458L844 447 855 456 847 467Z"/>
+</g>
+<g id="table"></g>
+<path d="M0 0H1440V900H0Z" filter="url(#grain)" opacity=".16" style="mix-blend-mode:screen"/>
+<g id="cards"></g>
+<g id="cough" transform="translate(959 238) rotate(-8)" filter="url(#shade)">
+<path d="M-116 41L-80 11Q-118 -37 0 -41Q103 -40 98 -1Q94 39 -62 26Z" fill="#fff1ba" stroke="#120e18" stroke-width="6"/>
+<text text-anchor="middle" y="6" fill="#331822" font-family="Georgia" font-size="29" font-weight="bold" font-style="italic">AHEM!</text></g>
+<g id="wafer">
+<ellipse cy="12" rx="45" ry="33" fill="#041e18" opacity=".8"/>
+<g transform="scale(1 .84)">
+<circle r="47" fill="#bfff28" stroke="#1b3510" stroke-width="4"/>
+<circle r="40" fill="url(#paper)" stroke="#56930a" stroke-width="4"/>
+<circle r="33" fill="none" stroke="#b48b3a" stroke-width="3" stroke-dasharray="3 4"/>
+<path d="M0 -23V24M-16 -8H16" stroke="#6b5521" stroke-width="9"/>
+<path d="M-32 19Q-20 1 -11 17T10 16T35 14Q23 40 14 33Q12 56 6 50L3 37Q-21 36 -32 19Z" fill="#99e71f" stroke="#2e5a0a" stroke-width="3"/>
+<g fill="#caff49" stroke="#355810" stroke-width="2"><circle cx="37" cy="-35" r="7"/><circle cx="21" cy="-52" r="4"/><circle cx="-44" cy="-28" r="5"/></g>
+</g></g>
+</svg>
+<header><div class="brand row"><svg viewBox="-50 -50 100 100"><use href="#spade" fill="currentColor"/><path d="M0 -24V22M-14 -7H14" stroke="#180e18" stroke-width="8"/></svg>The Crooked Friar</div><div class="deal" id="deal"></div><div id="timer" role="timer" aria-label="Time left"></div><div class="hint"><kbd>H</kbd>How to play</div></header>
+<div id="you" class="score"></div><div id="friar" class="score"></div>
+<div aria-live="polite"><div id="msg"></div><div id="sub"></div></div>
+<footer></footer>
+<div id="rules" hidden><article><h1>How to play</h1>
+<p>First to light <strong>five diamonds</strong> wins the lunch money. You have <strong>10 seconds</strong> per deal. Run out of time and he scores. The clock pauses here.</p>
+<p>Beat the friar’s face-up card with <strong>1, 2 or 3</strong>. High card wins. A tie scores nothing. Suits don’t matter.</p>
+<p>Only the card you play gets replaced. Save your high cards for tough deals. If you can’t win, shed a low card.</p>
+<p>Watch his <strong>ring hand</strong>. He can cheat on any deal. Press <strong>Space</strong> during the half-second slide to catch his ace. Once it’s under the felt, he wins the trick. A false call costs a point.</p>
+<p>After <strong>4 seconds</strong> he fake-coughs and slides a poisoned communion wafer. Press <strong>1</strong> within 1.5 seconds to block. Other plays wait until it passes. You keep the card and the clock keeps ticking. Miss three blocks and you lose the match.</p>
+<div class="row"><kbd>H</kbd> Back to the table</div></article></div>
+<script>
+const $=s=>document.querySelector(s), rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),
+g=(t,s)=>'<g transform="'+t+'">'+s+'</g>', path=(d,c,w=5,l='#0c0815')=>'<path d="'+d+'" fill="'+c+'" stroke="'+l+'" stroke-width="'+w+'" stroke-linejoin="round"/>',
+circle=(x,y,r,c,w=5,l='#0c0815')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+l+'" stroke-width="'+w+'"/>',
+use=(id,x,y,s,c)=>'<use href="#'+id+'" transform="translate('+x+' '+y+') scale('+s+')" fill="'+c+'"/>',
+url=n=>'url(#'+n+')',gold='#e4a948',ink='#100917';
+for(let [id,colors] of Object.entries({robe:'cc6939 873332 491e30',skin:'ffdb88 ff9a50 d15339',blue:'56eeff 187ac9 292170',cyan:'ccffff 39dedf 006e98',red:'ff9a54 e8233f 780c37',violet:'cf84ff 8343b7 321953',sun:'fffcd2 ffc532 ef611c',felt:'17605a 093737 04171e',light:'fff89c ffa11200',paper:'fff9d9 ffe9b0 e6be79',wood:'a9522c 572032 190f1c'})){
+$('#defs').innerHTML+='<radialGradient id="'+id+'" cy="35%" r="70%">'+colors.split(' ').map((v,i,a)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+v+'"/>').join('')+'</radialGradient>'}
+function rose(r,n){
+return circle(0,0,r+8,gold,7)+circle(0,0,r,'#321438')+rep(n,i=>g('rotate('+360*i/n+')',path('M0 0L'+(-r*3.14/n)+' '+(-r*.76)+'L0 '+(-r)+'L'+r*3.14/n+' '+(-r*.76)+'Z',url(i%2?'cyan':'blue'))+circle(0,-r*.82,r*.084,url(i%2?'red':'sun'),4)))+circle(0,0,r*.39,url('red'))+use('star',0,0,r*.012,'#ffec93')}
+let side=rep(4,j=>g('translate('+(j*168+46)+' 0)',path('M-84 520V192Q-87 119 0 42Q87 119 84 192V520Z',url('violet'),12)+rep(6,i=>g('translate(0 '+(195+i*71)+')',rep(2,k=>g('translate('+(k*76-38)+' 0)',path('M0 -70L38 0 0 70 -38 0Z',url(['blue','cyan','blue','violet'][(i+j+k)%4]))+path('M0 -35L16 0 0 35 -16 0Z',url(i%2?'blue':'cyan'),4)))+circle(0,0,10,url('sun'),4)))+path('M-82 510V196Q-82 119 0 45Q82 119 82 196V510','none',15)+path('M-82 510V196Q-82 119 0 45Q82 119 82 196V510','none',2,gold)+g('translate(0 157)',rose(56,8))))
+side+=g('translate(256 155)',rose(131,16)+rose(76,8))
+let halo=circle(0,0,256,url('red'),12)+rep(36,i=>g('rotate('+10*i+')',path('M0 0L-19 -210 0 -251 19 -210Z',url(i%2?'sun':'red'),5)+circle(0,-229,8,'#ffdf67',3)))+circle(0,0,201,gold,7)+circle(0,0,190,url('sun'))+rep(32,i=>g('rotate('+11.25*i+')',path('M0 0L-18 -183 0 -190 18 -183Z',i%2?'#ffb229':'#ffeb79',4)))+circle(0,0,154,'#ffdb42',6)
+$('#glass').innerHTML=path('M0 0H1440V600H0Z',ink)+side+g('translate(1440) scale(-1 1)',side)+g('translate(720 265)',halo)+circle(720,231,300,url('light'),0)
+let candles=rep(3,i=>g('translate('+(68+i*60)+' '+[422,378,441][i]+')',path('M-20 174V0H20V174Z',url('paper'))+path('M-20 0Q-12 -7 0 0T20 0V27Q12 36 11 22T0 33Q-9 49 -10 15L-20 16Z','#fff2ab',3)+circle(0,-20,85,url('light'),0)+'<g class="flame">'+path('M0 0Q-26 -9 3 -58C-1 -37 32 -14 0 0Z','#ffaf23',3)+path('M0 -2Q-8 -8 2 -34Q14 -4 0 -2','#fffad4',0)+'</g>'))
+$('#table').innerHTML=candles+g('translate(1440) scale(-1 1)',candles)+[0,7,26,32].map((v,i)=>path('M-50 '+(565+v)+'Q720 '+(335+v)+' 1490 '+(565+v)+'V960H-50Z',[gold,url('wood'),gold,url('felt'),'none'][i],i===4?2:5,i===4?'#b18c52':ink)).join('')+rep(2,i=>g('translate('+(i?1440:0)+' 0) scale('+(i?-1:1)+' 1)',rep(4,j=>g('translate('+(88+j*84)+' 687)',use(['spade','diamond','club','heart'][j],0,0,.49,'#ffffff14')))))
+const suits=['spade','heart','club','diamond'],symbols='♠♥♣♦',red='#b11b32'
+function card(a){
+let [v,s]=a||[],c=s%2?red:'#191425',corner='<text y="-72" x="-60" text-anchor="middle" font-family="Georgia" font-size="30" font-weight="bold" fill="'+c+'">'+v+'</text>'+use(suits[s],-60,-56,.24,c)
+return '<rect x="-82" y="-114" width="164" height="228" rx="12" fill="url(#paper)" stroke="#150d14" stroke-width="5"/><rect x="-73" y="-105" width="146" height="210" rx="6" fill="'+(a?'none':'#701330')+'" stroke="#ab7433" stroke-width="2"/>'+(a?corner+g('rotate(180)',corner)+rep(2,i=>g('rotate('+180*i+')',path('M-35 -86H20L55 -51V30M19 -86V-51H55','none',1.6,'#cb964a')+use('star',34,-68,.36,gold)+use('star',0,-73,.24,gold)))+use(suits[s],0,0,1.07,c):rep(2,i=>g('rotate('+180*i+')',path('M-65 0V-97H65V0L0 -96 -65 0 0 -55 65 0','none',3,gold)+use('star',-45,-71,.65,gold)+use('star',45,-71,.65,gold)))+circle(0,0,42,ink,3,gold)+use('spade',0,0,.64,gold))}
+let hand,target,cheat,points,deal,phase,used
+const ROUND=10000, SLIDE=1000/2
+let began, pausedAt, frame
+const timer=$('#timer'),secret=$('#secret')
+const COUGH=4000, HIT=COUGH+1500
+let lives,attack,normalFooter,audio
+const wafer=$('#wafer'),bubble=$('#cough'),head=$('#head'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function hearts(){
+ $('#lives').innerHTML='♥'.repeat(lives)+'<span>'+'♥'.repeat(3-lives)+'</span>'
+ $('#lives').setAttribute('aria-label',lives+' lives remaining')
+}
+function coughSound(){
+ if(!audio||audio.state!=='running')return
+ // Two short, breathy throat clears.
+ for(const offset of [0,.23]){
+  const n=Math.floor(audio.sampleRate*.21),buf=audio.createBuffer(1,n,audio.sampleRate),data=buf.getChannelData(0)
+  for(let i=0;i<n;i++){
+   const t=i/audio.sampleRate,p=t/.21,voice=Math.sin(6.283*(145*t-155*t*t))
+   data[i]=Math.min(1,p*22)*(1-p)**2*(.25*voice+.65*(Math.random()-.5)*(.6+.4*voice))
+  }
+  const src=audio.createBufferSource(),filter=audio.createBiquadFilter()
+  filter.type='lowpass';filter.frequency.value=1450;src.buffer=buf
+  src.connect(filter).connect(audio.destination);src.start(audio.currentTime+offset)
+ }
+}
+function clearAttack(){
+ $('main').classList.toggle('danger',false)
+ wafer.style.visibility=bubble.style.visibility='hidden'
+ head.setAttribute('transform','rotate(-6 720 240)')
+}
+function hazard(ms,k){
+ if(ms<COUGH||attack==='done')return false
+ if(attack==='waiting'){
+  attack='sliding'
+  if(ms<HIT){
+   coughSound()
+   $('main').classList.toggle('danger',true)
+   wafer.style.visibility=bubble.style.visibility='visible'
+   $('footer').innerHTML='<span>Poisoned wafer! &nbsp; <kbd>1</kbd> Block now</span>'
+   $('#sub').textContent='Poisoned wafer! Press 1 to block.'
+  }
+ }
+ const t=Math.min(1,(ms-COUGH)/(HIT-COUGH))
+ const x=950-431*t,y=478+224*t
+ if(t<1){
+  const nod=reduced.matches?0:Math.sin(Math.min(1,t*3)*Math.PI*2)**2
+  head.setAttribute('transform','translate(0 '+(nod*15)+') rotate('+(-6+nod*9)+' 720 240)')
+  wafer.setAttribute('transform','translate('+x+' '+y+') scale('+(.73+.5*t)+')')
+  if(k!==0)return true
+ }
+ attack='done'
+ clearAttack()
+ $('footer').innerHTML=normalFooter
+ if(t<1){
+  $('#sub').textContent='Blocked! Now play a card.'
+  const cardOne=$('#cards>g:first-child>g')
+  if(!reduced.matches&&cardOne.animate){
+   const dx=x-519,dy=y-702
+   cardOne.animate([{transform:'translate(0,0)'},{transform:'translate('+(dx*.993-dy*.122)+'px,'+(dx*.122+dy*.993)+'px) scale(.86)',offset:.32},{transform:'translate(0,0)'}],{duration:280})
+  }
+  return true
+ }
+ lives--
+ hearts()
+ $('#sub').textContent='Poisoned! One life lost. Play your card.'
+ if(!lives){
+  cancelAnimationFrame(frame)
+  phase='end'
+  render('The friar got you!','Three poisoned wafers. No lives left.')
+  return true
+ }
+ return false
+}
+function clock(ms){
+ const left=Math.max(0,ROUND-ms)
+ timer.textContent=(Math.ceil(left/100)/10).toFixed(1)+' s'
+ timer.style.setProperty('--left',left/ROUND)
+ timer.classList.toggle('urgent',left<=3000)
+ if(cheat){
+   const progress=Math.min(1,ms/SLIDE)
+   const shift=matchMedia('(prefers-reduced-motion: reduce)').matches?0:progress**2
+   secret.setAttribute('transform','translate('+(-38*shift)+' '+(195*shift)+')')
+   secret.style.visibility=progress===1?'hidden':'visible'
+ }
+}
+function tick(){
+ if(phase!=='play'||pausedAt!==null)return
+ const ms=performance.now()-began
+ if(ms>=ROUND)return play(4,ms)
+ clock(ms)
+ hazard(ms)
+ if(phase==='play')frame=requestAnimationFrame(tick)
+}
+const rand=n=>Math.floor(Math.random()*n),draw=()=>[2+rand(9),rand(4)]
+function start(){lives=3;hand=[[4,1],[9,0],[7,2]];points=[0,0];deal=0;next()}
+function next(){
+clearAttack();attack='waiting'
+deal++;phase='play';used=-1;target=deal===1?[6,3]:[2+rand(8),rand(4)]
+cheat=Math.random()<.39
+pausedAt=null
+render('Beat the '+target[0]+symbols[target[1]],'Space catches an ace. When he coughs, press 1 to block the wafer.')
+normalFooter=$('footer').innerHTML
+began=performance.now()
+tick()}
+function play(k,ms=performance.now()-began){
+if(phase!=='play'||pausedAt!==null)return
+clock(ms)
+if(hazard(ms,k))return
+cancelAnimationFrame(frame)
+if(ms>=ROUND)k=4
+const late=k===3&&cheat&&ms>=SLIDE
+let diff=k===4||late?-1:k===3?cheat?1:-1:cheat?-1:hand[k][0]-target[0]
+used=k
+if(diff)points[diff>0?0:1]++
+phase=points.includes(5)?'end':'result'
+let msg=k===3?cheat?'Caught red-handed!':'False accusation!':cheat?'He palmed an ace!':diff>0?'You take the trick':diff<0?'Friar takes the trick':'A draw'
+let sub=k===4?null:k===3?cheat?'An ace up his sleeve. You score.':'His cuff was clean. He scores.':cheat?'His ace beats your '+hand[k][0]+'. He scores.':'Your '+hand[k][0]+symbols[hand[k][1]]+' against his '+target[0]+symbols[target[1]]+(diff===0?' • No point':'')
+if(late){msg='Too late!';sub='The ace is under the felt. He scores.'}
+if(k===4){msg='Time’s up!';sub='The friar takes the point.'}
+if(phase==='end'){sub=msg+' • '+points.join(' – ');msg=points[0]===5?'The lunch money is yours!':'The friar pockets your lunch money'}
+render(msg,sub)}
+function render(msg,sub){
+$('#deal').textContent='Deal '+('0'+deal).slice(-2)
+;['you','friar'].forEach((id,j)=>$('#'+id).innerHTML=(j?'Friar':'You')+'<div class="gems">'+rep(5,i=>'<i class="'+(i<points[j]?'on':'')+'"></i>')+'</div>')
+$('#you').innerHTML+='<div id="lives" role="img"></div>'
+hearts()
+$('#msg').textContent=msg;$('#sub').textContent=sub
+$('#fan').innerHTML=g('translate(467 354) rotate(-30) scale(.64)',card())+g('translate(589 357) rotate(21) scale(.64)',card())+g('translate(531 347) rotate(-6) scale(.73)',card(target))
+secret.removeAttribute('transform')
+secret.style.visibility='visible'
+secret.innerHTML=cheat?g('translate(970 374) rotate(22)',circle(0,0,98,url('light'),0)+g('scale(.57)',card(['A',0]))+use('star',-63,-46,.71,'#fff78b')+use('star',61,-55,.48,'#fff78b')):''
+$('#cards').innerHTML=hand.map((a,i)=>g('translate('+(720+201*(i-1))+' '+(i===used?681:i===1?693:702)+') rotate('+((i-1)*7)+')','<g filter="url(#shade)" opacity="'+(used>=0&&used<3&&i!==used?.52:1)+'" class="'+(phase==='play'?'arrive':'')+'">'+card(a)+circle(0,107,23,ink,3,gold)+'<text x="0" y="115" fill="#ffe5a0" text-anchor="middle" font-size="24" font-weight="bold">'+(i+1)+'</text></g>')).join('')
+$('footer').innerHTML=phase==='play'?'<span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Play a card</span><b>✦</b><span><kbd>Space</kbd> Call cheat</span><b>✦</b>First to 5':'<span><kbd>Enter</kbd> '+(phase==='end'?'Play again':'Next deal')+'</span>'}
+addEventListener('keydown',e=>{
+if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+let k=e.key.toLowerCase(),r=$('#rules')
+if(typeof AudioContext!=='undefined'&&!audio){
+ try{audio=new AudioContext();audio.resume().catch(()=>{})}catch{}
+}
+if(k==='h'||k==='escape'){
+ if(r.hidden&&k==='escape')return
+ r.hidden=!r.hidden
+ if(phase==='play'){
+   const now=performance.now()
+   if(!r.hidden){
+     cancelAnimationFrame(frame)
+     if(now-began>=ROUND)play(4,now-began)
+     else pausedAt=now
+   }else{
+     began+=now-pausedAt
+     pausedAt=null
+     tick()
+   }
+ }
+ return
+}
+if(!r.hidden)return
+if(k===' ')e.preventDefault()
+if(phase==='play'){if(/^[123]$/.test(k)||k===' ')play(k===' '?3:+k-1)}
+else if(k==='enter'){if(phase==='end')start();else{if(used<3)hand[used]=draw();next()}}
+})
+start()
+</script></main></html>
+
+

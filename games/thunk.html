@@ -1,0 +1,434 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Thunk — The Tavern Crawl</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;height:100dvh;background:#211612;display:grid;place-items:center;overflow:hidden}main{width:min(100vw,164.7dvh);position:relative;box-shadow:0 0 70px #100905}svg{display:block;width:100%;font-family:Georgia,serif;stroke:#372116;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:#372116}text{stroke:none;text-anchor:middle}#paper{position:absolute;inset:0;width:100%;height:100%;opacity:.31;mix-blend-mode:multiply;pointer-events:none}#reset,#sound,#again,#control{cursor:pointer}#reset:hover,#sound:hover,#again:hover{filter:brightness(1.3)}.label{font:bold 20px Georgia;letter-spacing:4px}.thin{stroke-width:1.4;fill:none}.shine{animation:glow 1.4s infinite alternate}@keyframes glow{from{opacity:.22}to{opacity:1}}
+</style>
+<main><svg viewBox="0 0 1400 850" aria-label="Thunk. Collect three darts. Hold right arrow to crawl when the barman turns away. Release before he sees you.">
+<defs>
+<radialGradient id="vellum"><stop stop-color="#fff1c4"/><stop offset=".76" stop-color="#f6dfaa"/><stop offset="1" stop-color="#d0a062"/></radialGradient>
+<linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#ffe471"/><stop offset=".25" stop-color="#ebaa24"/><stop offset=".44" stop-color="#fff397"/><stop offset=".62" stop-color="#f6c034"/><stop offset=".86" stop-color="#cc7b12"/><stop offset="1" stop-color="#ffe477"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#ae663b"/><stop offset="1" stop-color="#e6af69"/></linearGradient>
+<pattern id="diamond" width="36" height="52" patternUnits="userSpaceOnUse"><rect width="36" height="52" fill="#87b5b4" stroke="none"/><path d="M0 26L18 0 36 26 18 52Z" fill="#bed5c1" stroke-width="1.7"/><path d="M7 26L18 8" stroke="#fff4cf"/></pattern>
+<pattern id="brocade" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 0L30 30M0 30L30 0" stroke="#e6b749" opacity=".27" stroke-width="1"/><circle cx="15" cy="15" r="2" fill="#ffc94e" stroke="none"/></pattern>
+<clipPath id="frame"><path d="M78 175H1322V701H78Z"/></clipPath>
+<g id="star" fill="url(#gold)" stroke-width="1.4"><path d="M0-15L3-3 13 0 3 3 0 15-3 3-13 0-3-3Z"/></g>
+<g id="rose" stroke-width="1.8"><path fill="#ad3023" d="M0-9C-15-22-21-5-12 0-22 8-11 20 0 11 11 21 21 8 12 0 22-8 9-21 0-9Z"/><circle r="6" fill="url(#gold)"/></g>
+<g id="leaf" stroke-width="1.6"><path d="M0 0Q-16-10-10-27L0-21 7-35Q22-12 0 0Z"/><path d="M0 0L4-21" stroke="#fdd679"/></g>
+<g id="heart"><path d="M0 17C-5 10-26-2-17-14Q-9-23 0-12Q10-24 18-13C25-2 6 11 0 17Z"/><path d="M-14-6Q-13-13-8-12" fill="none" stroke="#ffda91" stroke-width="3"/></g>
+<g id="dart"><path d="M-43 0L-24-4V4Z" fill="#ddd7be"/><path d="M-24-4H23V4H-24Z" fill="url(#gold)"/><path d="M6 0L21-14H43L33 0 43 14H21Z" fill="#c73521"/><path d="M13 0H34M-16-3V3M-10-3V3M-4-3V3" class="thin"/></g>
+<g id="beast">
+<path fill="#346659" d="M86 10Q23-14-13 7C-62 38-105-3-113-34Q-130-9-110 8C-143 4-142-38-122-50Q-163-46-151-5C-142 33-84 47-42 30Q54 7 59 39L88 26Z"/>
+<path fill="#b63a24" d="M-130 21C-193 6-192-45-161-42Q-140-39-158-21L-165-32Q-183-12-130 21Z"/>
+<path fill="url(#gold)" d="M-30 20Q-11 7-29-12L-70-53Q-62-10-86-7L-46 1-58 15Z"/>
+<path fill="#a73223" d="M-32 10L-66-43-56-9-72-9-38-3-49 10Z"/>
+<path fill="#366e61" d="M17 15Q37-8 21-33L5-51 36-42 48-61 55-42Q69-45 75-32L104-28 91-14 66-17 84-5 55-5Q66 9 78 13L58 29Z"/>
+<path fill="#f3d488" d="M52-7Q52 10 76 16L60 23Q40 11 40-12Z"/>
+<path d="M61-18L70-10 73-16 80-9 85-16" fill="ivory" stroke-width="1.5"/><path d="M77-13Q114 9 119-13" stroke="#a42c1a" fill="none" stroke-width="4"/>
+<circle cx="60" cy="-30" r="7" fill="#fff3cd"/><circle cx="63" cy="-30" r="2"/><path d="M18 18L1 39 15 48-13 46 1 17M69 21L96 36 111 32 102 46 65 35" fill="#d49331"/>
+<path class="thin" d="M-98 17q8 11 15 0t15 1t15 0M-88 25q8 10 15 0t15 0M-17 11q7 9 14 0t14 0M27-30l14 7-11 8"/>
+</g>
+<g id="candle"><path d="M-15 0H15L9-6H-9Z" fill="url(#gold)"/><path fill="#ffebae" d="M-7-6V-48L7-45V-6Z"/><path d="M-7-43Q-3-28 0-42L4-33" fill="none" stroke="#d5974f"/><path class="flame" fill="#ffbb21" d="M0-47Q-14-52 2-76Q1-65 7-59Q12-48 0-47Z"/><path d="M0-50L1-60" stroke="#fffbb3"/></g>
+<g id="bottle"><path d="M-13 0Q-19-33-8-38L-6-61H6L8-38Q20-30 13 0Z"/><path d="M-8-58H8M-9-12V-27" stroke="#faf0b0" stroke-width="3"/></g>
+<g id="mug" fill="#c28747"><path d="M15-31Q44-34 34-13Q30-4 15-7" fill="none" stroke-width="7"/><path d="M-20 0L-17-42H17L20 0Z"/><path d="M-10-37L-11-3M1-36V-4M10-38L11-4" class="thin"/><path d="M-19-33H19M-20-8H20" stroke="#443127" stroke-width="5"/><path fill="#fff0bd" d="M-19-41Q-21-51-11-49Q-2-60 5-49Q19-53 19-40H1Q0-21-7-30V-40Z"/></g>
+<g id="empty" stroke-width="3">
+<path d="M14-13Q44-20 34 8Q31 16 15 13" fill="none" stroke-width="10"/>
+<path d="M14-13Q44-20 34 8Q31 16 15 13" fill="none" stroke="#efb855" stroke-width="4"/>
+<path d="M-21 22L-18-20H18L21 22Q0 28-21 22Z" fill="#b1682e"/>
+<path d="M-11-18L-12 21M0-18V23M10-18L11 21" fill="none" stroke-width="2"/>
+<path d="M-20-17Q0-12 20-17V-9Q0-4-20-9ZM-22 11Q0 17 22 11V19Q0 25-22 19Z" fill="url(#gold)"/>
+<ellipse cy="-20" rx="19" ry="6" fill="#432012" stroke="#fdd57b"/></g><g id="pie" stroke-width="2.6">
+<path d="M-30-13L-24 6Q0 15 24 6L30-13Z" fill="#c46b24"/>
+<path d="M-21-9l3 15M-10-8l1 16M0-7V9M10-8L9 8M21-9L18 6" stroke="#7f391d" stroke-width="2"/>
+<path d="M-31-12Q-28-30 0-30Q26-30 31-12Q0 1-31-12Z" fill="#ffc549"/>
+<path d="M-31-13q5 9 10 3 6 9 11 3 5 8 10 1 5 7 10-1 5 6 11-3 5 6 10-3" stroke="#ffe494" fill="none" stroke-width="4"/>
+<path d="M-13-17l5-6M-3-16l5-7M8-17l5-6" fill="none" stroke="#873618" stroke-width="3"/>
+</g></defs>
+<rect width="1400" height="850" fill="url(#vellum)"/>
+<rect x="17" y="17" width="1366" height="816" stroke="#85281d" stroke-width="5" fill="none"/>
+<rect x="25" y="25" width="1350" height="800" fill="none"/>
+<g id="margin"></g>
+<use href="#beast" transform="translate(309 106) scale(.62)"/><use href="#beast" transform="translate(1091 106) scale(-.62 .62)"/>
+<g fill="#203d57"><path d="M502 64L404 52 431 99 401 140 515 139 526 99H875L890 139 999 140 969 99 996 52 898 64Z"/><path d="M479 124L514 139V97H887V139L921 124" fill="#101e30"/><path id="banner" d="M478 42Q700 12 922 42V133Q700 165 478 133Z" stroke-width="5"/><use href="#banner" fill="url(#brocade)"/><path d="M486 49Q700 20 914 49V126Q700 155 486 126Z" fill="none" stroke="#edba46" stroke-width="3"/></g>
+<use href="#star" x="508" y="86"/><use href="#star" x="892" y="86"/>
+<g fill="url(#gold)" stroke="#25191b" stroke-width="4" paint-order="stroke" transform="translate(534 49)">
+<path d="M0 20L7-4Q36 3 70-5L64 17 58 10 44 12V62L55 70 34 80 17 70 26 62V12L12 11Z M77 6L91-4 101 4 96 10V32L121 27V10L115 6 130-4 141 6 136 12V63L143 70 128 80 115 70 121 63V41L96 46V63L102 70 88 80 74 70 80 63V10Z M149 6L164-4 177 6 171 12V57Q171 68 182 68L195 62V11L189 6 203-4 216 6 211 12V65L182 81Q155 82 155 62V12Z M219 7L235-4 244 2 269 48V11L263 6 277-4 289 6 283 12V73L269 81 239 27V63L246 70 232 80 219 70 225 63V13Z M293 6L307-4 319 6 314 12V35L334 10 329 5 344-4 355 6 329 36 348 63 356 68 342 80 314 41V63L320 70 306 80 292 70 298 63V12Z" transform="scale(.935 1)"/>
+</g>
+<text x="127" y="76" class="label">LIVES</text><g id="lives"></g>
+<text x="1273" y="76" class="label">DARTS</text><use href="#dart" transform="translate(1224 113) rotate(-35) scale(.68)"/><text id="count" x="1298" y="124" font-size="34" font-weight="bold">0 / 3</text>
+<rect x="67" y="164" width="1266" height="548" fill="#8f271c" stroke-width="3"/><rect x="72" y="169" width="1256" height="538" fill="url(#gold)"/>
+<g clip-path="url(#frame)">
+<g id="room"></g>
+<g id="man"></g><g id="thrower"></g><g id="bar"></g>
+<g transform="translate(417 537)" stroke-width="3.6">
+<ellipse cy="1" rx="90" ry="9" stroke="none" fill="#77401f" opacity=".8"/>
+<path d="M-51-68L-62 0H-46L-29-68H26L40 0H56L48-68Z" fill="#754027"/>
+<path d="M-65-76H57V-60H-65Z" fill="#be743a"/>
+<path d="M-54-86Q-60-49-33-46L-31-9H-3L3-57 32-52 45-18H71Q83-94 44-96Z" fill="#2b5562"/>
+<path d="M-36-28H2L-2-12Q25-13 22-1H-34ZM39-32H75L73-16Q101-14 95-2H45Z" fill="#653823"/>
+<path d="M-60-74Q-77-141-47-180Q-23-200 22-191Q63-184 69-119L62-78Q22-51-60-74Z" fill="#792d42"/>
+<path d="M-60-74Q-77-141-47-180Q-23-200 22-191Q63-184 69-119L62-78Q22-51-60-74Z" fill="url(#brocade)"/>
+<path d="M-62-103Q6-77 68-109V-94Q9-63-61-88Z" fill="#55301f"/>
+<rect x="17" y="-99" width="23" height="19" fill="url(#gold)"/>
+<path d="M-34-183L9-144 38-185Z" fill="#ffdda0"/>
+<path d="M-20-234Q-1-266 32-239L36-219Q62-201 38-201Q41-170 9-172L-24-193Z" fill="#edaa73"/>
+<path d="M-24-231Q-48-219-29-201Q-41-187-25-178Q-2-138 31-163Q53-150 51-190L43-202Q19-207 6-192L-10-205Z" fill="#ad4e20"/>
+<path d="M9-192Q26-203 33-195Q44-185 54-193Q52-173 29-187Q13-177 2-188Z" fill="#e29240"/>
+<path d="M-16-184q4 17 12 17M-2-178q5 17 12 14M16-176q2 13 10 8M-10-216q-12-11-14 0t15 11" fill="none" stroke-width="2"/>
+<ellipse cx="22" cy="-221" rx="8" ry="7" fill="#fff3c8"/><circle cx="25" cy="-218" r="2"/><path d="M10-230l17-4" stroke-width="5"/>
+<circle cx="5" cy="-210" r="8" fill="#d45737" stroke="none"/>
+<path d="M-32-225Q-66-251-33-268Q13-281 36-242Z" fill="#2d615c"/>
+<path d="M-35-236L36-253 41-240-30-222Z" fill="url(#gold)"/><use href="#rose" transform="translate(-28 -236) scale(.8)"/>
+<path d="M-43-179Q-95-180-86-125Q-83-100-40-118L-19-146Z" fill="#9d3642"/>
+<path d="M-73-127L-60-152-34-145Q-25-162-10-146L-14-123Q-40-111-73-127Z" fill="#efa66e"/>
+<use href="#mug" transform="translate(-17 -128) scale(-.91 .91)"/>
+<path d="M30-169Q63-191 81-142L50-126Z" fill="#932f40"/>
+<g id="tossArm">
+<path d="M54-130L77-148 94-122 115-130Q134-120 112-105L83-100Z" fill="#efa66e"/>
+<path d="M50-132L77-153 84-142 58-122Z" fill="url(#gold)"/>
+<use id="inHand" href="#pie" transform="translate(106 -137) scale(.85)"/>
+</g></g>
+<g id="kennel">
+<ellipse cx="663" cy="594" rx="116" ry="9" stroke="none" fill="#723919" opacity=".7"/>
+<g id="hound" transform="translate(665 591)" stroke-width="3.3">
+<path fill="#95502c" d="M-78-7Q-148-2-137-46Q-132-59-121-51Q-128-27-87-34Z"/>
+<path fill="#ffe0a6" d="M-133-28Q-147-54-126-54Q-118-53-121-43L-119-36Z"/>
+<g id="ribs">
+<path fill="#b86632" d="M-104-5Q-122-48-77-64C-50-74-29-58-9-67Q36-92 58-48L47-3Z"/>
+<path fill="#663a28" d="M-87-59Q-68-73-41-63L-35-38-48-46-51-27-66-43-72-34Z" stroke="none"/>
+<path d="M-33-46q12 4 17-5M-31-39q8 6 13-1M-97-23q-1-20 21-26" fill="none" stroke-width="2"/>
+<path fill="#f3d09a" d="M6-64Q-16-41 0-23L-6-21 7-10 4-6H48L50-42Z"/>
+</g>
+<path fill="#c77a3b" d="M-103-21Q-100-49-75-45Q-48-45-49-17L-23-14Q-9-14-10-1Q-34 5-81 1Q-106 1-103-21"/>
+<path fill="#ffe0a6" d="M-37-15Q-9-20-10-1L-34 1Q-44-3-37-15Z"/>
+<path fill="#cb7e3e" d="M-6-35Q-18 2 17 2L83 2Q96-14 66-16L26-19 20-40"/>
+<path fill="#ffe0a6" d="M54-17Q91-21 88 1L56 2Q49-4 54-17Z"/>
+<path d="M72 1q-2-9 5-10M62 1q-1-7 4-9M-21 0q1-8 5-8M-30 0q-1-6 4-9" fill="none" stroke-width="2"/>
+<g id="mastiff">
+<path fill="#922920" d="M3-70Q-10-44 20-14L42-23 23-76Z"/>
+<g fill="url(#gold)" stroke-width="2"><circle cx="8" cy="-57" r="4"/><circle cx="12" cy="-40" r="4"/><circle cx="23" cy="-26" r="4"/><circle cx="20" cy="-13" r="9"/></g>
+<path fill="#be7134" d="M26-24Q5-40 20-68Q38-91 74-75Q93-69 91-46L100-20Q65 0 26-24Z"/>
+<path fill="#ffe5ae" stroke="none" d="M60-76Q76-59 64-43L85-36Q75-65 74-72Z"/>
+<path fill="#633321" d="M39-70Q18-91 5-70Q-3-62 24-37Q34-36 37-54Z"/>
+<path fill="none" d="M14-68Q25-72 27-54M48-69q8-5 15 0M51-64l8 1" stroke-width="2"/>
+<g id="eyes"></g>
+<g id="jaw">
+<path d="M52-30L104-29Q111-8 87-9L62-12Z" fill="#44241c"/>
+<path d="M69-15Q83-29 94-16Z" fill="#df7560"/>
+<path d="M93-14L99-28 103-15" fill="#fff3cd" stroke-width="2"/>
+</g>
+<path fill="#f9d79c" d="M44-37Q66-34 75-46L109-43Q115-28 101-26L82-28Q76-9 55-17Q43-21 44-37Z"/>
+<path fill="#362320" d="M90-44Q102-53 114-45Q119-39 106-33Q95-31 90-44Z"/>
+<path d="M98-43l7-1" stroke="#ffe2a9" stroke-width="2"/>
+<path d="M78-23L84-14 89-27" fill="#fff4ca" stroke-width="2"/>
+<path d="M57-31h1m8 4h1m-10 3h1" stroke-width="2.7"/>
+</g></g>
+<g id="snores" fill="#371e11" font-weight="bold" font-style="italic"><text x="795" y="550" font-size="18">z</text><text x="816" y="541" font-size="23">z</text><text x="839" y="531" font-size="29">Z</text></g>
+</g>
+<g id="loot"></g><g id="rush" visibility="hidden" fill="none" stroke="#ffdf72" stroke-width="4">
+<path d="M-221-12h34M-217-28h58M-182-45h46"/><use href="#star" x="-128" y="-56"/><use href="#star" x="-153" y="-30"/></g>
+<g id="hero"></g><g id="pies"></g><g id="cue"></g><g id="fx"></g>
+<g id="biteLayer"></g>
+<g id="temper" visibility="hidden" transform="translate(700 681)">
+<path d="M-159-14H159L149 0 159 14H-159L-149 0Z" fill="#392317"/>
+<text id="rumble" x="-92" y="6" style="fill:#ffdf89;font:bold 17px Georgia">SHH…</text>
+<rect x="-45" y="-6" width="172" height="12" fill="#694639" stroke="#f4ba56" stroke-width="1.5"/>
+<rect id="alertness" x="-44" y="-5" height="10" width="0" stroke="none"/>
+</g>
+<g id="flight" visibility="hidden">
+<path id="streak" fill="none" stroke="#ffedaa" stroke-width="5" stroke-dasharray="14 12"/>
+<g id="missile"><use href="#empty"/></g></g>
+<g id="duck" visibility="hidden" transform="translate(700 464)">
+<path d="M-174-23H174L155 0 174 23H-174L-155 0Z" fill="#a83216" stroke-width="4"/>
+<rect x="-132" y="-30" width="264" height="60" fill="#942515" stroke-width="4"/>
+<rect x="-126" y="-24" width="252" height="48" stroke="#ffda77" fill="none"/>
+<text y="12" style="font:bold 34px Georgia;letter-spacing:3px;fill:#fff0b0">DUCK!</text>
+<path d="M-96-14v25l-10-10m10 10 10-10M96-14v25l-10-10m10 10 10-10" fill="none" stroke="#ffe081" stroke-width="5"/></g>
+</g>
+<rect x="78" y="175" width="1244" height="526" fill="none" stroke-width="4"/>
+<g id="control">
+<rect x="250" y="716" width="900" height="100" fill="transparent" stroke="none"/>
+<g transform="translate(-169 0)"><text x="442" y="765" font-size="32" font-weight="bold">Hold</text>
+<rect id="key" x="493" y="730" width="78" height="48" rx="8" fill="#fce4a6" stroke-width="3"/>
+<path d="M510 754H555L542 742M555 754L542 766" stroke-width="5" fill="none"/>
+<text x="657" y="765" font-size="32" font-weight="bold">to creep</text><use href="#star" x="751" y="754"/>
+<text x="923" y="765" font-size="32" font-weight="bold">Release to freeze</text></g>
+<g id="eat" style="cursor:pointer">
+<use href="#star" x="917" y="754"/>
+<rect id="spaceKey" x="944" y="730" width="124" height="48" rx="8" fill="#fce4a6" stroke-width="3"/>
+<text x="1006" y="762" font-size="23" font-weight="bold">Space</text>
+<text x="1136" y="765" font-size="31" font-weight="bold" id="verb">Slurp</text>
+<rect id="fuel" x="947" y="772" width="0" height="5" fill="#a4311d" stroke="none"/>
+</g>
+<text x="700" y="806" font-size="23" font-style="italic" id="hint">Duck the tankards. Crawl when the sign turns green.</text></g>
+<g id="reset" transform="translate(132 763)"><title>Restart (R)</title><circle r="30" fill="#962f22"/><path d="M-13-6A15 15 0 1 1-13 7M-14-16V-5H-3" stroke="#ffdf81" stroke-width="4" fill="none"/></g>
+<g id="sound" transform="translate(1268 763)"><title>Toggle sound (M)</title><circle r="30" fill="#203d57"/><path d="M-17-6H-10L0-15V15L-10 6H-17Z" fill="#ffdf81" stroke="none"/><path id="waves" d="M7-8Q14 0 7 8M13-14Q25 0 13 14" stroke="#ffdf81" stroke-width="3" fill="none"/></g>
+<g id="end"></g>
+</svg><canvas id="paper"></canvas></main>
+<script>
+const $=id=>document.getElementById(id),put=(id,s)=>$(id).innerHTML=s,
+g=(x,y,s,k=1,r=0)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+k+')">'+s+'</g>',
+use=(id,x,y,k=1,r=0,c='')=>g(x,y,'<use href="#'+id+'" '+(c?'fill="'+c+'"':'')+'/>',k,r),
+path=(d,c='none',w=2.5,l='#372116')=>'<path d="'+d+'" fill="'+c+'" stroke="'+l+'" stroke-width="'+w+'"/>',
+box=(x,y,w,h,c,b=2.5)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke-width="'+b+'"/>',
+oval=(x,y,a,b,c,w=2.5)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'" stroke-width="'+w+'"/>',
+rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),rnd=Math.random,G='url(#gold)',B='#284d66',R='#aa3022',S='#efa66e',W='#ffe7b4',D='#382219',T='#377161';
+let paper=$('paper');paper.width=2100;paper.height=1275;let ctx=paper.getContext('2d'),im=ctx.createImageData(2100,1275);for(let i=0;i<im.data.length;i+=4){let v=rnd()*180+75;im.data.set([v,v*.96,v*.87,255],i)}ctx.putImageData(im,0,0);
+put('margin',rep(2,i=>g(i?1353:47,0,rep(9,j=>g(0,49+j*94,path('M0 0Q-26 24 0 47T0 94','none',2)+use('leaf',-6,36,.59,34,j%2?B:T)+(j===8?'':use('leaf',6,81,.58,-34,G))+use('rose',0,0,.81)+use('star',0,47,.65)))+use('rose',0,752,.9)))+rep(4,i=>g(i%2?1070:201,i<2?48:790,path('M0 0Q30-20 60 0T120 0','none',2)+use('leaf',52,-2,.75,-78,T)+use('leaf',68,2,.75,102,B)+use('rose',60,0,.76))));
+function beam(x,y,w,h,c='#804226'){return g(x,y,box(0,0,w,h,c)+rep(6,i=>path(w>h?'M5 '+(h*(i+.4)/6)+'q'+w*.28+' -5 '+w*.54+' 0T'+(w-5)+' '+(h*(i+.4)/6):'M'+(w*(i+.4)/6)+' 3q-6 '+h*.25+' 0 '+h*.5+'t0 '+(h*.47),'none',1,i%3?'#532c20':'#d08b52')))}
+function barrel(x,y,k){return g(x,y,path('M-54-136Q-75-68-54 0Q0 15 54 0Q75-68 54-136Z','#aa5e2e')+rep(7,i=>path('M'+(i-3)*14+' -134q'+(i-3)*6+' 72 0 136','none',2))+rep(3,i=>g(0,-123+49*i,path('M-60 0Q0 14 60 0V13Q0 27-60 13Z','#534941')+rep(5,j=>oval(-48+24*j,13-Math.abs(j-2)*2,2,2,G,1)),i==1?1.09:1))+oval(0,-136,54,9,'#d39251'),k)}
+function side(){return path('M-83 197V-7Q-79-68 0-98Q79-68 83-7V197Z','#783c26',5)+path('M-68 181V-6Q-68-48 0-81Q68-48 68-6V181Z','url(#diamond)',4)+beam(-6,-79,12,257)+beam(-70,31,140,11)+beam(-93,174,186,19)+use('candle',-47,174,1.14)+use('bottle',42,173,.88,0,T)}
+function rack(){return rep(2,i=>g(0,i*99,box(-107,-91,214,99,'#4e2d21')+rep(6,j=>use('bottle',-86+j*34,0,.7+rnd()*.6,0,[T,'#b5762e','#738752',R][Math.floor(rnd()*4)]))+beam(-116,0,232,15)))}
+put('room',box(74,170,1255,550,'#d79658')+rep(11,i=>box(75,177+i*31,1250,31,'none',.65))+rep(2,i=>g(i?1185:215,280,side()))+rep(2,i=>g(i?951:449,308,rack()))+box(566,173,268,292,'#83251e')+box(566,173,268,292,'url(#brocade)')+rep(4,i=>beam([301,552,807,1058][i],170,40,340))+beam(78,170,1244,28)+beam(78,472,1244,37)+box(70,509,1260,200,'url(#floor)')+rep(4,i=>path('M73 '+[534,573,624,690][i]+'h1253','none',2.4,'#703e25'))+rep(17,i=>path('M'+(700+(i-8)*97)+' 509l'+(i-8)*62+' 199','none',2,'#733e25'))+rep(180,i=>g(80+rnd()*1240,509+rnd()*190,path('M0 0q18 -4 '+(8+rnd()*51)+' 0','none',1.2,i%4?'#935631':'#ffce83')))+barrel(134,530,1.23)+barrel(270,525,.93)+barrel(1248,531,1.15)+barrel(1129,519,.84)+use('mug',254,398,.9)+use('candle',1251,366,1.08)+use('bottle',1217,367,.87,0,R));
+put('bar',beam(338,421,724,97)+rep(9,i=>g(345+i*79,428,box(0,0,76,80,'#a85e31')+path('M38 5L69 40 38 75 7 40Z','#803e24')+use('star',38,40,.84)))+beam(327,503,746,21)+beam(311,396,778,30,'#b86a36')+use('mug',390,395)+use('mug',458,395,.84)+use('candle',531,396,1.27)+use('bottle',913,395,1.22,0,T)+use('mug',983,395,1.12)+use('candle',1049,395,.94));
+function barman(front){
+return path('M-74 0Q-75-72-38-76H38Q75-72 74 0Z','#f0c992',4)+path('M-46 0L-49-69-30-78H30L49-69 46 0Z','#42685a',4)+path(front?'M-33-76L-28-44H28L33-76H40L35 0H-35L-40-76Z':'M-36-73L31-1H42L-27-76ZM36-73L-31-1H-42L27-76Z',W)+path('M-40-26Q-71-38-73-12L-70 0H-42ZM40-26Q71-38 73-12L70 0H42Z',S)+oval(-39,-94,10,14,S)+oval(39,-94,10,14,S)+oval(0,-102,41,46,front?S:'#63341f',4)+(front?path('M-40-93Q-37-35 0-41Q40-35 40-93L24-82H-24Z','#613019')+rep(2,i=>g(i?17:-17,-99,oval(0,0,11,9,W)+oval(i?-3:3,2,3,5,D)+path(i?'M-12-7L11-14':'M12-7L-11-14',D,6)))+oval(0,-87,12,10,'#da6041')+path('M0-78Q-19-91-35-69Q-15-64 0-75Q15-64 35-69Q19-91 0-78Z','#af642e')+path('M-8-62Q0-70 8-62','none',3):rep(6,i=>g(i*12-30,-112,path('M0 0Q-8 43 2 45T10 27','none',2,'#a65b30'))))+path('M-40-112Q-58-148-15-151Q25-161 46-137L38-112Z',R,4)+path('M-44-127Q0-140 44-127L44-112Q0-121-44-112Z','#d89636')+use('star',0,-122,.63)}
+function champion(){
+return '<g id="legs"></g><g id="body">'+path('M-115-23Q-117-68-82-69Q-57-70-36-56L-12-67 4-28Q-54-5-115-23Z',B,4)+path('M-87-68L-94-18-80-17-72-66Z','#6e3623')+box(-90,-49,14,13,G)+path('M-70-59Q-47-43-25-49L-28-23-73-21Z','#224055',1.5)+use('star',-53,-36,.75)+path('M-36-65L-6-81 9-45-21-26Z',R)+
+ '<g id="head">'+path('M-25-71Q-14-106 20-91L30-71 44-60Q48-53 34-52L32-35Q8-21-9-39L-19-53Z',S,3.8)+path('M-22-81Q-45-54-11-46L-5-70 5-80Z','#874121')+oval(-8,-60,7,9,S)+oval(20,-68,7,8,W)+oval(23,-67,2,4,D)+oval(12,-54,8,5,'#c6442b',0)+path('M-1-52Q10-40 20-50Q28-55 38-47L29-43 35-23Q16-18 2-29Z','#994524')+path('M20-38Q26-43 31-37',D,2)+path('M-34-72L-52-108-31-98-26-120-7-103 6-124 13-103 28-112 22-85Z',G,3)+path('M-33-80L22-94 24-84-30-70Z',G)+oval(-5,-84,5,6,R)+path('M-58-82l-12-16 12 3-10-19M-85-75l-18-9 10-5-14-7','none',4,'#782218')+'</g></g><g id="arm"></g>'}
+put('hero',oval(-44,1,118,8,'#84472b',0)+champion());
+let shots=[],shot=null,bruised=false;
+function visible(id,on){$(id).setAttribute('visibility',on?'visible':'hidden')}
+function tuck(low){
+ $('head').setAttribute('transform',low?'translate(6 -36) rotate(34) scale(.86) translate(0 65)':'');
+}
+function clearShot(){
+ shot=null;shots=[];put('thrower','');visible('flight',false);visible('duck',false);tuck(false);
+}
+const boostTime=1.15;
+let pork=[],boost=0,ready=null;
+function refill(){
+ boost=0;ready=null;
+ pork=[411,666,1012].map((x,i)=>({x,at:[0,158,495][i],t:0,eaten:false,sip:0}));
+ put('pies',rep(3,i=>'<g id="pastry'+i+'" visibility="hidden"><ellipse cy="10" rx="32" ry="5" fill="#7a401c" opacity=".55" stroke="none"/><use href="#pie"/><g id="glint'+i+'" visibility="hidden">'+use('star',-34,-31,.8)+use('star',33,-32,.65)+'</g></g>'));
+ serve(0);
+}
+function slurp(){
+ if(!ready||['hit','win','lose'].includes(phase))return;
+ ready.eaten=true;ready.sip=.2;ready=null;boost=boostTime;
+ noise(530,.19);serve(0);
+}
+function serve(dt){
+ ready=null;
+ let angle=0,carrying=false;
+ pork.forEach((p,i)=>{
+  if(dist<p.at&&!p.t){if(dist>=p.at-100)carrying=true;return}
+  const el=$('pastry'+i);
+  if(p.eaten&&!p.sip){visible('pastry'+i,false);return}
+  p.t+=dt;
+  const u=Math.min(1,Math.max(0,(p.t-.16)/.68));
+  if(p.t<.4)angle=-22*Math.sin(Math.PI*p.t/.4);
+  if(!u){carrying=true;return}
+  visible('pastry'+i,true);
+  let x=500+(p.x-500)*u,y=376+288*u-395*u*(1-u),scale=.85+.15*u;
+  if(p.sip){
+   p.sip=Math.max(0,p.sip-dt);
+   scale=p.sip/.2;
+   x=p.x+(312+dist-p.x)*(1-scale);y=664-48*(1-scale);
+  }else if(u===1&&Math.abs(p.x-312-dist)<=70&&!['hit','win','lose'].includes(phase))ready=p;
+  visible('glint'+i,p===ready);
+  el.setAttribute('transform','translate('+x+' '+y+') rotate('+(u<1?Math.sin(u*Math.PI)*28:0)+') scale('+scale+')');
+ });
+ visible('inHand',carrying);
+ $('tossArm').setAttribute('transform','rotate('+angle+' 63 -137)');
+ $('spaceKey').setAttribute('fill',ready?G:'#fce4a6');
+ $('verb').textContent=ready?'Slurp!':boost>0?'2×':'Slurp';
+ $('fuel').setAttribute('width',118*boost/boostTime);
+ visible('rush',boost>0&&held&&(phase==='go'||phase==='warn'));
+ $('rush').setAttribute('transform','translate('+(285+dist)+' 660)');
+ if(ready&&!near)$('hint').textContent='Pork pie in reach! Slurp for double speed.';
+}
+let alarm=0,bitten=false,mode='',near=false;
+const baseHint=matchMedia('(pointer:coarse)').matches?'Hold to crawl. Lift to duck. Tap Space for a pie.':'Duck tankards. Tap near the hound. Slurp pies for speed.';
+function dogMood(next){
+ if(mode===next)return;
+ mode=next;
+ const angry=mode==='snap',awake=mode!=='sleep';
+ visible('snores',!awake);
+ put('eyes',awake?oval(57,-50,10,8,W)+oval(61,-49,3,5,D)+oval(85,-52,6,6,W)+oval(87,-51,2,4,D)+path('M44-61L68-54M79-55L90-61','none',4):path('M47-52Q55-43 65-52M80-53Q85-46 90-53','none',3));
+ $('mastiff').setAttribute('transform',angry?'translate(6 -8) rotate(6)':awake?'translate(-4 -4) rotate(-4)':'');
+ if(next==='growl')growl(.35);
+}
+function growl(d){
+ if(muted||!window.AudioContext)return;
+ ac??=new AudioContext();
+ let a=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+ a.type='sawtooth';a.frequency.setValueAtTime(82,t);a.frequency.linearRampToValueAtTime(47,t+d);
+ v.gain.setValueAtTime(.047,t);v.gain.exponentialRampToValueAtTime(.001,t+d);
+ a.connect(v).connect(ac.destination);a.start();a.stop(t+d);
+}
+function settle(){
+ bitten=false;alarm=0;near=false;
+ $('kennel').appendChild($('hound'));
+ $('hound').setAttribute('transform','translate(665 591)');
+ $('jaw').removeAttribute('transform');
+ dogMood('sleep');visible('temper',false);$('hint').textContent=baseHint;
+}
+function listen(dt){
+ const moving=held&&(phase==='go'||phase==='warn');
+ near=dist>=473&&dist<699;
+ visible('temper',near);
+ alarm=near?Math.max(0,alarm+dt*(moving?1:-1.55)):0;
+ dogMood(alarm>=.4?'growl':'sleep');
+ $('hint').textContent=near?(alarm>=.4?'Let go! Wait for the hound to settle.':'Short taps only. Pause to quiet the hound.'):ready?'Pork pie in reach! Slurp for double speed.':baseHint;
+ if(!near)return;
+ $('alertness').setAttribute('width',Math.min(170,170*alarm/.9));
+ $('alertness').setAttribute('fill',alarm>=.4?'#ff592c':'#ffce5c');
+ $('rumble').textContent=alarm>=.4?'GRRR!':'SHH…';
+ if(alarm>=.9){
+  bitten=true;dogMood('snap');visible('temper',false);
+  $('biteLayer').appendChild($('hound'));
+  growl(.52);hurt(false);snap(0);
+ }
+}
+function snap(t){
+ const a=Math.min(1,t/.18),lift=Math.sin(Math.PI*a);
+ $('hound').setAttribute('transform','translate('+(665+(dist+123-766)*a)+' '+(591+79*a-43*lift)+')');
+ $('jaw').setAttribute('transform','rotate('+(t<.17?30:4)+' 57 -28)');
+}
+function breathe(t){
+ if(bitten){snap(phase==='lose'?.23:age);return}
+ $('ribs').setAttribute('transform','scale(1 '+(1+.045*Math.sin(t*2.7))+')');
+ $('snores').setAttribute('transform','translate(0 '+(4*Math.sin(t*2.7))+')');
+}
+function hurt(mug){
+ boost=0;ready=null;
+ visible('temper',false);$('hint').textContent=bitten?'Mind your ankles! Tap, then pause near the hound.':baseHint;
+bruised=mug;held=false;lives--;noise(mug?175:115,.44);hud();state(lives?'hit':'lose',1.25);
+ if(mug)put('fx',g(285+dist,541,path('M-54-9L-84-30-45-28-51-60-20-42 0-82 14-44 56-59 44-28 79-19 42-7 54 14 16 0-4 18-21 0-70 8Z',G)+use('empty',0,-24,1,55)));
+}
+function toss(dt){
+ if(!shot&&age>=shots[0]){
+  shots.shift();
+  const dir=dist<400?-1:1;
+  shot={t:-.26,dir,x:700+dir*94,duration:.77-.1*score+rnd()*.07};
+  noise(360,.12);
+ }
+ if(!shot)return;
+ const m=shot,d=m.dir;
+ m.t+=dt;
+ if(m.t<0){
+  let a=(m.t+.26)/.26;
+  put('thrower',g(700,395,path('M60-35Q85-22 92-72','none',31,D)+path('M60-35Q85-22 92-72','none',24,W)+g(92,-72,use('empty',0,-23,.87,15)+oval(0,0,14,10,S),1,55*a-36),d+' 1'));
+  return;
+ }
+ if(!m.launched){
+  m.launched=true;m.target=282+dist+(held?76*(m.duration+Math.min(boost,m.duration)):0);
+  put('thrower',g(700,395,path('M60-35L94-58','none',30,D)+path('M60-35L94-58','none',23,W)+oval(97,-59,14,12,S),d+' 1'));
+  visible('flight',true);visible('duck',true);noise(590,.22);
+ }
+ let u=m.t/m.duration;
+ if(u>.3)put('thrower','');
+ const x=v=>m.x+(m.target-m.x)*v+d*355*v*(1-v),y=v=>332-168*v+382*v*v;
+ $('missile').setAttribute('transform','translate('+x(u)+' '+y(u)+') rotate('+(d*520*u)+') scale('+(.8+.34*u)+')');
+ $('streak').setAttribute('d','M'+[.24,.19,.14,.09,.04].map(h=>[x(Math.max(0,u-h)),y(Math.max(0,u-h))].join(' ')).join(' L'));
+ if(!m.passed){
+  tuck(!held);
+  if(u>=.99&&held&&Math.abs(m.target-(282+dist))<63){hurt(true);return}
+  if(u>=1.05){m.passed=true;visible('duck',false);noise(250,.09)}
+ }else if(held)tuck(false);
+ if(u>=1.31){visible('flight',false);tuck(false);shot=null}
+}
+let phase,dist,lives,score,held,age,limit,walk,started,muted=false,ac;
+function noise(f,d=.1){if(muted||!window.AudioContext)return;ac??=new AudioContext();if(ac.state=='suspended')ac.resume();let a=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;a.frequency.setValueAtTime(f,t);a.frequency.exponentialRampToValueAtTime(f*.43,t+d);v.gain.setValueAtTime(.14,t);v.gain.exponentialRampToValueAtTime(.001,t+d);a.connect(v).connect(ac.destination);a.start();a.stop(t+d)}
+function pose(){
+let a=Math.sin(walk),b=Math.cos(walk);
+$('hero').setAttribute('transform','translate('+(285+dist)+' 660)');
+$('body').setAttribute('transform','translate('+4*a+' '+4*b+')');
+put('legs',rep(2,i=>g(-101,-32+i*8,path('M0 0Q-10 33-37 25L-63 23V7L-35 10-20-15Z',i?R:'#763021',3)+path('M-54 24L-79 22Q-93-11-78-11L-69 4H-54Z','#563020',3),1,(i?1:-1)*a*8)));
+put('arm',g(-21,-37+4*b,path('M0 0L'+(5+a*9)+' '+(25-4*b)+'H'+(46+13*a),'none',17,D)+path('M0 0L'+(5+a*9)+' '+(25-4*b)+'H'+(46+13*a),'none',11,S)+oval(49+13*a,29-4*b,15,7,S)+path('M-13 6Q-17-17 1-15Q13-13 16 6L-7 14Z',B,3)+path('M-8 12L15 5','none',4,'#f2ba47')));
+}
+const goals=[510,848,1190];
+function hud(){
+put('lives',rep(3,i=>use('heart',81+i*46,112,.95,0,i<lives?'#bc3022':'#ac8964')));
+$('count').textContent=score+' / 3';
+put('loot',goals.slice(score).map(x=>g(x,640,oval(0,15,46,5,'#93542f',0)+use('dart',0,0,1.15,-19)+'<g class="shine">'+use('star',-12,-39,1.05)+use('star',8,-50,.55)+'</g>')).join(''));
+}
+function state(p,d){
+clearShot();
+phase=p;age=0;limit=d;
+if(p==='go'){
+ bruised=false;
+ if(!started||rnd()<.80+.08*score){
+  shots=[started ? .18+rnd()*.62 : .6];
+  if(score===2&&rnd()<.5)shots.push(shots[0]+1.25+rnd()*.22);
+  limit=Math.max(limit,shots.at(-1)+1.62-.1*score+rnd()*.42);
+ }
+}
+let [msg,c]=({go:['CREEP', '#235842'],warn:['TURNING!', '#984510'],stop:['FREEZE', '#92271d'],hit:[bitten?'SNAP!':bruised?'THUNK!':'CAUGHT!', '#782022'],away:['WAIT',B],win:['HUZZAH!',T],lose:['CAUGHT!',R]})[p];
+put('cue',g(700,464,path('M-174-23H174L155 0 174 23H-174L-155 0Z',c,4)+box(-132,-30,264,60,c,4)+box(-126,-24,252,48,'none',0)+path('M-126-24H126V24H-126Z','none',2,'#ffcc65')+use('star',-108,0,.7)+use('star',108,0,.7)+'<text y="11" style="font:bold 31px Georgia;letter-spacing:3px;fill:#fff0b0">'+msg+'</text>'));
+put('man',barman(['stop','hit','lose','away'].includes(p)));
+put('fx',p==='warn'?rep(2,i=>g(i?779:621,286,path('M-8-27L8-27 4 9H-4Z',G)+oval(0,20,5,5,G))):'');
+if(p==='warn')noise(730,.25);if(p==='go'&&started)noise(240);
+if(p==='win'||p==='lose'){
+held=false;
+let won=p==='win';
+put('end',box(78,175,1244,526,'#25130788',0)+g(700,424,box(-310,-130,620,260,'url(#vellum)',6)+box(-300,-120,600,240,'none',2)+use('rose',-270,-90)+use('rose',270,-90)+'<text y="-51" style="font:bold 48px Georgia;fill:#882519">'+(won?'Three darts for the king!':'Barred for the night!')+'</text><text y="1" font-size="24" font-style="italic">'+(won?'His aim is sound. His back is another matter.':bitten?'The hound got your ankles.':bruised?'A tankard to the crown. Last orders!':'The barman caught you moving.')+'</text><g id="again">'+box(-139,36,278,57,B)+'<text y="73" style="font:bold 24px Georgia;fill:#ffdf82">Play again  ·  R</text></g>'));
+$('again').onpointerdown=e=>{e.stopPropagation();reset()};
+}}
+function reset(){crawlPointer=null;settle();dist=score=walk=0;lives=3;held=started=false;put('end','');state('go',2.52);hud();pose();spin(0);refill()}
+function spin(t){$('man').setAttribute('transform','translate(700 '+(395+Math.sin(t*3)*2)+') scale('+((phase==='warn'||phase==='away')?Math.max(.05,Math.abs(Math.cos(Math.PI*age/limit))):1)+' 1)')}
+function update(dt){
+if(['win','lose'].includes(phase))return;
+serve(dt);
+if(!started)return;
+age+=dt;
+if(phase==='go'){toss(dt);if(phase!=='go')return}
+if(phase!=='hit'){listen(dt);if(bitten)return}
+if(phase==='stop'&&held){
+hurt(false);return
+}
+if(held&&(phase==='go'||phase==='warn')){
+let step=dt+Math.min(dt,boost);
+boost=Math.max(0,boost-dt);
+dist+=step*76;let prev=walk;walk+=step*10;if(Math.floor(prev/Math.PI)!==Math.floor(walk/Math.PI))noise(102,.08);pose();
+if(340+dist>=goals[score]){score++;noise(1080,.24);hud();if(score===3){state('win',0);return}}
+}
+if(age>=limit){
+if(phase==='go')state('warn',.73-.065*score);
+else if(phase==='warn')state('stop',1.05+rnd()*1.3);
+else if(phase==='stop')state('away',.46);
+else if(phase==='away')state('go',1.1+rnd()*1.55);
+else if(phase==='hit'){settle();dist=score?goals[score-1]-340:0;pose();state('go',2.2)}
+}else if((phase==='warn'||phase==='away')&&age>=limit/2&&age-dt<limit/2)put('man',barman(phase==='warn'));
+}
+let last=0;
+function frame(t){update(Math.min(.06,(t-last)/1000));last=t;spin(t/1000);breathe(t/1000);$('key').setAttribute('fill',held?'#dea22c':'#fce4a6');requestAnimationFrame(frame)}
+function press(){if(['hit','win','lose'].includes(phase))return;started=held=true;if(!ac)noise(155)}
+function release(){held=false}
+function sound(){muted=!muted;$('waves').setAttribute('d',muted?'M7-8L20 8M20-8L7 8':'M7-8Q14 0 7 8M13-14Q25 0 13 14');noise(450)}
+$('reset').onpointerdown=e=>{e.stopPropagation();reset()};
+$('sound').onpointerdown=e=>{e.stopPropagation();sound()};
+$('eat').onpointerdown=e=>{e.stopPropagation();slurp()};
+window.onkeydown=e=>{if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)slurp()}else if(e.key==='ArrowRight'){e.preventDefault();if(!e.repeat)press()}else if(!e.repeat&&e.key.toLowerCase()==='r')reset();else if(!e.repeat&&e.key.toLowerCase()==='m')sound()};
+window.onkeyup=e=>{if(e.key==='ArrowRight')release()};
+let crawlPointer=null;
+document.querySelector('main').onpointerdown=e=>{if(e.button===0&&crawlPointer===null){crawlPointer=e.pointerId;press()}};
+window.onpointerup=window.onpointercancel=e=>{if(e.pointerId===crawlPointer){crawlPointer=null;release()}};
+window.onblur=()=>{crawlPointer=null;release()};
+document.onvisibilitychange=release;
+document.oncontextmenu=e=>e.preventDefault();
+
+reset();requestAnimationFrame(frame);
+</script></html>
+
+
+
+
+

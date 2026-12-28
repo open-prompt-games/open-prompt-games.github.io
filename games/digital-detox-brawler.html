@@ -1,0 +1,174 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detox K.O. — Offline Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e21;display:grid;place-items:center;min-height:100dvh;color:#fff4d1;font:bold 15px monospace}main{width:min(96vw,160vh,1200px)}canvas{display:block;width:100%;image-rendering:pixelated;box-shadow:0 0 0 4px #382945,0 16px 70px #080613;touch-action:none}footer,div{display:flex;align-items:center;justify-content:center;gap:1em}footer{margin-top:20px;gap:4vw;font-size:clamp(10px,1.3vw,16px);letter-spacing:1px;color:#c7bad9}div{gap:.4em}kbd,button{background:#2c2442;box-shadow:0 2px #514364;border:1px solid #554565;border-radius:4px;padding:.3em .55em;color:#fff4cf;font:inherit;touch-action:none}button{cursor:pointer}button:hover,button:active{color:#ffcf47;border-color:#ffcf47}@media(max-width:680px){footer{gap:10px;flex-wrap:wrap}div{gap:3px}}
+</style>
+<main><canvas width="480" height="270" aria-label="Detox K.O. Press Enter to start. Dodge phones with arrow keys and punch nearby gurus with Space."></canvas>
+<footer><div><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button> MOVE</div><div><button data-key="Space">SPACE</button> PUNCH</div><div><button data-key="KeyP">P</button> PAUSE</div><button id="sound">SFX ON</button></footer></main>
+<script>
+'use strict'
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),ink='#211632',cream='#fff4cd',gold='#ffcf40',red='#ff4851',mint='#51ffe1',sin=Math.sin,rand=Math.random
+function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function oval(x,y,w,h,col){for(let i=-h;i<=h;i++){let a=Math.round(w*Math.sqrt(1-i*i/h/h));box(x-a,y+i,a*2+1,1,col)}}
+function line(x,y,X,Y,col,w=1){let n=Math.max(Math.abs(X-x),Math.abs(Y-y),1);for(let i=0;i<=n;i++)box(x+(X-x)*i/n,y+(Y-y)*i/n,w,w,col)}
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!:-+?',glyphs='0e11111f111111 1e11111e11111e 0f10101010100f 1e11111111111e 1f10101e10101f 1f10101e101010 0f10101711110f 1111111f111111 1f04040404041f 0702020212120c 11121418141211 1010101010101f 111b1515111111 11191915131311 0e11111111110e 1e11111e101010 0e11111115120d 1e11111e141211 0f10100e01011e 1f040404040404 1111111111110e 11111111110a04 11111115151b11 11110a040a1111 11110a04040404 1f01020408101f 0e11131519110e 040c040404040e 1e01010e10101f 1e01010e01011e 02060a121f0202 1f10101e01011e 0e10101e11110e 1f010204080808 0e11110e11110e 0e11110f01010e 00000000000606 04040404040004 00040400040400 0000001f000000 0004041f040400 0e110102040004'.split(' ')
+function label(s,x,y,k,col,center=true,b=0){if(center)x-=((s.length*6-1)*k+b)/2
+for(let ch of s){let g=glyphs[letters.indexOf(ch)];if(g)for(let j=0;j<7;j++){let v=parseInt(g.slice(j*2,j*2+2),16);for(let i=0;i<5;i++)if(v&(16>>i))box(x+i*k,y+j*k,k+b,k,col)}x+=6*k}}
+function bold(s,x,y,k,col){for(let i=-2;i<=2;i++)for(let j=-2;j<=3;j++)label(s,x+i,y+j,k,ink,true,1);label(s,x,y,k,col,true,1)}
+let tick=0,state='title',hero,enemies,phones,fx,score,life,spawn,shot,time,combo,chain,shake,high=0,keys={},soundOn=true,ac
+try{high=+localStorage.detoxBest||0}catch{}
+function beep(f,end,d){if(!soundOn||!window.AudioContext)return;ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function palm(x,y,dir,size){c.save();c.translate(x,y);c.scale(dir*size,size)
+for(let i=0;i<113;i++){let a=-i*.64+i*i*.002;box(a,i,9+i*.04,1,ink);if(i%8<3)box(a+6,i,4,1,'#563052')}
+for(let [u,v] of [[-60,-17],[-52,22],[-32,-44],[18,-38],[58,-19],[71,13],[48,37],[17,46]])for(let i=0;i<51;i++){let t=i/50,a=u*t,b=v*t-65*t*(1-t),h=(1-t)*9+2;box(a,b,3,h+(i%6<4?5:0),ink);if(i%6<4)box(a,b,2,2,'#432346')}
+c.restore()}
+let seed=1
+function rng(){seed=seed*16807%2147483647;return seed/2147483647}
+function scene(){
+seed=24
+for(let [i,col] of ['#874583','#bb4e84','#e65d7a','#fc7967','#ff965c','#ffb960','#ffda7c'].entries())box(0,i*20,480,22,col)
+oval(240,103,54,54,'#ffe792');oval(240,103,48,48,'#fff6b6')
+for(let i=0;i<28;i++){let x=rng()*500-25,y=rng()*96+15;box(x,y,10+rng()*58,2,'#ffb579');box(x+7,y-3,13,3,'#ffb579')}
+for(let j=0;j<3;j++)for(let x=0;x<480;x++){let y=Math.round((98+j*15+14*sin(x*.047+j*5)+6*sin(x*.11)+2*sin(x*.4)+16*sin(x/148))/2)*2;box(x,y,1,163-y,['#cb5976','#814473','#493361'][j])}
+for(let x of [98,379]){for(let i=0;i<3;i++){let y=84+i*14;box(x-8-i*2,y,16+i*4,15,'#492957');box(x-4,y+3,2,5,'#ffad65');box(x+2,y+3,2,5,'#ffad65');for(let t=-16-i*3;t<=16+i*3;t++)box(x+t,y-9+Math.min(7,Math.abs(t)*.67)-(Math.abs(t)>13+i*3?3:0),1,6,'#492957')}box(x-1,65,2,14,'#492957');box(x-14,126,28,21,'#492957')}
+box(0,142,480,44,'#337e99')
+for(let i=0;i<300;i++){let x=rng()*480,y=rng()*41+142;box(x+sin(tick*2+i)*3,y,rng()*21+2,2,Math.abs(x-230)<rng()*64?'#ffcd81':i%2?'#59b9ba':'#405582')}
+palm(17,44,1,1.35);palm(459,37,-1,1.45)
+for(let x=0;x<500;x+=60){box(x-4,164,9,23,ink);box(x-3,164,7,3,'#f49b5c');for(let i=0;i<60;i++)box(x+i,170+6*sin(i*Math.PI/60),1,2,ink)}
+box(0,184,480,86,'#512942')
+for(let j=0;j<7;j++){let y=184+j*12;box(0,y,480,10,'#b4544c');box(0,y,480,2,'#f48b59');for(let i=0;i<28;i++)box(rng()*480,y+3+rng()*6,rng()*25+1,1,i%2?'#8f4049':'#d56b50');for(let x=(j*71)%130;x<480;x+=130){box(x,y,2,11,'#592942');box(x+5,y+5,2,2,ink)}}
+box(0,264,480,6,ink)}
+const palette={x:ink,h:'#38223c',H:'#74384b',s:'#ffb574',S:'#d46a4f',w:cream,r:red,R:'#a52549',t:mint,T:'#159699',y:gold,o:'#fa862f',p:'#843c75'}
+const player=[
+'    xxx xx xxx','   xhhhxhhxhhx','  xhHHhhhhhhhhx','   xhhhhhhhhhhxx','  xrrrrrrrrrrrrx','  xRRrrrrrrrrrrx','  xhhsssssssssx','  xhhssxxsssxssx','  xSssswxxswxxsx','   xSssssssssssx','    xSSsssxxxssx','   xtxxSSssssxx','  xttttxxxxxxtx',' xTttttttwttttx',' xTttTtttwtttTx',' xTTTTtttwtttTx','  xTTTtttwttTx','   xxxxxxxxxx','  xppphhhppphx','  xhhhhhxhhhhx',' xhhhhxx xhhhhx',' xhhhx    xhhhx','xwwwwx    xwwwwx','xxxxxx    xxxxxx']
+const guru=[
+'      xxxx','     xhHHhx','     xhhhhx','    xxyyyyxx','   xhhhhhhhhx','  xhHHhhhhhhhx','  xhhssssssshx','  xhsssssssssx','  xssxxxssxxsx','  xSsssssssssx','  xhssxsssxxhx','   xhhSxxxShhx','   xhhhhhhhhx','  xwsxhhhhxwwx',' xwwssxhhxwwwwx',' xwwysyxxwwowwx','  xwsyyywwowwx','  xowwwwwoooox',' xxooooooooyyxx','xoyyyooooooyyyox','xooossyyyyss ooox',' xooSSooooSSoox','  xxxxxxxxxxxx']
+const glove=['  xxxx',' xrrrrx','xrwwrrrx','xrrrrrrx','xRrrrrrx',' xRRRRx','  xxxx']
+function sprite(rows,x,y){rows.forEach((s,j)=>{for(let i=0;i<s.length;i++)if(palette[s[i]])box(x+i,y+j,1,1,palette[s[i]])})}
+function actor(x,y,d,k,isGuru,punch=false,walk=false){
+oval(Math.round(x),Math.round(y),11*k,2*k,'#612d42')
+c.save();c.translate(Math.round(x),Math.round(y),);c.scale(d*k,k);c.translate(-8,-24+(isGuru?-4+Math.round(sin(tick*3+x/50)*1.5):walk?Math.round(sin(tick*20)):0))
+if(isGuru){sprite(guru,0,0);for(let a of [-2,15]){box(a,12,4,5,ink);box(a+1,13,2,3,'#ffb574');box(a+1,11,1,3,'#ffb574')}}
+else{line(3,5,-5,7+Math.round(sin(tick*7)),red,2);sprite(player,0,0)
+if(punch){box(12,12,14,5,ink);box(13,13,12,3,'#ffb574');box(21,13,3,3,cream)}
+sprite(glove,punch?24:12,punch?10:9);sprite(glove,-1,12)}
+c.restore()}
+function phone(x,y,a,k,back=false){c.save();c.translate(Math.round(x),Math.round(y));c.rotate(a);c.scale(k,k);box(-5,-8,10,16,ink);box(-4,-9,8,18,ink);box(-4,-7,8,13,back?mint:'#eb4385');box(-3,-6,6,2,'#ff88a4');box(-1,7,2,1,cream);box(-3,-2,6,2,cream);box(-2,-3,1,1,cream);box(1,-3,1,1,cream);box(-2,0,4,1,cream);box(-1,1,2,1,cream);c.restore()}
+function start(){hero={x:240,y:228,d:1,hit:0,cool:0,safe:0,rage:0,fury:0};enemies=[];phones=[];fx=[];time=chain=combo=score=shake=0;life=5;spawn=1.6;shot=3.2;state='play';add(1,222);add(-1,203);beep(170,680,.15)}
+function add(side,y){enemies.push({x:side===1?465:15,y,phase:rand()*6})}
+function burst(x,y,col,s){for(let i=0;i<12;i++)fx.push({x,y,v:(rand()-.5)*210,u:-rand()*150,col,t:.36});if(s)fx.push({x,y,v:0,u:-55,col,t:.6,s})}
+function punch(){let h=hero;if(h.cool>0||h.fury)return
+let e=enemies.filter(e=>Math.abs(e.y-h.y)<25).sort((a,b)=>Math.abs(a.x-h.x)-Math.abs(b.x-h.x))[0]
+if(e&&Math.abs(e.x-h.x)<67)h.d=Math.sign(e.x-h.x)||h.d
+h.hit=.145;h.cool=.31;beep(180,45,.09)}
+function charge(){
+ if(hero.fury>0)return
+ if(++hero.rage===5){
+  hero.rage=0;hero.fury=6;hero.safe=0;shake=.18
+  burst(hero.x,hero.y-58,red,'RAGE!');beep(75,740,.35)
+ }
+}
+function hurt(){if(hero.safe>0||hero.fury>0)return;hero.safe=1.4;life--;chain=combo=0;shake=.22;burst(hero.x,hero.y-35,red,'OUCH!');beep(220,32,.32);if(!life){state='over';high=Math.max(score,high);try{localStorage.detoxBest=high}catch{}}}
+function update(dt){
+let h=hero;time+=dt;spawn-=dt;shot-=dt;chain-=dt;shake-=dt;h.hit-=dt;h.cool-=dt;h.safe-=dt
+if(h.fury>0){
+ h.fury=Math.max(0,h.fury-dt)
+ if(!h.fury)h.safe=.65
+}
+let dx=+!!keys.ArrowRight-!!keys.ArrowLeft,dy=+!!keys.ArrowDown-!!keys.ArrowUp
+h.walk=dx||dy;if(dx&&(h.hit<=0||h.fury>0))h.d=dx
+h.x=Math.max(18,Math.min(462,h.x+dx*dt*(h.fury?305:165)));h.y=Math.max(193,Math.min(257,h.y+dy*dt*(h.fury?190:117)))
+if(keys.Space&&!h.fury)punch()
+if(spawn<=0){add(rand()<.5?1:-1,194+rand()*62);spawn=Math.max(.78,2.4-time*.023)}
+if(shot<=0){let d=h.x<240?-1:1,x=d>0?-10:490,y=160+rand()*77,speed=Math.min(180,94+time*1.1)
+phones.push({x,y,v:d*speed,u:(h.y-25-y)*speed/Math.abs(h.x-x),back:false});shot=Math.max(1.45,3.2-time*.024)}
+for(let p of phones){p.x+=p.v*dt;p.y+=p.u*dt
+if(p.back)continue
+let a=(p.x-h.x)*h.d,b=Math.abs(p.y-h.y+24)
+if(h.fury&&Math.abs(a)<51&&b<39){p.dead=true;score+=50;burst(p.x,p.y,gold,'+50');beep(500,70,.09);continue}
+if(h.hit>0&&a>=0&&a<56&&b<17){p.back=true;p.v=h.d*350;p.u=0;burst(p.x,p.y,mint,'RETURN!');beep(350,1200,.1);charge()}
+else if(Math.abs(a)<17&&b<23){hurt();p.dead=true}}
+for(let e of enemies){let a=h.x-e.x,b=h.y-e.y
+e.x+=Math.sign(a)*Math.min(Math.abs(a),dt*Math.min(84,32+time*.72));e.y+=Math.sign(b)*Math.min(Math.abs(b),dt*23)
+let p=phones.find(p=>p.back&&!p.dead&&Math.abs(p.x-e.x)<23&&Math.abs(p.y-e.y+30)<29)
+if(p||(h.fury&&Math.abs(a)<60&&Math.abs(b)<37)||(h.hit>0&&-a*h.d>=-8&&Math.abs(a)<65&&Math.abs(b)<25)){if(p)p.dead=true;else charge();e.dead=true;combo=chain>0?Math.min(5,combo+1):1;chain=2.2;let gain=(p?200:100)*combo;score+=gain;burst(e.x,e.y-40,gold,'+'+gain);shake=.09;beep(98,24,.16)}
+else if(Math.abs(a)<23&&Math.abs(b)<16&&h.safe<=0){hurt();e.dead=true}}
+enemies=enemies.filter(e=>!e.dead);phones=phones.filter(p=>!p.dead&&p.x>-16&&p.x<496&&p.y>0&&p.y<280)
+for(let f of fx){f.x+=f.v*dt;f.y+=f.u*dt;if(!f.s)f.u+=480*dt;f.t-=dt}fx=fx.filter(f=>f.t>0)}
+function draw(){
+c.save();if(state==='play'&&shake>0)c.translate(Math.round(rand()*4-2),Math.round(rand()*4-2));scene()
+if(state==='title'){
+actor(91,241,1,4,false,true);actor(391,241,-1,4,true)
+for(let [x,y,a] of [[49,110,-.5],[428,105,.5],[329,154,.4]]){y+=sin(tick*3+x)*4;for(let i=0;i<3;i++)box(x+11,y-6+i*6,14+i*4,2,cream);phone(x,y,a+sin(tick*3)*.1,2)}
+bold('DETOX',240,26,10,cream);bold('K.O.',240,107,7,gold)
+box(161,200,158,38,ink);box(164,203,152,29,'#c44439');box(164,203,152,25,gold);box(164,203,152,2,cream)
+label('PRESS ENTER',240,209,2,ink)
+box(155,172,170,17,ink);label('DODGE PHONES   PUNCH GURUS',240,177,1,cream)
+if(high)bold('BEST '+high,240,249,1,cream)
+}else{
+for(let e of [...enemies,hero].sort((a,b)=>a.y-b.y)){if(e===hero){if(e.fury){
+ for(let i=-9;i<=9;i++){
+  let height=55-3*Math.abs(i)+Math.round(10*sin(tick*19+i*7))
+  box(e.x+i*3,e.y-height,3,height,red)
+  box(e.x+i*3,e.y-height+10,3,height-10,gold)
+ }
+ for(let j=0;j<7;j++){
+  let x=e.x-e.d*(22+(tick*170+j*13)%44)
+  box(x,e.y-5-j*6,14,2,j%2?gold:red)
+ }
+}
+if(hero.safe<=0||Math.floor(tick*12)%2)actor(e.x,e.y,e.d,2,false,e.hit>0||e.fury>0,e.walk)}
+else actor(e.x,e.y,e.x>hero.x?-1:1,2,true)}
+for(let p of phones){for(let i=-1;i<=1;i++)box(p.x-Math.sign(p.v)*17-6,p.y+i*4,12,1,p.back?mint:cream);phone(p.x,p.y,tick*6,1,p.back)}
+for(let f of fx)if(f.s)bold(f.s,f.x,f.y,1,f.col);else box(f.x,f.y,3,3,f.col)
+box(0,0,480,30,ink);label('SCORE '+String(score).padStart(6,'0'),10,8,2,cream,false)
+for(let i=0;i<5;i++){let x=380+i*19,col=i<life?red:'#54415e';box(x,10,14,5,col);box(x+2,8,4,2,col);box(x+8,8,4,2,col);for(let j=0;j<3;j++)box(x+2+j*2,15+j*2,10-j*4,2,col)}
+label(chain>0&&combo>1?'COMBO X'+combo:'BEST '+Math.max(high,score),327,11,1,gold)
+let burning=hero.fury>0
+label(burning?'FURY '+Math.ceil(hero.fury):'RAGE',184,11,1,burning?gold:cream)
+for(let i=0;i<5;i++){
+ let x=207+i*14
+ box(x,9,12,11,'#543451')
+ let w=burning?Math.min(12,Math.max(0,hero.fury*10-i*12)):hero.rage>i?12:0
+ box(x,9,w,11,burning?gold:red);box(x,9,w,2,burning?cream:gold)
+}
+if(burning)bold('INVINCIBLE - CHARGE!',240,42,2,gold)
+else if(time<5)bold('5 HITS TRIGGER RAGE',240,70,1,gold)
+if(time<2.8)bold('SPACE TO PUNCH OR RETURN PHONES',240,54,1,cream)
+if(state!=='play'){box(0,0,480,270,'#160d28aa');bold(state==='over'?'GAME OVER':'PAUSED',240,85,5,gold);bold(state==='over'?'SCORE '+score:'PRESS P TO RESUME',240,143,2,cream);if(state==='over')bold('ENTER TO RETRY',240,178,2,cream)}
+}
+c.restore()}
+function down(k){if(keys[k])return;keys[k]=true
+if(state==='title'||state==='over'){if(k==='Enter'||k==='Space')start()}
+else if(k==='KeyP'){state=state==='play'?'pause':'play'}
+else if(k==='Space'&&state==='play')punch()}
+window.onkeydown=e=>{if(['Space','Enter','KeyP','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){e.preventDefault();if(!e.repeat)down(e.code)}}
+window.onkeyup=e=>keys[e.code]=false
+window.onblur=()=>{keys={};if(state==='play')state='pause'}
+canvas.onpointerdown=()=>{if(state==='pause')state='play';else if(state!=='play')start();else punch()}
+for(let b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);down(b.dataset.key)};b.onlostpointercapture=()=>keys[b.dataset.key]=false}
+document.querySelector('#sound').onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?'SFX ON':'SFX OFF';beep(450,650,.07)}
+let last=performance.now()
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(state!=='pause')tick+=dt;if(state==='play')update(dt);draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
+

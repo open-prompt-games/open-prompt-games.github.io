@@ -1,0 +1,429 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phantom Weasel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8ed;color:#173c8e;overflow:hidden;user-select:none;touch-action:none}main{height:100dvh;display:grid;place-items:center}svg{width:min(100vw,158dvh);height:auto;max-height:100dvh;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}text{stroke:none;fill:currentColor;font: bold 24px "Segoe Print","Comic Sans MS",cursive} .paper{fill:#faf8ed}.ink{fill:currentColor}.shade{fill:url(#h)}.dark{fill:url(#d)}.fine{stroke-width:1.15}.heavy{stroke-width:3}.small{font-size:18px}#fan,#magic,#hold,#reset,#end{cursor:pointer;outline:none}#magic:focus-visible,#hold:focus-visible,#reset:focus-visible,#end:focus-visible{outline:2px dashed}#hold:hover,#reset:hover{color:#082675}#grain{position:fixed;inset:0;pointer-events:none;opacity:.085;width:100%;height:100%}
+</style>
+<main><svg viewBox="0 0 1200 760" aria-label="Phantom Weasel. Creep to the mouse hole. Freeze when the hound stirs. Press F to possess the fan. Hold right arrow to move and release before the farmer looks back.">
+<defs>
+<pattern id="lines" width="1200" height="32" patternUnits="userSpaceOnUse"><path d="M0 31H1200" stroke="#71a4cd" opacity=".42" stroke-width="1"/></pattern>
+<pattern id="h" width="9" height="13" patternUnits="userSpaceOnUse"><path d="M-1 3L2 -2M-2 11L6 -2M0 15L10 -1M4 16L11 5M8 15L11 10" opacity=".7" stroke-width="1.1"/></pattern>
+<pattern id="d" width="7" height="9" patternUnits="userSpaceOnUse"><rect width="7" height="9" fill="url(#h)" stroke="none"/><path d="M-1 -2L8 10M-2 5L3 11M4 -2L9 5M0 8L6 -1" stroke-width="1.35"/></pattern>
+<filter id="rough" x="-4%" y="-6%" width="108%" height="112%"><feTurbulence baseFrequency=".051 .069" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.3" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="noise"><feTurbulence baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/></filter>
+<g id="star"><path d="M0 -10Q0 0 6 0Q0 0 0 10Q0 0 -6 0Q0 0 0 -10" class="paper"/></g>
+<g id="curtain"><path class="paper" d="M0 0L70 0Q69 66 29 141Q43 160 45 212L31 208L23 215L10 210L-2 215L10 142Z"/><path class="shade" d="M12 0Q22 57 13 140L7 210L19 208L18 144Q44 62 35 0L31 0Q31 86 13 140M68 0Q52 102 21 142L38 211L46 212Q45 173 29 141Q66 70 70 0"/><path d="M5 137L34 142L30 150L6 145ZM45 13Q44 69 21 130M26 161L29 203M9 10L13 98"/></g>
+<g id="boot"><path class="dark" d="M-18 0L15 0L16 32Q47 27 44 49L-20 49Z"/><path d="M-20 43H43M-18 13L4 18M14 23L6 26M20 35L32 35" stroke="#faf8ed" class="fine"/></g>
+</defs>
+<rect x="-5000" y="-4000" width="10000" height="8000" fill="url(#lines)" stroke="none"/>
+<path d="M72 -4000V4000M76 -4000V4000" stroke="#d87978" opacity=".52" stroke-width="1.2"/>
+<g fill="#c6c5ba" stroke="#aaa99e"><circle cx="31" cy="106" r="11"/><circle cx="31" cy="378" r="11"/><circle cx="31" cy="650" r="11"/></g>
+<g filter="url(#rough)">
+<g id="title" transform="translate(130 50) skewX(-10) rotate(-1)" stroke-width="3" class="shade"></g>
+<path d="M103 136Q324 116 675 128Q380 124 183 140M90 74L104 83M94 53L110 70M110 41L117 59M722 51L740 35M726 65L751 58" class="heavy"/>
+<g transform="translate(830 81)"><path d="M0 0Q133 -3 290 0M0 8H290"/><path id="ticks"/><path class="ink" d="M279 -9L295 3L279 15L284 3Z"/></g>
+<path opacity=".55" class="fine" id="wall"/>
+<path d="M103 429L1152 426M96 435H1159M99 490L1160 489M91 498H1166M106 508Q651 504 1159 508"/>
+<path class="shade" d="M106 498H1156V506H106Z"/>
+<path id="floor" class="fine" opacity=".66"/>
+<!-- sash window -->
+<g transform="translate(346 187)">
+<path class="paper" d="M0 0H224V215H0Z"/><path class="shade" d="M10 10H214V202H10Z" opacity=".55"/>
+<path class="paper" d="M121 35A28 28 0 1 0 160 70Q118 77 121 35Z"/>
+<path class="paper" d="M10 163Q68 124 137 151Q177 121 214 131V203H10Z"/>
+<path class="shade" d="M10 183Q123 136 214 172V201H10Z"/>
+<path class="dark" d="M147 158V115L169 99L191 115V163ZM136 119L167 91L200 117L190 116L168 100L147 119Z"/>
+<path class="paper" d="M163 131H174V145H163ZM106 6H116V207H106ZM5 100H218V109H5Z"/>
+<path d="M6 4H218V208H6Z"/><path d="M-20 216H244V224H-20Z" class="paper"/>
+<path class="dark" d="M-9 225H232L225 232H1Z"/>
+<use href="#star" x="85" y="46"/><use href="#star" x="180" y="77"/>
+<use href="#curtain"/><use href="#curtain" transform="translate(224) scale(-1 1)"/>
+<path d="M-21 -4H248M-20 -9H244" class="heavy"/><circle cx="-24" cy="-7" r="6" class="dark"/><circle cx="248" cy="-7" r="6" class="dark"/>
+</g>
+<!-- lamp and upholstered chair -->
+<g transform="translate(166 210)">
+<path d="M0 13V285M6 94V280M-22 98V151"/><circle cx="-22" cy="154" r="4" class="ink"/>
+<path class="paper" d="M-33 10Q0 1 38 10L65 100Q0 113 -60 100Z"/><path class="shade" d="M-33 10L-12 8L-27 105L-60 100ZM25 9L38 10L65 100L45 104Z"/><path d="M-20 13L-40 100M12 11L20 104M-57 94Q0 104 62 94"/><ellipse cy="5" rx="6" ry="7" class="dark"/>
+</g>
+<g transform="translate(155 322)">
+<ellipse cx="92" cy="195" rx="126" ry="10" class="shade" stroke="none"/>
+<path class="dark" d="M3 149L11 195H26L33 156M156 158L161 195H176L184 150"/>
+<path class="paper" d="M16 125Q-24 42 13 18Q82 -19 151 13Q186 25 167 119V170H12Z"/>
+<path class="shade" d="M10 124Q-23 42 13 18L41 8Q6 21 37 127L141 125L151 13Q191 25 164 152L8 162Z"/>
+<path d="M37 106Q18 30 43 23Q87 3 138 24Q149 31 139 105M78 52L91 66M91 51L78 66M48 75L59 86M59 76L47 85"/>
+<path class="paper" d="M10 125Q74 99 174 119L174 169L7 166Z"/>
+<path class="shade" d="M10 140Q105 150 174 137V168H10Z"/>
+<path class="paper" d="M75 110L96 54Q130 72 159 68L136 120Q97 107 75 110Z"/>
+<path d="M85 104L99 63L149 74L133 111ZM98 90L115 79L128 93L112 101Z"/>
+<path class="paper" d="M-12 163L-16 120C-44 66 43 66 35 119L38 166ZM144 166L144 113C137 70 215 68 194 117L192 166Z"/>
+<path class="shade" d="M-12 163L-16 120Q-29 92 1 86Q-15 115 24 126L31 165ZM144 164L144 113Q141 87 169 85Q150 112 182 124L185 165Z"/>
+<path d="M0 109q14 -15 20 1t-21 10M160 112q10 -20 20 -4t-18 12"/>
+</g>
+<!-- sideboard -->
+<g transform="translate(609 383)">
+<path d="M9 8V123H20L25 106H151L157 123H169V8" class="paper"/>
+<path d="M9 8V123H20L25 106H151L157 123H169V8Z" class="shade"/>
+<path class="paper" d="M0 0H178V10H0ZM23 19H155V53H23ZM23 60H155V95H23Z"/>
+<path d="M32 25H147M32 66H147M-1 4H177" class="fine"/>
+<circle cx="89" cy="36" r="5" class="dark"/><circle cx="89" cy="78" r="5" class="dark"/>
+<path class="dark" d="M64 0V-12H73V-37A35 35 0 0 1 143 -37V-12H152V0Z"/>
+<circle cx="108" cy="-38" r="27" class="paper"/><path d="M108 -60V-56M108 -20V-16M86 -38H91M126 -38H130M98 -49L108 -38L121 -44"/>
+<path class="paper" d="M17 0Q-1 -19 17 -31L13 -47H44L40 -31Q57 -16 39 0Z"/><path d="M18 -33H39M27 -47Q21 -83 3 -91M27 -46L39 -106M31 -47Q41 -71 58 -74M34 -81Q12 -93 20 -102Q32 -98 34 -81M36 -90Q55 -112 54 -101Q51 -93 36 -90"/>
+</g>
+<g transform="rotate(-6 690 230)"><path d="M635 194L688 166L742 194"/><path class="shade" d="M633 192H743V271H633Z"/><path class="paper" d="M642 201H734V261H642Z"/><path d="M642 245L672 218L686 235L701 222L734 248M650 250Q682 235 729 253"/><circle cx="714" cy="215" r="7" class="shade"/></g>
+<!-- escape -->
+<path class="dark heavy" d="M1056 505V464A39 39 0 0 1 1134 464V505Z"/>
+<path d="M1063 503V464A32 32 0 0 1 1127 464V505Z" class="ink"/>
+<path d="M1092 370Q1125 386 1101 410L1103 395M1101 410L1116 404"/>
+</g>
+<text x="976" y="58" text-anchor="middle" id="distance">0 / 12 ft</text><path id="progress" stroke-width="7" d="M830 85h0"/>
+<text x="1092" y="359" text-anchor="middle" transform="rotate(6 1092 359)">Exit</text>
+<g id="dust"></g>
+<ellipse cx="912" cy="516" rx="98" ry="10" class="shade" stroke="none"/>
+<g transform="translate(475 501)" id="hound">
+<ellipse class="paper heavy" rx="145" ry="28" cy="3"/>
+<ellipse class="shade" rx="137" ry="23" cy="3"/>
+<ellipse class="paper" rx="122" ry="18" cy="3"/>
+<path class="fine" d="M-145 0l-11 -3m11 7l-13 1m16 4l-10 4m15 0l-11 5m15 -23l-11 -6M145 0l11 -3m-11 7l13 1m-16 4l10 4m-15 0l11 5m-15 -23l11 -6"/>
+<g id="dogBody" class="heavy">
+<path class="paper" d="M-59 -15Q-45 -61 19 -60Q83 -68 98 -28Q109 5 69 7L-46 6Z"/>
+<path class="dark" d="M-18 -55Q16 -67 60 -56Q54 -42 37 -42Q10 -42 8 -22Q-27 -20 -18 -55Z"/>
+<path class="shade" d="M51 -10Q43 -43 73 -39Q94 -35 91 -14Q82 5 54 3L13 5Q12 -8 27 -9Z"/>
+<path class="paper" d="M86 -11Q106 -24 108 -41Q123 -15 94 0Q73 12 33 8Q18 7 11 0Q68 3 86 -11Z"/>
+<path d="M82 -20Q71 -26 64 -19M35 -34l8 -2M24 -26l6 -3" class="fine"/>
+</g>
+<g id="dogPaw" class="paper"><path d="M-16 -13Q-30 2 -72 -5Q-94 -5 -89 8Q-89 14 -37 11Q-14 11 -7 -3"/><path d="M-81 10q-2 -6 3 -8M-73 11q-2 -5 3 -7" class="fine"/></g>
+<g id="dogHead" class="heavy">
+<path class="dark" d="M-32 -54L-20 -56L-7 -16L-23 -12Z"/>
+<path class="paper" d="M-73 -29Q-74 -59 -44 -60Q-14 -59 -16 -18Q-22 5 -51 1L-90 2Q-107 -2 -103 -22Z"/>
+<path class="shade" d="M-72 -31Q-75 -51 -51 -55Q-36 -39 -57 -27Z"/>
+<path class="ink" d="M-107 -24Q-104 -30 -89 -25Q-86 -19 -99 -13Q-109 -16 -107 -24Z"/>
+<path id="dogEar" class="dark" d="M-36 -53Q-17 -64 -10 -40Q-11 -25 4 -14Q14 5 -13 7Q-44 8 -43 -21Q-49 -44 -36 -53Z"/>
+<path class="fine" d="M-83 -15l1 0m5 -4l1 0m1 6l1 0M-101 -9q5 5 15 1"/>
+<path id="sleepEye" d="M-69 -40q7 9 15 -1"/>
+<g id="awakeEye" visibility="hidden"><path d="M-71 -48l18 6M-86 -6Q-75 -18 -59 -11"/><circle cx="-63" cy="-38" r="3" class="ink"/><path class="paper" d="M-78 -10l4 7l4 -10Z"/></g>
+</g>
+<g id="zzz" transform="translate(-94 -61) rotate(-12)"><text class="small">z</text><text x="15" y="-10">z</text><text x="36" y="-19" style="font-size:30px">Z</text></g>
+<g id="dogAlert" transform="translate(0 -20)" visibility="hidden">
+<path class="heavy" d="M-95 -60l-18 -12m15 25l-26 -3M-5 -62l12 -16M6 -53l18 -9"/>
+<path class="paper heavy" d="M-113 -94Q-134 -136 -37 -134Q75 -140 77 -108Q81 -78 -40 -85L-58 -69L-57 -85Q-100 -82 -113 -94Z"/>
+<text id="dogWord" text-anchor="middle" x="-20" y="-100" style="font-size:23px">Twitch!</text>
+</g></g>
+<g id="warning" visibility="hidden">
+<g id="board"><path class="paper heavy" d="M796 501L1018 501L1054 530L811 543Z"/><path class="dark" d="M811 543L1054 530V539L811 552Z"/><path d="M831 529L986 522M869 538L998 530M826 518H868"/></g>
+<path class="heavy" d="M790 495L762 474M784 506L751 501M1024 488L1044 459M1039 499L1064 485M777 517L760 521"/>
+<g transform="translate(681 436) rotate(-10)"><path class="paper heavy" d="M-112 -27L-77 -19L-86 -45L-35 -28L-14 -44L5 -32L70 -47L59 -27L119 -26L94 -4L130 12L70 17L80 34L22 24L-7 37L-30 20L-100 29L-83 9L-126 4L-88 -8Z"/><text text-anchor="middle" y="7" style="font-size:33px">CREEAK!</text></g></g>
+<g transform="translate(912 514)">
+<g id="man"><g class="heavy">
+<use href="#boot" x="-35" y="-49"/><use href="#boot" x="30" y="-49"/>
+<path class="paper" d="M-59 -137L-52 -54L-59 -39L-10 -37L-4 -99L9 -39L57 -41L51 -61L59 -140Z"/>
+<path class="dark" d="M-59 -137L-52 -54L-59 -39L-10 -37L-4 -99L9 -39L57 -41L51 -61L59 -140Z"/>
+<path d="M-54 -49L-12 -47M12 -49H54M-4 -99L-20 -112M-49 -76L-34 -83" stroke="#faf8ed"/>
+<path class="paper" d="M-58 -124Q-72 -204 -17 -222L28 -212Q76 -171 62 -119L49 -110L-50 -113Z"/>
+<path class="shade" d="M-58 -124Q-72 -204 -17 -222L28 -212Q76 -171 62 -119L49 -110L-50 -113Z"/>
+<path class="paper" d="M-60 -129L4 -151L12 -217L25 -215L19 -164L53 -172Q79 -131 51 -107L-55 -111Z"/>
+<path class="dark" d="M-60 -129L4 -151L12 -217L25 -215L19 -164L53 -172Q79 -131 51 -107L-55 -111Z"/>
+<circle cx="14" cy="-155" r="5" class="paper"/>
+<path d="M29 -145L56 -149L54 -127L43 -121L30 -125Z" stroke="#faf8ed" class="fine"/>
+<path class="paper" d="M-20 -198Q-42 -202 -53 -164L-82 -155Q-102 -135 -78 -125Q-50 -120 -26 -142L-11 -170"/>
+<path d="M-64 -157L-56 -130M-51 -166L-38 -135M-40 -190L-17 -165M-51 -176L-26 -151M-72 -151L-64 -131M-64 -145L-39 -155M-81 -143L-87 -136M-76 -138L-81 -130" class="fine"/>
+<g id="head">
+<path class="paper" d="M-38 -278L45 -283L53 -254Q91 -235 56 -231L53 -212L30 -201L-4 -209L-39 -228Z"/>
+<path class="dark" d="M-40 -269L-49 -233L-37 -239L-39 -217L-28 -224L-30 -211L-9 -222L7 -267Z"/>
+<path class="paper" d="M-8 -241Q-31 -265 -31 -241Q-27 -224 -7 -227L-1 -210Q6 -190 35 -185L31 -193L54 -189L64 -222L9 -232L3 -254L-6 -254Z"/>
+<path class="shade" d="M-8 -229Q9 -196 35 -185L31 -193L54 -189L64 -222L9 -232L3 -254L-6 -254Z"/>
+<path class="paper" d="M46 -231Q24 -242 11 -214L23 -218L21 -213Q41 -215 48 -226Q53 -211 74 -214Q69 -231 55 -232"/>
+<path d="M-23 -241Q-18 -248 -13 -236M29 -207L41 -210M9 -232L17 -240"/>
+<ellipse cx="36" cy="-250" rx="4" ry="7" class="ink"/>
+<path d="M18 -266L46 -258L44 -254L21 -258Z" class="ink"/>
+<g transform="rotate(-6)">
+<path class="paper" d="M-18 -273L-7 -318Q-4 -330 22 -322Q66 -331 68 -310L76 -269Z"/>
+<path class="shade" d="M-18 -273L-7 -318Q-4 -330 22 -322L10 -284L76 -283V-269Z"/>
+<path class="dark" d="M-16 -289Q27 -278 72 -290L76 -271H-17Z"/>
+<path class="paper" d="M-58 -279Q22 -264 107 -280Q104 -260 30 -261Q-47 -259 -58 -279Z"/>
+</g></g></g></g></g>
+<g id="fan" role="button" aria-label="Possess fan">
+<rect x="777" y="95" width="337" height="81" fill="transparent" stroke="none"/>
+<g transform="translate(937 140)">
+<path class="paper heavy" d="M-5 0V-33H5V0ZM-23 -37H23L14 -29H-14Z"/>
+<g id="rotor"></g>
+<path class="paper heavy" d="M-28 -8Q-4 -21 28 -8V7Q0 22 -28 7Z"/>
+<path class="shade" d="M-28 -3Q0 9 28 -3V7Q0 22 -28 7Z"/>
+<path class="paper" d="M-17 12Q0 42 17 12Z"/>
+<g id="sparks" visibility="hidden"><use href="#star" x="-54" y="-19"/><use href="#star" x="48" y="19"/><path d="M-150 -15Q-110 -28 -68 -25M68 26Q124 24 154 12"/></g>
+</g></g>
+<g id="fall"></g>
+<g id="powder" visibility="hidden" transform="translate(966 186)">
+<path class="paper" d="M-47 8Q-54 -6 -37 -5Q-31 -19 -20 -10Q-4 -26 7 -10Q25 -15 29 1Z"/>
+<path class="shade" d="M-47 8Q-54 -6 -37 -5Q-31 -19 -20 -10Q-4 -26 7 -10Q25 -15 29 1Z"/></g>
+<g id="signal" transform="translate(1095 212) rotate(-5) scale(.8)"><path class="paper heavy" d="M-110 -22Q-77 -48 82 -31Q136 -24 106 11Q92 32 17 28L-109 52L-65 27Q-137 35 -110 -22Z"/><text id="cue" text-anchor="middle" y="9" style="font-size:29px">Creep…</text></g>
+<g id="soul"><g id="pet">
+<ellipse rx="89" ry="7" cy="2" class="shade" stroke="none"/>
+<g class="heavy" id="body">
+<path id="tail" class="paper" d="M-36 -30Q-73 -23 -85 -59Q-99 -95 -114 -77Q-100 -79 -104 -52Q-103 -4 -36 -9Z"/>
+<path class="shade" d="M-103 -53Q-91 -15 -45 -19L-36 -9Q-100 -3 -103 -53Z"/>
+<path id="feet" d="M-42 -13l-6 10h14M21 -14l4 11h12"/>
+<path class="paper" d="M-61 -17Q-63 -48 -17 -43Q17 -39 30 -58Q18 -76 33 -78Q44 -77 44 -67Q66 -75 75 -57L95 -51Q90 -34 64 -33Q46 -4 -34 -10Q-54 -6 -61 -17Z"/>
+<path class="shade" d="M-56 -16Q-24 -20 11 -20Q44 -22 60 -34Q33 -1 -43 -10Z"/>
+<path class="paper" id="paws" d="M-29 -24Q-43 -17 -32 -3L-16 -3Q-14 -8 -23 -10L-17 -17M33 -22L38 -4H51Q54 -9 45 -11L45 -21"/>
+<path d="M32 -65Q29 -75 38 -69M66 -43Q72 -39 79 -44M82 -48L103 -57M84 -45L105 -42M79 -42L96 -34" class="fine"/>
+<ellipse cx="62" cy="-55" rx="4" ry="5" class="ink"/><circle cx="61" cy="-57" r="1.5" fill="white" stroke="none"/><path class="ink" d="M87 -53L97 -52L93 -46Z"/>
+</g>
+<use href="#star" x="-63" y="-68"/><use href="#star" x="-12" y="-86"/><use href="#star" x="-125" y="-28"/>
+<path d="M-119 -12L-94 -11M-84 -4H-69M-74 -49L-62 -40"/>
+</g>
+</g>
+<g id="magic" tabindex="0" role="button" aria-label="Possess fan and drop dust">
+<rect x="831" y="651" width="260" height="84" fill="transparent" stroke="none"/>
+<rect x="846" y="672" width="43" height="43" rx="6" class="paper heavy"/>
+<text x="858" y="703">F</text><text x="901" y="701" id="fanLabel" style="font-size:21px">Possess fan</text></g>
+<g transform="translate(-49 0)"><g id="hold" tabindex="0" role="button" aria-label="Hold to creep">
+<rect x="131" y="646" width="424" height="89" fill="transparent" stroke="none"/>
+<g transform="translate(167 664) rotate(-2)"><rect width="83" height="53" y="5" rx="9" class="dark"/><rect id="key" width="83" height="53" rx="8" class="paper heavy"/><path id="arrow" d="M19 27H65L48 13M65 27L48 41" stroke-width="5"/></g>
+<text x="275" y="702">Hold to creep</text></g>
+<g transform="translate(551 693)"><path d="M0 -25V25M-21 -12L21 12M-21 12L21 -12M-7 -20L0 -13L7 -20M-7 20L0 13L7 20M-21 -5L-12 -7L-14 -16M21 5L12 7L14 16M-21 5L-12 7L-14 16M21 -5L12 -7L14 -16" class="heavy"/></g>
+<text x="599" y="702">Release to freeze</text>
+</g><g transform="translate(145 0)" id="reset" tabindex="0" role="button" aria-label="Restart"><rect x="931" y="655" width="80" height="74" fill="transparent" stroke="none"/><path d="M958 684a17 17 0 1 1 -3 15M958 671V685H971" class="heavy"/><title>Restart (R)</title></g>
+<g id="end" style="display:none" role="button" tabindex="0"><path class="paper heavy" d="M324 234L875 229L880 435L318 443Z"/><text id="outcome" x="600" y="320" text-anchor="middle" style="font-size:46px"></text><text x="600" y="391" text-anchor="middle">Press → or tap to play again</text></g>
+</svg></main><svg id="grain"><rect width="100%" height="100%" filter="url(#noise)"/></svg>
+<script>
+const $=id=>document.getElementById(id),set=(id,k,v)=>$(id).setAttribute(k,v),move=(id,v)=>set(id,'transform',v);
+let seed=39;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const glyph={
+P:'M0 70V0H21Q43 0 38 25Q36 42 13 42V70ZM13 12V30Q26 31 26 20T13 12Z',
+H:'M0 0H12V28H27V0H39V70H27V40H12V70H0Z',
+A:'M0 70L12 0H28L40 70H27L25 54H14L12 70ZM16 42H23L19 15Z',
+N:'M0 70V0H12L28 42V0H39V70H28L11 29V70Z',
+T:'M0 0H39V12H26V70H13V12H0Z',
+O:'M0 20Q0 0 20 0T40 20V52Q40 71 20 71T0 52ZM13 19V53Q20 67 27 53V19Q20 4 13 19Z',
+M:'M0 70V0H13L21 30L30 0H42V70H31V28L21 55L11 28V70Z',
+W:'M0 0H10L12 47L18 10H26L31 47L34 0H44L38 70H25L22 44L17 70H5Z',
+E:'M0 0H35V12H12V28H30V40H12V58H36V70H0Z',
+S:'M36 21H25Q24 6 14 13Q7 21 29 36Q48 56 31 68Q0 81 0 48H12Q14 65 24 57Q31 50 8 33Q-7 21 5 5Q35 -11 36 21Z',
+L:'M0 0H13V58H37V70H0Z'};
+let x=0;for(let c of 'PHANTOM WEASEL'){if(c===' '){x+=17;continue}$('title').innerHTML+='<path fill-rule="evenodd" transform="translate('+x+' '+(rand()*5)+') rotate('+(rand()*5-2.5)+')" d="'+glyph[c]+'"/>';x+=c==='W'||c==='M'?50:45}
+let wall='',floor='',ticks='';
+for(let i=0;i<24;i++)ticks+='M'+i*12+' 0v-'+(i%2?7:15);
+for(let i=0;i<33;i++){let x=112+i*32;wall+='M'+x+' 438v51M'+(x+4)+' 438v51';for(let j=0;j<4;j++)wall+='M'+(x+rand()*30)+' '+(442+rand()*30)+'v'+rand()*15}
+for(let y of [523,545,578,621])floor+='M99 '+y+'q531 -3 1061 0';
+for(let i=-6;i<=6;i++)floor+='M'+(620+i*75)+' 508l'+(i*22)+' 113';
+for(let i=0;i<200;i++){let x=103+rand()*982,y=510+rand()*110;floor+='M'+x+' '+y+'q'+rand()*15+' -2 '+rand()*70+' 0'}
+for(let i=0;i<11;i++)floor+='M'+(112+rand()*951)+' '+(517+rand()*96)+'a15 2 0 1 0 30 0a15 2 0 1 0 -30 0m8 0h12';
+set('ticks','d',ticks);set('wall','d',wall);set('floor','d',floor);
+$('dust').innerHTML=Array.from({length:74},()=>'<circle cx="'+(100+rand()*1040)+'" cy="'+(163+rand()*325)+'" r="'+(rand()*1.5+.4)+'" class="ink" stroke="none" opacity=".42"/>').join('');
+let angle=0,cool=0;
+function visible(id,b){set(id,'visibility',b?'visible':'hidden')}
+function blades(){
+ let shapes='';
+ for(let i=0;i<4;i++){
+ let a=angle+.38+i*Math.PI/2;
+ let x=142*Math.cos(a),y=26*Math.sin(a);
+ shapes+='<g transform="translate('+x*.5+' '+y*.5+') rotate('+(Math.atan2(y,x)*180/Math.PI)+') scale('+Math.hypot(x,y)/140+' 1)"><path class="paper heavy" d="M-70 -3L61 -10Q88 0 62 10L-70 3Z"/><path class="shade" d="M-70 0L71 -2L62 10L-70 3Z"/></g>'
+ }
+ $('rotor').innerHTML=shapes
+}
+function label(){
+ let t=state==='possess'?'Possessing…':cool>0?'Fan in '+Math.ceil(cool)+'s':'Possess fan';
+ if($('fanLabel').textContent!==t)$('fanLabel').textContent=t;
+ set('magic','opacity',cool>0?.63:1)
+}
+function restore(){
+ move('soul','translate(0 0)');move('head','translate(0 0)');
+ visible('sparks',false);$('fall').innerHTML=''
+}
+function possess(){
+ if(cool>0||['lost','won','possess'].includes(state))return;
+ unlock();if(state==='ready')previous=performance.now();
+ cool=8;phase('possess',1.1);visible('sparks',true);label()
+}
+$('fan').onclick=$('magic').onclick=possess;
+function haunt(t,dt){
+ let h=Math.min(1,t*3,(1-t)*4),x=219+859*p,y=590-85*p**6;
+ move('soul','translate('+(x+(937-x)*h)+' '+(y+(151-y)*h)+') scale('+(1-.72*h)+') translate('+(-x)+' '+(-y)+')');
+ angle+=dt*14*h;blades();
+ let dots='';
+ for(let i=0;i<68;i++){
+ let u=(t-.32-(i%10)*.027)*2.65;
+ if(u<0||u>1.45)continue;
+ let a=961+Math.sin(i*74)*(49+Math.max(0,u-1)*106),b=146+Math.min(1,u*u)*42+Math.sin(i*3)*9-65*Math.max(0,u-1);
+ dots+='<circle class="paper" cx="'+a+'" cy="'+b+'" r="'+(1+i%5)+'"/>'
+ }
+ $('fall').innerHTML=dots
+}
+let ctx,voice;
+function unlock(){
+ try{ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume()}catch{}
+}
+const creak={
+ pause(){if(voice){voice.disconnect();voice=null}},
+ async play(){
+ if(!ctx)return;
+ this.pause();
+ let rate=ctx.sampleRate,buf=ctx.createBuffer(1,Math.floor(rate*.95),rate),out=buf.getChannelData(0),phase=0,q=0;
+ for(let i=0;i<out.length;i++){
+ let t=i/rate,n=Math.random()*2-1;
+ q=.85*q+.15*n;
+ let f=228+195*Math.sin(t*3.1)+13*Math.sin(t*42)+9*Math.sin(t*102)+q*36;
+ phase+=6.283*f/rate;
+ let squeak=Math.sin(phase)+.42*Math.sin(phase*2)+.18*Math.sin(phase*4);
+ let friction=Math.pow(.5+.5*Math.sin(96*t+4*Math.sin(t*13)),3);
+ out[i]=(.13*squeak+.11*q)*(.25+.75*friction)*Math.min(1,t*20,(.95-t)*6)+(.45*Math.sin(580*t)+q*.6)*Math.exp(-t*32)
+ }
+ voice=ctx.createBufferSource();voice.buffer=buf;voice.connect(ctx.destination);voice.start()
+ }
+};
+
+let dog='sleep',dogLeft=1.45,breath=0,dogSource;
+function quietDog(){
+ if(dogSource){dogSource.disconnect();dogSource=null}
+}
+function dogSound(growl){
+ if(!ctx)return;
+ quietDog();
+ const sr=ctx.sampleRate,duration=growl?1.32:1.04;
+ const buffer=ctx.createBuffer(1,Math.ceil(sr*duration),sr),data=buffer.getChannelData(0);
+ let a=0,air=0,v=0;
+ for(let i=0;i<data.length;i++){
+  const t=i/sr,u=t/duration;
+  air=air*.84+.16*(Math.random()*2-1);
+  v=.993*v+.007*(Math.random()*2-1);
+  const f=growl?104-34*u+6*Math.sin(19*t):64+33*Math.sin(u*2.9);
+  a+=Math.PI*2*f*(1+v*.85)/sr;
+  const pulse=.64+.36*Math.sin(2*Math.PI*(growl?26:15)*t+v*5);
+  const throat=Math.sin(a)+.73*Math.sin(2*a)+.45*Math.sin(3*a+.6)+.28*Math.sin(5*a);
+  const env=growl?Math.min(1,t*18,(1-u)*3):Math.pow(Math.sin(Math.PI*u),1.6);
+  data[i]=env*pulse*((growl?.138:.053)*throat+air*(growl?.35:.18));
+ }
+ dogSource=ctx.createBufferSource();dogSource.buffer=buffer;dogSource.connect(ctx.destination);dogSource.start()
+}
+function dogMode(mode,seconds){
+ dog=mode;dogLeft=seconds;
+ visible('zzz',mode==='sleep');visible('dogAlert',mode!=='sleep');
+ visible('sleepEye',mode!=='awake');visible('awakeEye',mode==='awake');
+ $('dogWord').textContent=mode==='awake'?'GRRRR!':mode==='stir'?'Shhh… freeze!':'Twitch!';
+ if(mode==='awake')dogSound(true);
+ else if(mode!=='sleep')quietDog();
+}
+function dogTick(dt){
+ const active=state!=='ready'&&state!=='lost'&&state!=='won';
+ if(dog==='sleep'){
+  breath+=dt;
+  if(breath>=2.6){breath%=2.6;if(active&&!document.hidden)dogSound(false)}
+ }
+ if(active){
+  if(dog!=='sleep'||state==='go'||state==='sneeze')dogLeft-=dt;
+  if(dogLeft<=0){
+   if(dog==='sleep')dogMode('stir',.8);
+   else if(dog==='stir')dogMode('twitch',.86);
+   else dogMode('sleep',2.45+Math.random()*1.25)
+  }
+ }
+ const twitch=dog==='twitch',awake=dog==='awake',wave=Math.sin(breath*2.417);
+ const kick=twitch?Math.sin(dogLeft*37):0;
+ move('dogBody','scale(1 '+(dog==='sleep'?1+.06*wave:1)+')');
+ move('dogHead','translate(0 '+(awake?-24:dog==='sleep'?-1.5*wave:-4+kick*2)+') rotate('+(awake?12:0)+' -25 -20)');
+ move('dogEar','rotate('+(twitch?-37+kick*27:dog==='stir'?-32:0)+' -31 -49)');
+ move('dogPaw','translate('+kick*9+' '+(-Math.abs(kick)*5)+')');
+ move('zzz','translate(-94 '+(-61-5*wave)+') rotate(-12)');
+ if(active&&(twitch||dog==='stir')&&['go','sneeze'].includes(state))$('cue').textContent='Freeze!';
+ else if(state==='go'||state==='sneeze')$('cue').textContent=state==='go'?'Creep…':'Achoo!';
+}
+function wakeDog(){
+ dogMode('awake',2.5);
+ if(state!=='warn'&&state!=='turn')phase('warn',1);$('cue').textContent='What?!';
+}
+let state='ready',held=false,p=0,left=0,previous=performance.now(),stride=0;
+function pose(scale){move('man','scale('+scale+' 1)')}
+function phase(s,duration){
+ state=s;left=duration;
+ visible('warning',s==='warn');
+ visible('powder',s==='sneeze');
+ if(s==='warn'){creak.play().catch(()=>{})}
+ else creak.pause();
+ if(s!=='possess')restore();
+ $('cue').textContent=({ready:'Creep…',go:'Creep…',warn:'Freeze!',possess:'Whoosh!',sneeze:'Achoo!',turn:'Freeze!',look:'Freeze!',back:'Wait…',lost:'Aha!',won:'Huh?'})[s];
+ pose(s==='look'||s==='lost'||s==='back'?-1:1);
+ $('signal').style.color=s==='turn'||s==='look'?'#071e67':'';
+ if(s==='won'||s==='lost'){
+ if(dog!=='awake')quietDog();
+ release();$('outcome').textContent=s==='won'?'You slipped away!':'Caught creeping!';
+ $('end').style.display='';$('pet').style.visibility=s==='won'?'hidden':'visible'
+ }
+}
+function draw(){
+ move('pet','translate('+(219+859*p)+' '+(590-85*p**6)+') scale('+(1-.57*p**10)+')');
+ $('distance').textContent=Math.floor(p*12)+' / 12 ft';
+ set('progress','d','M830 85h'+(p*285));
+ let f=Math.sin(stride);
+ move('body','translate(0 '+(-2*Math.abs(f))+')');
+ move('paws','translate('+f*6+' 0)');move('feet','translate('+(-6*f)+' 0)');
+}
+function release(){held=false;set('key','class','paper heavy');set('arrow','stroke','currentColor')}
+function reset(){release();quietDog();dogMode('sleep',1.45);breath=2.49;cool=angle=0;blades();label();p=stride=0;$('end').style.display='none';$('pet').style.visibility='visible';phase('ready',0);draw()}
+function press(){unlock();
+ if(state==='won'||state==='lost')reset();
+ if(state==='ready'){previous=performance.now();phase('go',4.05)}
+ if(state==='look'){phase('lost',0);return}
+ held=true;set('key','class','ink');set('arrow','stroke','#faf8ed')
+}
+function tick(now){
+ let dt=Math.min(.06,Math.max(0,(now-previous)/1000));previous=now;
+ dogTick(dt);
+ move('dust','translate('+Math.sin(now/5200)*9+' '+Math.cos(now/3400)*6+')');
+ if(['go','warn','turn','look','back','possess','sneeze'].includes(state)){
+ cool=Math.max(0,cool-dt);label();
+ if(state==='possess')haunt(1-left/1.1,dt);
+ if(state==='sneeze')move('head','translate(0 '+(Math.max(0,left-1.6)*11*Math.abs(Math.sin(left*10)))+')');
+ if(state==='warn')move('board','translate(0 '+(4*Math.sin(left*35))+')');
+ left-=dt;
+ if(state==='turn')pose(Math.cos(Math.PI*(1-left/.68)));
+ if(state==='back')pose(-Math.cos(Math.PI*(1-left/.38)));
+ if(left<=0){
+ if(state==='go')phase('warn',1);
+ else if(state==='warn')phase('turn',.68);
+ else if(state==='possess')phase('sneeze',2.7);
+ else if(state==='sneeze')phase('go',1.65);
+ else if(state==='turn')phase(held?'lost':'look',1.25+Math.random()*1.25);
+ else if(state==='look')phase('back',.38);
+ else phase('go',1.38+Math.random()*1.5)
+ }
+ if(held&&['go','warn','turn','sneeze'].includes(state)){
+ if(dog==='twitch')wakeDog();
+ p=Math.min(1,p+dt/11);stride+=dt*14;draw();if(p===1)phase('won',0)
+ }
+ }
+ requestAnimationFrame(tick)
+}
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'){e.preventDefault();if(!e.repeat)press()}
+ if(e.key.toLowerCase()==='r')reset();
+ if(e.key.toLowerCase()==='f'&&!e.repeat)possess();
+ if(e.target===$('magic')&&['Enter',' '].includes(e.key))possess();
+ if(e.key==='Enter'||e.key===' '){if(e.target===$('hold')&&!e.repeat)press();else if(e.target===$('reset')||e.target===$('end'))reset()}
+});
+addEventListener('keyup',e=>{if(['ArrowRight','Enter',' '].includes(e.key))release()});
+addEventListener('blur',release);document.addEventListener('visibilitychange',release);
+$('hold').onpointerdown=e=>{e.preventDefault();$('hold').setPointerCapture(e.pointerId);press()};
+for(let event of ['pointerup','pointercancel','lostpointercapture'])$('hold').addEventListener(event,release);
+$('reset').onclick=$('end').onclick=reset;
+reset();requestAnimationFrame(tick)
+</script></html>
+
+
