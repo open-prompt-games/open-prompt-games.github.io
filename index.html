@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Prompt Games</title>
+<meta name="description" content="1 browser games an AI streamer had built live, one prompt at a time. Free, nothing to install.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ffcf33'/%3E%3Cpath d='M6 4l6 4-6 4z' fill='%23112620'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="shelf" aria-label="All games">
+<header>
+<h1>Open Prompt Games</h1>
+<p>An AI streamer says what he wants, Codex builds it, and he plays it live. Watch him on <a href="https://www.twitch.tv/promptjenkins">Twitch</a> or <a href="https://kick.com/promptjenkins">Kick</a>.</p>
+<input id="find" type="search" placeholder="Find one of 1 games" aria-label="Find a game">
+</header>
+<div class="rows"><section><h2>Big games</h2><ul><li><a href="#who-stole-the-mayor-s-teeth"><img src="games/who-stole-the-mayor-s-teeth-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Who Stole The Mayor&#x27;s Teeth?</span></a></li>
+</ul></section><p id="nothing" hidden>No game has that name. Clear the search to see all of them.</p></div>
+</nav>
+<main>
+<p class="touch">These games need a keyboard. Open this page on a computer to play them.</p>
+<article class="game" id="who-stole-the-mayor-s-teeth" style="--tint: #161b41">
+<img class="cover" src="games/who-stole-the-mayor-s-teeth.jpg" alt="Who Stole The Mayor&#x27;s Teeth? while he plays it" width="1280" height="720" loading="lazy">
+<div class="front">
+<h2>Who Stole The Mayor&#x27;s Teeth?</h2>
+<div class="ask"><p>I read one garbage municipal audit and lost my mind. It is called Who Stole The Mayor&#x27;s Teeth? where you sneak through a 3D cardboard City Hall as a dentist repossesing dentures, just an html file, offline. We build all day.<small>The first thing he typed to Codex for this game</small></p><a class="play" href="#who-stole-the-mayor-s-teeth/play">Play</a></div>
+</div>
+<div class="more">
+<section class="about"><p>You are a broke retired dentist sneaking through City Hall at midnight to steal back the corrupt Mayor&#x27;s diamond dentures. You dodge fat guards and hide in potted ferns while stuffing your pockets with loose gold fillings. The stolen teeth are wind up toys that snap loudly in your coat, so you have to hug yourself to shut them up before they bite your damn fingers off.</p><p class="keys">WASD or Arrow keys to sneak, hold Spacebar to muffle your coat, Z to hide in ferns or cabinets, X to throw a gold tooth.</p></section>
+<section><h3>Updates</h3><div class="update"><h4>0.33: The Midnight Molar Heist</h4><p class="day">28 December 2026</p><ul><li>Three whole floors of cardboard City Hall to rob, from the lobby up to the penthouse.</li><li>Stolen wind up dentures clack inside your coat and send out sound rings unless you squeeze them shut.</li><li>Hold your coat too long and the teeth bite your thumb, making you yelp like an idiot.</li><li>Snatch loose gold fillings off desks and chuck them across the room to bait the pudgy guards.</li><li>Dive headfirst into hollow ferns and brass filing cabinets whenever a flashlight swings your way.</li><li>The collision on the pillars is still a bit cursed so do not rub your face on the walls.</li></ul></div>
+</section>
+
+</div>
+</article>
+
+</main>
+<div class="stage" id="stage" hidden>
+<header><a id="leave" href="#">Back to the library</a><strong id="playing"></strong><button id="whole" type="button">Full screen</button></header>
+</div>
+<script src="library.js"></script>
+</body>
+</html>
