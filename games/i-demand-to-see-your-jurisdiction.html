@@ -1,0 +1,284 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contempt of Court • A silent comedy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080808;display:grid;place-items:center;height:100dvh;color:white}
+main{width:min(100vw,142.857dvh);position:relative}canvas{display:block;width:100%}button{position:absolute;background:transparent;border:none;height:7%;bottom:3%;cursor:pointer;color:transparent}button:hover,button:focus-visible{outline:1px solid #bbb;background:#fff1}
+</style>
+<main><canvas width="1800" height="1260" aria-label="Contempt of Court. Use arrow keys to reach the lit exit. Avoid bailiffs and their next squares. Stand on a law book and press Space to stun the nearest bailiff in that row for three turns. U undoes, R retries, F toggles film effects."></canvas>
+<button style="left:5%;width:7%" aria-label="Left">←</button><button style="left:12%;width:7%" aria-label="Up">↑</button><button style="left:19%;width:7%" aria-label="Down">↓</button><button style="left:26%;width:7%" aria-label="Right">→</button><button style="left:69%;width:8%">Undo</button><button style="left:78%;width:9%">Retry</button><button style="left:88%;width:8%">Film</button><button style="left:34%;width:34%" aria-label="Kick book">Space</button></main>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),W='#eee',B='#111',M=Math.random;
+c.scale(1.5,1.5)
+function box(x,y,w,h,f,s,l=1){if(f){c.fillStyle=f;c.fillRect(x,y,w,h)}if(s){c.lineWidth=l;c.strokeStyle=s;c.strokeRect(x,y,w,h)}}
+function path(d,f,s,l=1){let p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=l;c.stroke(p)}}
+function oval(x,y,w,h,f,s,l=1){c.beginPath();c.ellipse(x,y,w,h,0,0,7);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=l;c.stroke()}}
+function grad(x,y,a,b,...colors){let g=c.createLinearGradient(x,y,a,b);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+function at(x,y,k,fn,flip=1){c.save();c.translate(x,y);c.scale(k*flip,k);fn();c.restore()}
+function label(t,x,y,size,color=W,font='Georgia',spacing=0){c.textAlign='center';c.fillStyle=color;c.font=font.replace('@',size+'px');if(!font.includes('@'))c.font=size+'px '+font;c.letterSpacing=spacing+'px';c.fillText(t,x,y);c.letterSpacing='0px'}
+function diamond(x,y,r){path('M'+x+' '+(y-r)+'l'+r+' '+r+' -'+r+' '+r+' -'+r+' -'+r+'Z',W)}
+function flourish(x,y,k){at(x,y,k,()=>{diamond(0,0,5);for(let f of [-1,1])at(0,0,1,()=>{path('M8 0 Q28 -18 44 -5 C60 9 23 14 31 1 Q34 -3 38 1 M8 0 Q24 10 54 0 L102 0',null,W,1.6);diamond(108,0,3)},f)})}
+const levels=[
+[[[1,4,3],[5,4,3],[2,2,2],[5,2,2]],[[1,3,1],[7,1,-1]]],
+[[[0,4,3],[4,4,3],[2,2,3],[6,2,3]],[[2,5,1],[3,3,1],[8,1,-1],[1,1,1]]],
+[[[1,4,3],[5,4,3],[0,2,2],[3,2,3],[7,2,2]],[[0,5,1],[7,5,-1],[2,3,1],[5,3,-1],[0,1,1],[5,1,1]]]]
+let reel=0,p,guards,historyList,state,film=!matchMedia('(prefers-reduced-motion: reduce)').matches,face,dirty=true;
+const library=[[[4,3],[0,3],[7,3],[2,1],[6,1]],[[3,5],[3,3],[6,3],[0,1],[5,1]],[[1,5],[6,5],[4,3],[7,3],[2,1],[6,1]]]
+let books,motion,steps,phase=1
+function reset(){books=library[reel].slice();motion=null;steps=0;p=[4,5];guards=structuredClone(levels[reel][1]);historyList=[];state='play';face=1;dirty=true}
+reset()
+function dir([x,y,d]){return x+d<0||x+d>8?-d:d}
+const keys=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight','u','r','f',' '];
+function bookIndex(){return books.findIndex(([a,b])=>a===p[0]&&b===p[1])}
+function aim(){
+ if(bookIndex()<0)return -1
+ let best=-1,dist=10
+ guards.forEach(([a,b,d,z],i)=>{let r=Math.abs(a-p[0]);if(b===p[1]&&!z&&r&&r<dist){best=i;dist=r}})
+ return best
+}
+function remember(target=-1){
+ historyList.push([p,guards,face,books,steps])
+ motion={start:performance.now(),p,guards,target,duration:target<0?245:610}
+}
+function action(key){
+dirty=true
+if(key==='f'){film=!film;return}
+if(key==='r'){if(state==='end')reel=0;reset();return}
+if(key==='u'){if(historyList.length){motion=null;[p,guards,face,books,steps]=historyList.pop();state='play'}return}
+if(key===' '&&state==='play'){
+ let t=aim();if(t<0)return
+ remember(t);face=Math.sign(guards[t][0]-p[0])
+ books=books.filter((_,i)=>i!==bookIndex())
+ guards=guards.map((g,i)=>i===t?[...g.slice(0,3),3]:g)
+ return
+}
+let i=keys.indexOf(key);if(i<0||i>3)return
+if(state!=='play'){if(state==='clear')reel++;if(state==='end')reel=0;reset();return}
+let x=p[0]+[-1,0,0,1][i],y=p[1]+[0,-1,1,0][i]
+if(x<0||x>8||y<0||y>5||levels[reel][0].some(([a,b,n])=>b===y&&x>=a&&x<a+n))return
+remember();steps++;face=Math.sign(x-p[0])||face;p=[x,y]
+let hit=false
+guards=guards.map(g=>{
+ let [a,b,d,z]=g
+ if(z)return [a,b,d,z-1]
+ let next=a+dir(g)
+ if(y===b&&(x===a||x===next))hit=true
+ return [next,b,dir(g)]
+})
+if(hit)state='caught'
+else if(x===4&&y===0)state=reel===2?'end':'clear'
+}
+window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(keys.includes(k)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)action(k)}})
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>action(keys[i]))
+function X(a,b){return 600+(a-4.5)*(86+b*6)}
+function Y(b){return 315+54*b+2.5*b*b}
+function hall(){
+box(0,0,1200,840,'#101010')
+c.save();c.beginPath();c.rect(34,112,1132,617);c.clip()
+box(0,110,1200,250,grad(0,112,0,320,'#292929','#999','#474747'))
+for(let y of [114,121,125,133,141,269,275,296,308,313]){box(0,y,1200,4,'#222');box(0,y,1200,1,'#ccc')}
+for(let x=0;x<1200;x+=38)box(x,278,34,26,'#333','#888',2)
+for(let x of [126,340,860,1074])at(x,0,1,()=>{
+path('M-54 265V199A54 54 0 0 1 54 199V265Z',grad(0,151,0,265,'#fff','#aaa'),'#222',10)
+for(let i=-2;i<=2;i++)path('M0 199L'+i*22+' '+(146+Math.abs(i)*11),null,'#333',3)
+for(let i of [-26,0,26])box(i-2,199,4,64,'#333')
+for(let y of [197,230,260])box(-52,y,104,4,'#333')
+box(-60,265,120,5,'#ccc')})
+for(let f of [-1,1])at(600,0,1,()=>{
+path('M386 315L600 540V760H0V315Z','#555')
+path('M386 315L600 540V110H386Z','#242424')
+for(let i=0;i<3;i++)at([416,492,579][i],[342,420,536][i],1+i*.55,()=>{
+box(-30,-250,60,250,grad(-30,0,30,0,'#444','#ccc','#888','#333','#111'))
+for(let j=-24;j<=24;j+=8)box(j,-232,3,192,'#0004')
+for(let [w,y,h] of [[35,-225,8],[33,-41,6],[38,-35,7],[42,-28,24],[46,-4,5]])box(-w,y,2*w,h,grad(-w,0,w,0,'#777','#bbb','#333','#111'),B,2)
+})
+},f)
+box(492,137,216,178,'#222','#bbb',3)
+box(508,174,184,141,'#fafafa',B,5)
+for(let f of [-1,1])at(600,0,1,()=>{
+path('M90 178L49 195V309L90 315Z','#222',B,3)
+path('M82 192L57 201V255L82 252Z M82 262H57V300L82 305Z','#444','#777',2)
+oval(55,262,3,4,W)
+},f)
+box(532,139,136,35,B,W,2);label('EXIT',600,166,28,W,'bold @ Georgia',5)
+for(let b=0;b<6;b++)for(let a=0;a<9;a++){
+let d='M'+X(a,b)+' '+Y(b)+'L'+X(a+1,b)+' '+Y(b)+' '+X(a+1,b+1)+' '+Y(b+1)+' '+X(a,b+1)+' '+Y(b+1)+'Z'
+path(d,(a+b)%2?'#777':'#bbb','#444',1.6)}
+path('M550 310L650 310L910 740H290Z',grad(0,310,0,740,'#ffffffaa','#ffffff00'))
+path('M565 351L600 323L635 351H615V359H585V351Z','#fff','#666',2)
+for(let f of [-1,1])at(600,0,1,()=>path('M213 183L313 212L-90 660L-330 693Z',grad(250,200,-200,680,'#ffffff33','#fff0')),f)
+c.restore()
+}
+function bench(a,b,n){
+let l=X(a,b+.5)+7,r=X(a+n,b+.5)-7,y=Y(b+.7)
+at(l,y,1,()=>{let w=r-l
+oval(w/2,1,w*.55,11,'#0005')
+for(let x of [0,w-16])box(x,-48,16,56,B,'#555',2)
+box(4,-58,w-8,43,'#333',B,4)
+for(let i=0;i<n;i++)box(i*w/n+13,-51,w/n-26,27,'#222','#666',2)
+box(0,-62,w,7,'#777',B,2)
+box(-3,-16,w+6,12,'#444',B,3)
+box(-2,-16,w+4,3,'#999')
+for(let x of [5,w-5])oval(x,-64,6,6,B,'#888',2)
+})}
+function tome(x,y,r,k){
+ at(x,y,k,()=>{
+ c.rotate(r)
+ box(-27,-17,54,36,B,W,2)
+ box(-24,10,49,6,W)
+ box(-22,-14,46,22,'#262626','#ddd',1)
+ box(-19,-15,2,24,W)
+ label('LAW',3,2,14,W,'bold @ Georgia')
+ path('M10 14v12l5 -4 5 4V14Z',B,W)
+ })
+}
+function actor(x,y,hero,d,hop=0,kick=0,down=0,z=0){
+let k=.78+y*.068
+at(X(x+.5,y+.7),Y(y+.78),k,()=>{
+oval(0,1,36+down*20,8,'#0006')
+if(down){
+ at(0,-70,1,()=>{oval(0,0,17,17,B,W,2);label(String(z),0,8,22,W,'bold @ Georgia');label('★',-30,-2,19);label('★',30,-2,19)},d)
+ c.translate(-54*down,-16*down);c.rotate(down*1.52)
+}
+let step=steps%2
+if(hero){
+ c.translate(0,-12*hop)
+ for(let sign of [-1,1]){
+ c.save();c.translate(sign*7,-31)
+ c.rotate(-sign*(.23+hop*.84)-(sign===1?kick*1.32:-kick*.13))
+ path('M-8 -7L-8 26Q-11 34 1 34H22Q25 26 9 23L7 -7Z',B,'#ddd',1.3)
+ c.restore()
+ }
+ c.translate(0,-40);c.rotate(.19*hop-.27*kick);c.translate(0,40)
+}else{
+ c.translate(0,-6*hop)
+path(step?'M-17 -34L-13 -6L-25 0H-5L1 -24L14 -5L12 0H33Q33 -7 21 -9L14 -35Z':'M-14 -36L-22 -8L-31 -2L-30 1H-10L-2 -23L6 -6V1H26Q27 -5 16 -8L17 -34Z',B,'#ddd',1)
+}
+if(hero){
+c.save();c.translate(32,-48);c.rotate(-hop*.95+kick*.65);c.translate(-32,48)
+path('M31 -49Q41 -58 38 -44L34 0',null,B,4);c.restore()
+path('M-9 -78Q-23 -76 -29 -48L-19 -41L-17 -50L-23 -23L-6 -30L0 -43L7 -28L20 -30L14 -56L28 -44L34 -52L13 -76Z','#fafafa',B,3)
+path('M-10 -76L2 -47L10 -76Z M-6 -72L8 -66V-73L-6 -66Z',B)
+oval(-22,-43,6,6,W,B,2);oval(33,-49,6,6,W,B,2)
+}else{
+path('M-12 -78Q-38 -73 -32 -44L-21 -40L-23 -28H24L19 -46L32 -44Q36 -72 10 -78Z','#191919','#ccc',1.6)
+box(-22,-46,45,6,'#555',B)
+box(-4,-46,10,6,W)
+for(let y of [-68,-58])for(let x of [-6,6])oval(x,y,2,2,W)
+diamond(15,-65,5);oval(27,-43,6,6,'#ddd',B,2)
+path('M25 -41L39 -75',null,B,6)
+if(!down)path('M40 -30H56V-38L74 -24L56 -10V-18H40Z',B,W,2)
+}
+path('M-14 -98Q-14 -73 3 -74Q15 -73 15 -85Q28 -86 15 -92V-101Z','#eee',B,2)
+oval(-12,-88,5,6,W,B,2);oval(9,-92,2,3,B)
+if(!hero){path('M3 -85Q12 -91 22 -81Q11 -77 3 -85 M-19 -98L-25 -110Q0 -122 24 -109L16 -99L27 -96H-18Z',B,'#aaa',1);diamond(4,-108,5)}
+else{c.translate(0,-9*hop-13*kick);path('M-18 -99Q-22 -121 -7 -121H7Q18 -121 16 -99Z',B,W,1.4);box(-18,-105,35,4,W);oval(0,-99,27,4,B);path('M6 -81Q10 -78 13 -82',null,B,1.6)}
+},d)}
+function frame(x,y,w,h){
+box(x,y,w,h,null,'#ddd',2);box(x+6,y+6,w-12,h-12,null,'#999')
+for(let a of [1,-1])for(let b of [1,-1]){
+c.save();c.translate(a===1?x:x+w,b===1?y:y+h);c.scale(a,b)
+path('M0 49Q0 24 24 24Q24 0 49 0H0Z',B,W,1.5)
+diamond(11,11,6);c.restore()}
+}
+function card(){
+box(34,112,1132,617,'#111')
+frame(75,144,1050,550)
+let [k,t,m,h]={
+caught:['THE BAILIFF','“Going somewhere?”','A bailiff caught you by the coattails.','U   Undo your step       •       R   Retry this reel'],
+clear:['END OF REEL '+['I','II'][reel],'“Another corridor!”','The clerk regrets to report another door.','Press an arrow to open the next reel'],
+end:['THE END','“Case dismissed!”','You made it out. Your hat did, too.','Press an arrow to play again']
+}[state]
+flourish(600,214,1.4);label(k,600,280,25,W,'Georgia',6)
+label(t,600,403,78,W,'italic bold @ Georgia')
+label(m,600,475,31,W,'italic @ Georgia')
+flourish(600,540,1);label(h,600,618,25)
+}
+let cache=document.createElement('canvas');cache.width=1800;cache.height=1260
+function draw(){
+hall()
+const m=motion,t=phase,shot=m&&m.target>=0,walk=m&&!shot
+const arc=Math.sin(Math.PI*t),ease=t*t*(3-2*t),mix=(a,b)=>a+(b-a)*ease
+for(let y=0;y<6;y++){
+for(let b of levels[reel][0])if(b[1]===y)bench(...b)
+for(let [a,b] of books)if(b===y){
+ let under=a===p[0]&&y===p[1]
+ tome(X(a+.5,y+.7)+(under?34:0),Y(y+.78)-19,(a%2?1:-1)*.14,.77+y*.039)
+}
+guards.forEach((g,i)=>{
+ if(g[1]!==y)return
+ let old=m?m.guards[i]:g,fallen=!!g[3],impact=shot&&i===m.target
+ let down=impact?Math.min(1,Math.max(0,(t-.58)*3.3)):Number(fallen)
+ actor(mix(old[0],g[0]),y,false,dir(g),walk&&old[0]!==g[0]?arc:0,0,down,g[3])
+})
+if(p[1]===y){
+ let kick=shot?Math.sin(Math.PI*Math.min(1,t*1.9)):0
+ actor(walk?mix(m.p[0],p[0]):p[0],walk?mix(m.p[1],y):y,true,face,walk?arc:0,kick)
+ if(shot){
+ let u=Math.min(1,Math.max(0,(t-.21)/.37)),gx=guards[m.target][0]
+ if(t<.58)tome(X(p[0]+.5+(gx-p[0])*u,y+.7)+face*32*(1-u),Y(y+.78)-18-24*Math.sin(u*Math.PI),face*u*6,.9)
+ else if(t<.93)at(X(gx+.5,y+.7),Y(y+.78)-63,1,()=>{
+ path('M-56 -17L-23 -17L-15 -36L3 -19L34 -35L30 -12L61 -16L42 4L54 24L12 16L-6 33L-20 17L-57 24L-39 1Z',W,B,3)
+ label('BOP!',0,8,24,B,'italic bold @ Georgia')
+ })
+ }
+}
+}
+let v=c.createRadialGradient(600,425,245,600,425,675);v.addColorStop(0,'#0000');v.addColorStop(1,'#000b')
+box(33,111,1134,620,v,'#aaa',2)
+if(state!=='play'&&!motion)card()
+frame(13,13,1174,814)
+label('Contempt of Court',600,84,56,W,'italic bold @ Georgia')
+for(let x of [165,1035]){flourish(x,87,.72);label(x===165?'REEL  '+['I','II','III'][reel]:'STEP  '+String(steps).padStart(2,'0'),x,66,23,W,'Georgia',4)}
+for(let i=0;i<4;i++){let x=102+i*84;box(x-28,750,56,48,'#181818','#ccc',1.5);label('←↑↓→'[i],x,784,32,W,'Arial')}
+let ready=aim()>=0
+label(ready?'Space to kick the law book!':'Stand on a law book to kick it.',598,770,24,W,'italic @ Georgia')
+label(ready?'KNOCKOUT  •  THREE TURNS':'SPACE  •  KICK      /      ↑  EXIT',598,797,15,'#ddd','Georgia',2)
+for(let i=0;i<3;i++){let x=[876,990,1104][i];label('URF'[i],x,770,24,W,'bold @ Georgia');label(['UNDO','RETRY',film?'FILM ON':'FILM OFF'][i],x,794,14,'#ccc','Georgia',2)}
+cache.getContext('2d').drawImage(canvas,0,0);dirty=false
+}
+const grain=document.createElement('canvas');grain.width=grain.height=240
+let gc=grain.getContext('2d'),noise=gc.createImageData(240,240)
+for(let i=0;i<noise.data.length;i+=4){let n=M()*255;noise.data.set([n,n,n,255],i)}
+gc.putImageData(noise,0,0)
+function tick(){
+if(motion){
+ phase=Math.min(1,(performance.now()-motion.start)/motion.duration)
+ if(phase===1)motion=null
+ dirty=true
+}else phase=1
+if(!dirty&&!film)return
+if(dirty)draw()
+box(0,0,1200,840,B)
+c.drawImage(cache,0,film?(M()-.5)*1.6:0,1200,840)
+if(!film)return
+c.save();c.globalAlpha=.085;c.translate(-M()*220,-M()*220);box(0,0,1500,1100,c.createPattern(grain,'repeat'));c.restore()
+box(0,0,1200,840,'rgba(0,0,0,'+M()*.057+')')
+for(let x of [114,412,956,1113,M()*1200])if(M()<.73)path('M'+(x+M()*5)+' 0l'+(M()*6-3)+' 840',null,M()<.3?'#0004':'#fff4',M()*1.5)
+for(let i=0;i<75;i++)oval(M()*1200,M()*840,M()*2,M()*1.6,M()<.4?'#0006':'#fff8')
+}
+let last=0
+function animate(now){if(dirty||motion||now-last>=85){tick();last=now}requestAnimationFrame(animate)}
+tick();requestAnimationFrame(animate)
+</script></html>
+
+
+

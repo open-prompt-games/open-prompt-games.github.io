@@ -1,0 +1,376 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inflate This Rubber Bladder</title>
+<style>
+*{margin:0}body{display:grid;place-items:center;background:#052978;height:100dvh;overflow:hidden}canvas{width:min(100vw,150dvh);height:auto;display:block}
+</style>
+<canvas width="2400" height="1600" aria-label="Inflate This Rubber Bladder. Move with arrows. Each step pumps the tube above. Pop 15 tubes before the spikes hit. Dodge rivets on orange pads at impact. P pauses."></canvas>
+<script>
+'use strict'
+const c=document.querySelector('canvas'),g=c.getContext('2d')
+g.scale(2,2)
+const W='#f5fbff',B='#0944ad',D='#05318c',A='#a5d9ff',Y='#ffdf55',F='#3978cd',X=[304,600,896],TAU=Math.PI*2
+function path(p,s=W,w=2,f=null,close=false){
+ g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);if(close)g.closePath()
+ if(f){g.fillStyle=f;g.fill()}if(s){g.lineWidth=w;g.strokeStyle=s;g.stroke()}
+}
+function box(x,y,w,h,r=0,s=W,f=null,l=2){
+ g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.lineWidth=l;g.strokeStyle=s;g.stroke()}
+}
+function circle(x,y,r,s=W,f=null,l=2){
+ g.beginPath();g.arc(x,y,r,0,TAU);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=l;g.stroke()}
+}
+function txt(t,x,y,size,color=W,align='center',style='bold',face='Consolas,monospace',stretch=1){
+ g.save();g.translate(x,y);g.scale(stretch,1);g.font=style+' '+size+'px '+face;g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(t,0,0);g.restore()
+}
+function bolt(x,y,col=W){circle(x,y,4,col,D,1.5);path([x-2,y+2,x+2,y-2],col,1)}
+function hatch(x,y,w,h,col=W,step=9){
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip()
+ for(let i=-h;i<w;i+=step)path([x+i,y+h,x+i+h,y],col,1.4)
+ g.restore()
+}
+function heart(x,y,on){
+ g.save();g.translate(x,y);g.beginPath();g.moveTo(0,12);g.bezierCurveTo(-29,-6,-8,-20,0,-8);g.bezierCurveTo(8,-20,29,-6,0,12);g.fillStyle=on?Y:D;g.fill();g.strokeStyle=on?Y:A;g.lineWidth=2;g.stroke();g.restore()
+}
+const paper=document.createElement('canvas');paper.width=c.width;paper.height=c.height
+function background(){
+ let grad=g.createRadialGradient(590,390,30,590,390,770);grad.addColorStop(0,'#1156bf');grad.addColorStop(1,'#06368f');g.fillStyle=grad;g.fillRect(0,0,1200,800)
+ for(let i=0;i<1200;i+=20){
+ let col=i%100?'#96cdff19':'#a7d6ff31'
+ path([i,0,i,800],col,1);path([0,i,1200,i],col,1)
+ }
+ box(24,24,1152,752,0,A,null,1.3)
+ for(let x of [24,1176])for(let y of [24,776]){
+ circle(x,y,6,W,null,1);path([x-12,y,x+12,y],W,1);path([x,y-12,x,y+12],W,1)}
+ path([24,120,1176,120],A,1.5);path([24,716,1176,716],A,1.5)
+ txt('INFLATE THIS RUBBER BLADDER',51,62,47,W,'left','italic 900','Arial Black, Arial,sans-serif',.86)
+ txt('Step on bellows to pop 15 tubes before the spikes hit.',53,99,19,A,'left')
+ for(let x of [868,1030])path([x,43,x,101],A,1)
+ txt('POPPED',949,51,16,A);txt('LIVES',1101,51,16,A)
+ for(let x of [52,1148]){
+ for(let i=0;i<=52;i++){let y=148+i*10;path([x,y,x+(x===52?1:-1)*(i%5?6:15),y],A,1)}
+ }
+ for(let [t,y,ex,ey] of [['SPIKE',204,266,222],['RUBBER TUBE',347,265,366],['BELLOWS',531,195,551]]){
+ txt(t,83,y,16,W,'left');path([82,y+14,ex-22,y+14,ex,ey],A,1.4);circle(ex,ey,3,null,A)
+ }
+ for(let x of X){
+ path([x,142,x,458],A,1);box(x-90,144,180,9,0,W,D,1.6);hatch(x-90,144,180,9,A)
+ for(let dx of [-75,75])bolt(x+dx,148)
+ for(let dx of [-1,1]){
+ let a=x+dx*85
+ path([a,301,a,416],A,1)
+ for(let j=0;j<=10;j++)path([a,306+j*11,a-dx*(j%5?7:15),306+j*11],A,1.5)
+ }
+ for(let dx of [-1,1]){
+ let a=x+dx*84
+ path([x+dx*48,451,x+dx*48,467,a,467,a,493],W,11)
+ path([x+dx*48,451,x+dx*48,467,a,467,a,493],D,7)
+ }
+ }
+ paper.getContext('2d').drawImage(c,0,0)
+}
+background()
+let mode='ready',wave,score,lives,lanes,px,py,time,grace,delay,clock=0,stomp=0,particles=[],notice='',flash=0,held=[],repeat=0,sound=true,ac
+const orders=[[1,0,2],[2,1,0],[0,2,1],[1,2,0],[2,0,1]]
+let speed,elapsed=0,vents=[],ventAge=0,drop=0
+function nextLane(){return orders[wave].find(i=>!lanes[i].done)}
+function dropSteam(){
+ vents=[];ventAge=0
+ if(wave<2||elapsed<30||grace||delay)return
+ const target=nextLane()
+ for(let i=0;i<3;i++)if(i!==target){
+ const safe=(drop+i+wave)%3
+ for(let row=0;row<3;row++)if(row!==safe&&(wave>=3||row===(safe+1)%3))vents.push({i,row})
+ }
+ drop++
+}
+let rivets=[],kick=0,turn=0
+const orange='#ff8849'
+function discharge(l){
+ kick=.32
+ if(grace||l.n===l.need)return
+ const late=elapsed>=30&&wave>=2
+ if(l.n!==1&&!(late&&l.n===(wave===4?4:5))&&!(late&&wave===4&&l.n===7))return
+ let dir=px===0?1:px===2?-1:turn++%2?1:-1
+ let row=py
+ if(rivets.some(r=>r.row===row&&r.col===px))row=(row+1)%3
+ rivets.push({col:px,row,dir,age:0,span:late?1.65-wave*.1:2.25,from:452,fromY:249,left:late?4:3})
+ beep(320,135,.19,.075,'square')
+}
+function advanceRivets(dt){
+ for(const r of rivets){
+ r.age+=dt
+ if(r.age<r.span)continue
+ if(px===r.col&&py===r.row){
+ lives--;grace=2.5;flash=1.8;notice='RIVET HIT!   −1 LIFE'
+ burst(X[px],515+62*py,orange);beep(260,30,.4,.16,'sawtooth')
+ rivets=[];vents=[];ventAge=0
+ if(!lives){held=[];mode='lost'}
+ return
+ }
+ beep(1300,520,.15,.07,'triangle')
+ r.left--;r.age-=r.span;r.from=X[r.col];r.fromY=481+62*r.row
+ if(r.col+r.dir<0||r.col+r.dir>2)r.dir*=-1
+ r.col+=r.dir
+ }
+ rivets=rivets.filter(r=>r.left)
+}
+function valve(){
+ g.save();g.translate(452,192)
+ const hot=kick>0,ink=hot?orange:Y
+ box(-14,-71,28,40,2,W,D);hatch(-14,-67,28,31,A)
+ box(-20,31,40,27,4,W,D);box(-25,50,50,10,3,W,B)
+ g.save();g.rotate(clock*.24+kick*1.6)
+ for(let i=0;i<8;i++){
+ g.rotate(TAU/8);box(-8,-55,16,23,4,W,D,2)
+ }
+ circle(0,0,49,W,B,3);circle(0,0,43,A,D,2)
+ for(let i=0;i<8;i++){g.rotate(TAU/8);bolt(0,-39)}
+ g.restore()
+ g.translate(0,hot?2*Math.sin(kick*62):0)
+ circle(0,0,34,W,B,2)
+ for(let j of [-1,1]){
+ g.save();g.scale(j,1)
+ path([4,-4,26,-15,21,2,8,2],D,2,ink,true)
+ path([2,-7,26,-20],W,4);path([12,-5,12,0],D,4)
+ g.restore()}
+ box(-19,10,38,hot?15:10,3,W,D)
+ for(let i=-12;i<=12;i+=8)path([i,11,i,hot?24:19],W,2)
+ g.restore()
+}
+function drawRivet(r){
+ const u=r.age/r.span,x=X[r.col],y=481+62*r.row
+ g.save()
+ g.translate(x,y+24)
+ const size=28+u*72
+ box(-109,-10,218,23,5,D,orange,3)
+ box(-size,-6,2*size,15,3,null,D)
+ box(-99,-7,74,19,3,null,D)
+ txt('!  '+(r.span-r.age).toFixed(1)+'s',-62,3,15,W)
+ for(let j of [-1,1])path([j*122,-10,j*111,2,j*122,14],orange,4)
+ g.restore()
+ let rx=r.from+(x-r.from)*u,ry=r.fromY+(y-r.fromY)*u-4*u*(1-u)*(r.from===452?58:86)
+ g.save();g.translate(rx,ry);g.rotate(u*TAU*r.dir)
+ box(-7,-3,14,20,2,D,A,3);box(-9,12,18,5,2,D,W)
+ circle(0,-5,16,D,orange,3);circle(0,-5,12,W,'#54759b',2)
+ path([-8,-10,-3,-14,4,-14],W,3);path([-6,0,6,-10],D,4)
+ g.restore()
+}
+function setup(){
+ rivets=[];kick=turn=0
+ time=grace=delay=0;flash=0;speed=wave>=3?2:wave===2?1.25:1
+ lanes=X.map((x,i)=>({n:0,need:[6,7,8,8,9][wave],end:[11,10,9,8,7.5][wave]/speed+(wave>=3?1:0)+orders[wave].indexOf(i)*[7,6.5,6,5.5,5][wave],pulse:0,done:false}))
+ dropSteam()
+}
+function reset(){elapsed=drop=wave=score=0;lives=4;px=py=1;particles=[];stomp=0;held=[];setup();mode='ready'}
+reset()
+function beep(a,b,d,v=.05,type='sine'){
+ if(!ac||!sound)return
+ let o=ac.createOscillator(),gain=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=a;o.frequency.exponentialRampToValueAtTime(b,t+d)
+ gain.gain.value=v;gain.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gain);gain.connect(ac.destination);o.start();o.stop(t+d)
+}
+function burst(x,y,col){
+ for(let i=0;i<35;i++){let a=Math.random()*TAU,r=70+Math.random()*240;particles.push({x,y,vx:r*Math.cos(a),vy:r*Math.sin(a),life:.5+Math.random()*.42,col:i%2?col:W})}
+}
+function move(k){
+ let x=px+(k==='ArrowRight')-(k==='ArrowLeft'),y=py+(k==='ArrowDown')-(k==='ArrowUp')
+ if(x<0||x>2||y<0||y>2||delay)return
+ px=x;py=y;stomp=.19
+ let l=lanes[x];beep(135,45,.11,.08)
+ if(ventAge>=1.3&&!grace&&vents.some(v=>v.i===x&&v.row===y)){
+ time+=5;vents=[];ventAge=0;flash=1.6;notice='STEAM LEAK!   −5s'
+ burst(X[x],515+62*y,W);beep(1700,90,.42,.09,'sawtooth')
+ checkSpikes(true);return
+ }
+ if(l.done)return
+ l.n++;discharge(l);l.pulse=.24;beep(255+l.n*34,410+l.n*38,.13)
+ if(l.n===l.need){
+ const wasNext=x===nextLane()
+ l.done=true;score++;burst(X[x],351,Y);beep(940,52,.28,.16,'triangle')
+ if(lanes.every(z=>z.done)){delay=1.35;held=[];if(score===15)mode='won'}
+ if(delay){vents=[];rivets=[]}
+ else if(wasNext){
+ vents=vents.filter(v=>v.i!==nextLane())
+ if(!vents.length)dropSteam()
+ }
+ }
+}
+function tick(dt){
+ if(mode==='paused')return
+ clock+=dt;kick=Math.max(0,kick-dt);flash=Math.max(0,flash-dt);stomp=Math.max(0,stomp-dt)
+ for(let l of lanes)l.pulse=Math.max(0,l.pulse-dt)
+ for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;p.life-=dt}
+ particles=particles.filter(p=>p.life>0)
+ if(mode!=='play')return
+ elapsed+=dt
+ if(delay){delay-=dt;if(delay<=0){wave++;setup()}return}
+ if(held.length&&(repeat-=dt)<=0){move(held.at(-1));repeat=.31}
+ if(mode!=='play'||delay)return
+ if(grace>0){grace=Math.max(0,grace-dt);if(!grace)dropSteam();return}
+ ventAge+=dt
+ if(wave>=2&&elapsed>=30&&(ventAge>=5.5||(!vents.length&&ventAge>=2)))dropSteam()
+ time+=dt
+ checkSpikes(false)
+ if(!grace)advanceRivets(dt)
+}
+function checkSpikes(burn){
+ for(let [i,l] of lanes.entries())if(!l.done&&time>=l.end){
+ lives--;burst(X[i],300,Y);beep(175,32,.5,.1,'sawtooth');flash=1.6;notice=burn?'STEAM −5s   •   PUNCTURE!   −1 LIFE':'PUNCTURE!   −1 LIFE';grace=2.5;rivets=[];vents=[];ventAge=0
+ for(let z of lanes)if(!z.done)z.end+=6
+ if(!lives){mode='lost';held=[]}break
+ }
+}
+function machine(x,l,urgent){
+ g.save();g.translate(x,0)
+ let col=urgent?Y:W,remaining=l.end-time,y=l.done?225:295-69*Math.min(1,remaining*speed/11)
+ if(grace&&!l.done)y-=Math.min(1,grace*3)*12
+ box(-22,153,44,y-215,1,W,D)
+ for(let i=157;i<y-63;i+=7)path([-21,i,21,i],A,1)
+ box(-60,y-68,120,18,3,W,B,2.5);hatch(-39,y-67,78,16,A)
+ bolt(-50,y-59);bolt(50,y-59)
+ for(let j of [-1,0,1]){
+ let a=j*37,h=j?12:0
+ path([a-16,y-50,a,y-h,a+16,y-50],W,2.4,D,true)
+ path([a-10,y-45,a,y-h-8,a,y-45],null,0,W,true)
+ }
+ if(urgent){
+ for(let side of [-1,1])for(let j of [0,1]){
+ let a=side*81,b=y-51+j*13+3*Math.sin(clock*5)
+ path([a-9,b,a,b+7,a+9,b],Y,3)
+ }
+ }
+ let p=l.n/l.need,r=34+p*34+6*l.pulse/.24
+ if(!l.done){
+ g.beginPath();g.moveTo(-24,428);g.bezierCurveTo(-24,410,-r,408,-r,351);g.bezierCurveTo(-r,277,r,277,r,351);g.bezierCurveTo(r,408,24,410,24,428);g.closePath()
+ g.fillStyle='#387cce';g.fill();g.save();g.clip();g.fillStyle='#81cfff80';g.fillRect(-75,425-130*p,150,140);g.restore();g.strokeStyle=W;g.lineWidth=3;g.stroke()
+ g.beginPath();g.moveTo(-r+10,349);g.quadraticCurveTo(-r+10,319,-10,308);g.strokeStyle=W;g.lineWidth=4;g.stroke()
+ path([-r+10,358,-r+11,364],W,4)
+ path([r-10,371,r-14,382,r-19,391],A,2)
+ box(-32,421,64,10,3,W,D)
+ }else{
+ txt('POP!',0,351,40,Y,'center','italic 900','Arial Black,Arial')
+ for(let j=0;j<12;j++){let a=j*TAU/12;path([Math.cos(a)*70,351+Math.sin(a)*40,Math.cos(a)*84,351+Math.sin(a)*54],W,2)}
+ }
+ box(-111,432,222,28,5,W,D);bolt(-99,446);bolt(99,446)
+ let step=170/l.need
+ for(let j=0;j<l.need;j++)box(-84+j*step,439,step-4,14,1,l.done?A:W,j<l.n?Y:null,1.4)
+ if(!l.done){
+ box(-37,464,74,24,4,urgent?Y:A,urgent?Y:D,1.5)
+ txt(remaining.toFixed(1)+'s',0,477,16,urgent?D:W)
+ }else txt('CLEAR',0,477,16,A)
+ g.restore()
+}
+function pad(x,y,on,done){
+ g.save();g.translate(x,y);if(done&&!on)g.globalAlpha=.52
+ let col=on?Y:W,h=on?8+stomp*30:0
+ box(-119,37,238,12,3,col,D)
+ for(let j=0;j<2;j++){
+ let a=20+h+j*(19-h)/2
+ path([-104,a,-113,a+4,-104,a+9,104,a+9,113,a+4,104,a],col,1.8,D,true)
+ }
+ path([-110,h,110,h,120,h+15,120,h+22,-120,h+22,-120,h+15],col,2.3,on?Y:B,true)
+ path([-119,h+15,119,h+15],on?B:W,1.6)
+ for(let j=-2;j<=2;j++)path([j*16-4,h+5,j*16+4,h+10],on?B:A,2)
+ for(let j of [-1,1])circle(j*99,h+8,3,null,on?D:W)
+ g.restore()
+}
+function steam({i,row}){
+ const x=X[i],y=496+62*row,hot=ventAge>=1.3
+ const col=hot?Y:W
+ g.save();g.translate(x,y)
+ if(!hot)g.setLineDash([6,5])
+ box(-121,-1,242,51,5,col,null,hot?3:2)
+ g.setLineDash([])
+ box(49,16,58,25,4,col,hot?Y:D)
+ txt(hot?'−5s':'!',78,29,18,hot?D:W)
+ for(let j=0;j<3;j++){
+ let a=-93+j*14,b=34-5*Math.sin(clock*6+j)
+ g.beginPath();g.moveTo(a,b);g.bezierCurveTo(a+12,b-10,a-11,b-16,a,b-29)
+ g.lineWidth=3;g.strokeStyle=D;g.stroke();g.lineWidth=2;g.strokeStyle=col;g.stroke()
+ }
+ g.restore()
+}
+function bot(x,y){
+ g.save();g.translate(x,y+stomp*30-1.6*Math.sin(clock*4))
+ for(let i of [-1,1]){
+ box(i*14-10,-9,20,10,3,D,Y,3);box(i*25-6,-30,12,20,5,D,W,3)}
+ box(-20,-33,40,25,6,D,W,3);box(-10,-24,20,9,2,D,Y,2)
+ path([0,-58,0,-68,9,-68],W,3);circle(10,-68,4,D,Y)
+ box(-28,-58,56,33,10,D,W,3);box(-21,-52,42,21,7,null,D)
+ for(let i of [-1,1])box(i*9-3,-46,6,clock%4>3.86?2:10,2,null,Y)
+ g.restore()
+}
+function key(x,y,t){
+ box(x-16,y-14,32,28,4,W,D,1.6);txt(t,x,y,19)
+}
+function draw(){
+ g.drawImage(paper,0,0,1200,800)
+ txt(String(score).padStart(2,'0')+' /15',949,85,29)
+ for(let i=0;i<4;i++)heart(1051+i*33,84,i<lives)
+ let first=lanes.filter(l=>!l.done).sort((a,b)=>a.end-b.end)[0]
+ for(let i=0;i<3;i++){
+ machine(X[i],lanes[i],lanes[i]===first)
+ for(let j=0;j<3;j++)pad(X[i],496+62*j,i===px&&j===py,lanes[i].done)
+ }
+ valve()
+ vents.forEach(steam)
+ bot(X[px],512+62*py)
+ rivets.forEach(drawRivet)
+ txt('WAVE',1080,180,17,A);txt('0'+(wave+1)+'/05',1080,209,24)
+ for(let j=0;j<5;j++)box(1038+j*18,232,13,7,0,A,j<=wave?W:null,1)
+ if(speed>1)txt(speed+'× DROP',1080,269,17,Y)
+ txt('MOVE',1080,518,16,A)
+ key(1080,553,'↑');key(1043,586,'←');key(1080,586,'↓');key(1117,586,'→')
+ for(let p of particles){g.globalAlpha=Math.min(1,p.life*3);path([p.x,p.y,p.x+p.vx*.052,p.y+p.vy*.052],p.col,3)}
+ g.globalAlpha=1
+ let msg=mode==='ready'?'PRESS ANY ARROW TO START':delay?'WAVE CLEAR!':flash?notice:rivets.length?'DODGE ORANGE PADS AT IMPACT   •   STEAM −5s':vents.length?'AVOID STEAM   •   EACH LEAK COSTS 5 SECONDS':'EACH STEP PUMPS THE TUBE ABOVE'
+ txt(msg,600,694,20,Y)
+ key(69,746,'P');txt('Pause',96,747,17,W,'left')
+ key(215,746,'M');txt(sound?'Sound on':'Sound off',242,747,17,W,'left')
+ txt('↓↓',795,746,23,Y);txt('Yellow arrows mark the next spike',821,747,17,W,'left')
+ if(['paused','won','lost'].includes(mode)){
+ box(25,121,1150,594,0,null,'#021d64b0')
+ box(318,297,564,206,6,W,D,3);box(327,306,546,188,1,A,null,1)
+ txt(mode==='paused'?'PAUSED':mode==='won'?'YOU WIN!':'OUT OF LIVES',600,361,49,Y,'center','italic 900','Arial Black,Arial')
+ txt(score+' / 15 TUBES POPPED',600,411,21)
+ txt(mode==='paused'?'P  •  RESUME':'ENTER  •  PLAY AGAIN',600,462,19,A)
+ }
+}
+function pause(){held=[];if(mode==='play')mode='paused';else if(mode==='paused')mode='play'}
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ let k=e.key;if(k.startsWith('Arrow'))e.preventDefault()
+ if(e.repeat)return
+ if(k.toLowerCase()==='m'){sound=!sound;return}
+ if(k.toLowerCase()==='p'){pause();return}
+ if(k==='Enter'&&['lost','won'].includes(mode)){reset();return}
+ if(!k.startsWith('Arrow')||!['ready','play'].includes(mode)||delay)return
+ try{if(!ac)ac=new AudioContext();if(ac.state==='suspended')ac.resume()}catch{}
+ mode='play';held.push(k);repeat=.42;move(k)
+})
+addEventListener('keyup',e=>{held=held.filter(k=>k!==e.key)})
+addEventListener('blur',()=>{if(mode==='play')pause()})
+let prev=0
+function frame(t){tick(Math.min(.06,(t-prev)/1000));prev=t;draw();requestAnimationFrame(frame)}
+g.lineJoin=g.lineCap='round';requestAnimationFrame(frame)
+</script></html>
+
+

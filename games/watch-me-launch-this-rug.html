@@ -1,0 +1,544 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Watch Me Launch This Rug</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#faf9f2}canvas{display:block;width:100%;height:100%}</style></head>
+<body><canvas aria-label="Watch Me Launch This Rug. Press any key to begin."></canvas>
+<script>
+'use strict'
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),paper=document.createElement('canvas'),p=paper.getContext('2d')
+const ink='#153fa6',white='#faf9f2',tau=Math.PI*2
+let seed=9,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),scale,X,Y
+function resize(){
+ let d=Math.min(devicePixelRatio,2)
+ canvas.width=paper.width=innerWidth*d;canvas.height=paper.height=innerHeight*d
+ scale=Math.min(canvas.width/1200,canvas.height/750);X=(canvas.width-scale*1200)/2;Y=(canvas.height-scale*750)/2
+ p.fillStyle=white;p.fillRect(0,0,paper.width,paper.height)
+ let im=p.getImageData(0,0,paper.width,paper.height)
+ for(let i=0;i<im.data.length;i+=4){let n=rand()*14-8;for(let j=0;j<3;j++)im.data[i+j]+=n}
+ p.putImageData(im,0,0)
+ p.fillStyle='#6297ca43'
+ for(let y=(Y+20*scale)%(37*scale);y<paper.height;y+=37*scale)p.fillRect(0,y,paper.width,1.3*scale)
+ p.fillStyle='#d782823f';p.fillRect(X+74*scale,0,1.7*scale,paper.height)
+}
+onresize=resize;resize()
+function local(x,y,a,f,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);f();c.restore()}
+function path(d,w=2,fill=null,color=ink){
+ let b=typeof d=='string'?new Path2D(d):d
+ if(fill){c.fillStyle=fill;c.fill(b,'evenodd')}
+ if(w){c.lineWidth=w;c.strokeStyle=color;c.stroke(b)}
+ return b
+}
+function line(x,y,u,v,w=2,color=ink){
+ let b=new Path2D;b.moveTo(x,y);b.quadraticCurveTo((x+u)/2+rand()*2-1,(y+v)/2+rand()*2-1,u,v);path(b,w,null,color)
+}
+function oval(x,y,r,h=r,w=2,f=null){let b=new Path2D;b.ellipse(x,y,r,h,0,0,tau);return path(b,w,f)}
+function hatch(b,step=5,w=1.5,size=200){
+ c.save();c.clip(b,'evenodd')
+ for(let x=-size*2;x<size*2;x+=step)line(x,-size,x-size*1.35+rand()*3,size,w+rand()*.7)
+ c.restore()
+}
+function label(t,x,y,size=24,align='center',a=0){
+ local(x,y,a,()=>{c.fillStyle=ink;c.font='bold '+size+'px "Segoe Print","Comic Sans MS",cursive';c.textAlign=align;c.fillText(t,0,0)})
+}
+const blocks={
+L:'M4 1L29 0 28 76 72 75 71 99 3 100Z',
+A:'M0 100L23 2 56 0 81 99 54 100 51 81 29 82 25 100ZM33 61L46 60 39 26Z',
+U:'M3 0L29 1 29 65Q30 81 41 79Q53 79 52 62L51 1 77 0 78 66Q77 102 39 101Q3 101 4 69Z',
+N:'M4 100L3 1 28 0 55 54 52 0 77 1 78 99 54 100 27 47 29 99Z',
+C:'M76 33L52 36Q49 20 40 22Q27 22 28 53Q29 81 42 79Q53 79 54 62L78 67Q75 101 40 101Q1 101 2 52Q1 -1 41 -1Q72 -1 76 33Z',
+H:'M3 1L29 0 28 37 51 36 50 1 76 0 78 99 52 100 51 60 29 61 30 100 4 99Z',
+R:'M4 100L3 1Q79 -9 76 32Q76 52 60 58L82 98 53 101 36 65 29 65 30 99ZM28 21L29 44Q51 46 50 31Q50 19 28 21Z',
+G:'M78 29L54 35Q50 19 41 21Q26 21 28 54Q28 84 51 78L51 64 41 64 41 45 77 44 78 92Q60 102 39 101Q1 99 2 51Q2 -2 43 -1Q73 -1 78 29Z'
+}
+const script={
+W:'M1 3L12 80 32 21 46 78 64 1',A:'M0 80L29 1 54 80M11 53L46 50',T:'M1 5L57 0M28 5L26 80',C:'M53 12Q38 -10 17 11Q-2 33 6 65Q20 95 52 65',H:'M5 2L2 80M53 0L51 78M3 42L51 37',M:'M0 79L6 0 31 52 56 1 61 79',E:'M48 1L4 5 3 79 49 75M5 42L39 37',I:'M9 2L6 79',S:'M49 10C29 -12 -16 17 18 34S62 62 38 76Q17 86 0 70'
+}
+function written(t,x,y,s){
+ for(let k of t){
+ if(k!=' ')local(x,y+rand()*6,rand()*.1-.05,()=>{c.transform(1,0,-.09,1,0,0);path(script[k],9);local(2,-1,0,()=>path(script[k],2))},s)
+ x+=s*(k==' '?39:k=='I'?33:'WM'.includes(k)?83:73)
+ }
+}
+function chunky(t,x,y,s){
+ for(let k of t){
+ local(x,y+rand()*6,rand()*.085-.042,()=>{
+ let b=new Path2D(blocks[k])
+ local(-7,9,0,()=>{path(b,2,white);hatch(b,2.4,1.1,130)})
+ path(b,2.9,white);local(1,-.8,.008,()=>path(b,1))
+ c.save();c.clip(b,'evenodd');c.translate(2,2);path(b,1,null,'#153fa680');c.restore()
+ },s);x+=s*91
+ }
+}
+function title(){
+ local(605,375,-.075,()=>{
+ written('WATCH ME',-284,-255,1.09)
+ chunky('LAUNCH',-427,-133,1.59)
+ written('THIS',-365,96,1.01)
+ chunky('RUG',-86,74,1.68)
+ path('M-381 201Q-295 188 -119 193Q-270 198 -352 214',3)
+ })
+}
+let mode='title',level=0,angle=40,power=0,clock=0,age=0,attempt=0,shot,prev,keys=new Set()
+const roofs=[[815,520,290],[926,485,275],[705,437,265],[860,552,256],[974,455,240],[751,390,229],[889,508,213],[683,375,205],[961,492,190],[830,407,180],[735,545,170],[951,420,160]]
+const rad=()=>angle*Math.PI/180
+function speed(q){return 235+q*(Math.min(800,565/Math.sin(rad()))-235)}
+function point(t,q=power){
+ let a=rad(),v=speed(q)
+ return [184+(101+v*t)*Math.cos(a),494-(101+v*t)*Math.sin(a)+285*t*t]
+}
+function landing(q){
+ let [x,y]=point(0,q),v=(speed(q))*Math.sin(rad()),d=v*v+1140*(roofs[level][1]-15-y)
+ let t=d<0?-1:(v+Math.sqrt(d))/570
+ return [point(t,q)[0],t]
+}
+
+
+// Integrate the same two gusts shown by the sock, independent of frame rate.
+function strength(){
+ return 42+164*Math.min(level/11,Math.max(0,(clock-30)/42),1)
+}
+function breeze(time,force){
+ return force*(.81*Math.sin(.82*time)+.19*Math.sin(1.64*time+.65))
+}
+function offset(t,velocity=false){
+ let delta=0
+ for(let [w,phase,weight] of [[.82,0,.81],[1.64,.65,.19]]){
+  let a=w*shot.start+phase,b=a+w*t
+  delta+=weight*(velocity?(Math.cos(a)-Math.cos(b))/w:
+    (w*t*Math.cos(a)+Math.sin(a)-Math.sin(b))/(w*w))
+ }
+ return delta*shot.force
+}
+function flight(t){
+ let [x,y]=point(t)
+ return [x+offset(t),y]
+}
+function windsock(){
+ let force=mode=='fly'?shot.force:strength()
+ let wind=breeze(clock,force),pull=Math.abs(wind)/206
+ let swing=Math.atan(wind/29)
+ local(670,29,0,()=>{
+  path('M-3 2L-4 74H4L3 2Z',2,white)
+  path('M-17 75Q-1 72 16 75M-10 79L9 78',2)
+  oval(0,-5,4,4,2,ink)
+  local(0,0,Math.PI/2-swing,()=>{
+   path('M0 0L16 -14V14Z',1.8)
+   let length=40+51*pull
+   const edge=(u,side)=>[16+length*u,side*(14-8*u)+u*(3.4*Math.sin(clock*10-u*6)+2*Math.sin(clock*5-u*4))]
+   for(let j=0;j<5;j++){
+    let b=new Path2D()
+    for(let i=0;i<=6;i++)b.lineTo(...edge((j+i/6)/5,-1))
+    for(let i=6;i>=0;i--)b.lineTo(...edge((j+i/6)/5,1))
+    b.closePath();path(b,1.9,white)
+    if(j%2===0)hatch(b,3,1.6,120)
+   }
+   oval(16,0,3.8,14,2,white)
+   if(pull>.25)for(let i=-1;i<=1;i++){
+    let x=22+length+4*Math.sin(11*clock+i)
+    line(x,i*6,x+pull*(i?13:22),i*7,1.6)
+   }
+  })
+ })
+}
+
+let flock=[],safeUntil=0
+function drift(dt){
+ const count=1+Math.min(Math.floor(level/2),Math.floor(Math.max(0,clock-20)/10),4)
+ while(flock.length<count){
+  let i=flock.length
+  flock.push({x:[930,240,1020,150,850][i],dir:i%2?1:-1,
+   lane:[290,355,238,312,202][i],phase:i*4.3,seen:clock})
+ }
+ for(let b of flock){
+  b.x+=b.dir*(57+9*flock.length+5*b.phase)*dt
+  if(b.x<-55||b.x>1255){b.x=b.dir>0?-55:1255;b.seen=clock+90/(57+9*flock.length+5*b.phase)}
+  b.y=b.lane+19*Math.sin(clock*1.35+b.phase)+4*Math.cos(clock*6+b.phase)
+ }
+}
+function tilt(t){return Math.atan2(570*t-speed(power)*Math.sin(rad()),speed(power)*Math.cos(rad())+offset(t,true))}
+
+function washline(time){
+ let [cx,roof,w]=roofs[level],left=295,right=cx-w/2
+ let rise=Math.min(level*5,Math.max(0,time-30)*1.3,52)
+ let a=465-rise,b=roof-21-rise*.45,span=right-left
+ let sag=26+(mode=='snag'?18*(1-Math.exp(-4*age)*Math.cos(16*age)):0)
+ let height=x=>{let u=(x-left)/span;return a+(b-a)*u+4*sag*u*(1-u)}
+ let n=Math.floor(span/96),wind=breeze(time,mode=='fly'?shot.force:strength())
+ let pairs=[]
+ for(let i=0;i<n;i++){
+  let x=left+span*(i+.5)/n
+  pairs.push({x,y:height(x),slope:(height(x+1)-height(x-1))/2,
+   lean:wind/330+.14*Math.sin(time*6+i*2),hem:47+3*Math.sin(time*8+i)})
+ }
+ return {left,right,height,pairs}
+}
+function snagTest(x,y,u,v,time){
+ let {left,right,height,pairs}=washline(time)
+ // Sample along the rug in the same coordinates as the rope and moving fabric.
+ for(let k=14;k>=-32;k-=6){
+  let px=x+k*u,py=y+k*v
+  if(px<left||px>right)continue
+  let hook=px
+  if(Math.abs(py-height(px))>14){
+   let pair=pairs.find(p=>{
+    let dy=py-p.y-p.slope*(px-p.x)
+    return dy>=0&&dy<=p.hem+10&&Math.abs(px-p.x-p.lean*dy)<37
+   })
+   if(!pair)continue
+   hook=pair.x
+  }
+  shot.snag={x:hook,y:py,a:Math.atan2(v,u)}
+  shot.hit=false;mode='snag';age=0;safeUntil=clock+2.6;prev=[angle,power]
+  return true
+ }
+ return false
+}
+function laundry(){
+ let {left,right,height,pairs}=washline(clock)
+ let a=height(left),b=height(right)
+ path('M291 566V'+(a-10)+'h7V566Z',2.4,white)
+ line(left-13,564,left+3,541,3)
+ let rope=new Path2D()
+ rope.moveTo(left,a)
+ rope.quadraticCurveTo((left+right)/2,2*height((left+right)/2)-(a+b)/2,right,b)
+ path(rope,2.4)
+ for(let x of [left,right])oval(x,height(x),4,4,2,white)
+ pairs.forEach(({x,y,slope,lean,hem},i)=>local(x,y,0,()=>{
+  c.transform(1,slope,lean,1+slope*lean,0,0)
+  c.save();c.scale(1,hem/47)
+  let cloth=path('M-25 0H25L30 45Q18 49 5 46L0 28 -5 46Q-18 50 -30 45Z',2.3,white)
+  c.save();c.clip(cloth)
+  if(i%3==0){
+   for(let j of [-16,0,16])local(j,j?24:16,0,()=>path('M0 6C-16 -5 -4 -10 0 -4C5 -11 15 -5 0 6Z',1,ink))
+  }else if(i%3==1){
+   for(let j=-24;j<=24;j+=8)line(j,7,j*1.17,48,2.4)
+  }else{
+   for(let j=14;j<44;j+=11)for(let k=-22;k<=22;k+=11)oval(k+(j==25?5:0),j,2,2,1,ink)
+  }
+  c.restore()
+  path('M-29 40Q-16 44 -4 41M4 41Q17 44 29 40M-25 7H25',1.6)
+  c.restore()
+  for(let dx of [-20,20])local(dx,-2,dx*.006,()=>{path('M-2 -8H2V7H-2Z',1.8,white);line(-2,1,2,1,1.4)})
+ }))
+ if(mode=='snag'){
+  let {x,y,a}=shot.snag,t=age
+  let pivot=height(x)+(y-height(x))*Math.exp(-14*t)
+  let angle=-Math.PI/2+(a+Math.PI/2)*Math.exp(-4*t)*Math.cos(10*t)
+  rug(x-10*Math.cos(angle),pivot-10*Math.sin(angle),angle)
+  if(t<.5)local(x,pivot,0,()=>path('M-35 -14L-47 -23M-14 -25L-20 -41M8 -24L14 -44M30 -15L45 -26',3))
+  label('Snagged! Aim higher.',600,158,34,'center',-.04)
+ }
+}
+
+let arrival=0
+function sweep(time){
+ const [x,y,w]=roofs[level],heat=Math.min(level/11,Math.max(0,arrival-30)/42,1)
+ const period=7.6-2.9*heat,duration=1.18+.65*heat
+ const phase=(time-arrival)%period-(period-duration-1.6)
+ const ready=phase>=-1.35&&phase<0,active=phase>=0&&phase<duration
+ const windup=ready?Math.min(1,(phase+1.35)*2.5):0
+ const progress=phase/duration
+ const push=active?Math.sin(Math.PI*progress)**.55:0
+ const reach=active?1:Math.max(windup,phase>=duration?1-(phase-duration)*3:0)
+ const step=push*(w*.36-30)
+ const feet=x+w/2-34-step
+ const hand=feet-15-9*push+6*reach*(1-push)
+ const grip=y-43-15*reach*(1-push)+6*push
+ const angle=1.63+.35*reach+1.13*push+.34*push*Math.sin(progress*Math.PI*4)
+ const length=29+12*reach*(1-push)+53*push
+ return {ready,active,feet,hand,grip,angle,length,push,
+  bx:hand+length*Math.cos(angle),by:grip+length*Math.sin(angle)}
+}
+function broomHit(x,y,u,v,time){
+ const b=sweep(time)
+ if(!b.active)return false
+ const dx=b.bx-x,dy=b.by-y
+ const along=Math.max(-32,Math.min(14,dx*u+dy*v))
+ if(Math.hypot(dx-along*u,dy-along*v)>31)return false
+ const [cx,roof,w]=roofs[level]
+ shot.rebound={x,y,a:Math.atan2(v,u),end:cx-w/2-115}
+ shot.hit=false;mode='swat';age=0;safeUntil=clock+2.7;prev=[angle,power]
+ return true
+}
+function tenant(){
+ const [x,y,w]=roofs[level]
+ const {ready,active,feet,hand,grip,angle,length,push,bx,by}=sweep(clock)
+ if(ready||active){
+  local(feet+9,y-122,.1*Math.sin(clock*14),()=>{
+   path('M-3 -13L-1 1 2 1 4 -14Z',2,ink);oval(0,8,2,2,2,ink)
+   path('M-12 -4L-19 -12M12 -5L18 -16',2.4)
+  })
+ }
+ local(feet,y,0,()=>{
+  path('M-12 -25L-14 -7Q-29 -6 -24 -1H-5L0 -20 9 -5Q1 -4 3 -1H22L12 -25Z',2.3,ink)
+  local(-6*push,0,-.08*push,()=>{
+   path('M-16 -23Q-18 -62 -5 -64Q16 -67 18 -22Z',2.6,white)
+   path('M-9 -62L5 -47 12 -60M-15 -35L16 -36M-14 -31L15 -32M4 -47L1 -24',1.8)
+   local(-4,-80+3*push+Math.sin(clock*4),-.14,()=>{
+    path('M-13 -6Q-27 -12 -26 -2L-33 -5Q-32 10 -16 8M14 -10Q30 -21 27 -9L34 -12Q31 5 17 7',2,ink)
+    oval(0,0,21,21,2.5,white)
+    path('M-20 1Q-34 7 -18 9',2.4,white)
+    path('M-19 -8L-11 -4M-5 -4L6 -11',3.4)
+    oval(-14,0,1.4,2,2,ink);oval(-3,0,1.4,2,2,ink)
+    path('M-17 13Q-10 5 1 13M12 -4Q24 -10 17 4',2.2)
+    if(ready||active)path('M-14 14Q-6 21 1 13Q-7 6 -14 14Z',2,ink)
+   })
+  })
+ })
+ if(active) local(bx,by,0,()=>path('M14 -20Q37 -30 54 -26M23 -12Q38 -18 46 -16',2))
+ local(hand,grip,angle,()=>{
+  path('M-26 -2H'+length+'V2H-26Z',1.8,white)
+  local(length,0,0,()=>{
+   path('M-12 -9L11 -19 13 19 -12 9Z',2.3,white)
+   for(let j=-4;j<=4;j++)line(-7,j*2,12,j*4,1.4)
+   path('M-12 -10H-6V10H-12Z',2,ink)
+  })
+ })
+ line(feet+10,y-53,hand,grip,7);line(feet+10,y-53,hand,grip,3,white)
+ oval(hand,grip,5,5,2,white)
+}
+function rebound(){
+ let {x,y,a,end}=shot.rebound,t=age
+ let px=x+(end-x)*(1-Math.exp(-3.7*t)),py=y-340*t+640*t*t
+ if(t<.45)local(x,y,0,()=>{
+  for(let i=0;i<10;i++)local(0,0,i*tau/10,()=>line(23+65*t,0,47+55*t,0,3))
+  label('WHAP!',-28,-60,28,'center',-.19)
+ })
+ if(py<700)rug(px,py,a-12*t)
+ label('Swept away!',600,155,37,'center',-.05)
+}
+function contact(t,elapsed){
+ if(clock<safeUntil)return false
+ let [x,y]=flight(t),a=tilt(t),u=Math.cos(a),v=Math.sin(a)
+ if(broomHit(x,y,u,v,clock-elapsed))return true
+ if(snagTest(x,y,u,v,clock-elapsed))return true
+ for(let b of flock){
+  if(clock-b.seen<1)continue
+  let dx=b.x-b.dir*(57+9*flock.length+5*b.phase)*elapsed-x,dy=b.y-y
+  let along=dx*u+dy*v,across=dy*u-dx*v
+  if((along-Math.max(-30,Math.min(14,along)))**2+across**2<29**2){
+   shot.drop={x,y,a};shot.hit=false;b.startled=clock
+   mode='drop';age=0;safeUntil=clock+2.6;prev=[angle,power]
+   return true
+  }
+ }
+ return false
+}
+function pigeon(b){
+ const start=clock-(b.startled??-10),flap=Math.sin(clock*9+b.phase)
+ local(b.x,b.y-(start<1?38*Math.sin(start*Math.PI):0),0,()=>{
+  c.scale(b.dir,1)
+  path('M-16 -4L-40 -11 -37 1 -16 7Z',2,ink)
+  path('M-24 0Q-13 -13 7 -9Q8 -28 23 -21Q32 -17 26 -6Q24 14 4 14Q-14 14 -24 0Z',2.6,white)
+  path('M26 -14L36 -10 26 -8Z',2,ink)
+  oval(21,-15,2.4,2.4,1,ink)
+  path('M9 -9Q15 -3 25 -5M8 -5Q15 1 23 -1M-4 14L-11 17M3 14L-2 18',2)
+  local(5,2,.32+flap*.83,()=>{
+   let wing=path('M0 0Q-4 -18 -39 -16Q-36 -9 -31 -8Q-34 -4 -26 -2Q-22 6 0 0Z',2.2,white)
+   hatch(wing,5,1,45)
+   path('M-25 -14L-18 1M-19 -13L-12 1',3)
+  })
+  if(start<.75)path('M12 -29L9 -41M22 -30L26 -44M31 -25L42 -35',2.6)
+ })
+}
+function plummet(){
+ let {x,y,a}=shot.drop,t=age
+ let h=y+120*t+1050*t*t
+ for(let i=0;i<8;i++){
+  let r=i*tau/8,d=28+170*t
+  local(x+Math.cos(r)*d,y+Math.sin(r)*d+205*t*t,r+t*5,()=>{
+   path('M-10 0Q-3 -10 11 0Q0 7 -10 0Z',1.6,white);line(-13,0,6,0,1.3)
+  })
+ }
+ if(t<.35)label('POFF!',x,y-45,27,'center',-.12)
+ if(t>.18)for(let i=-1;i<=1;i++)line(x+i*18,h-45,x+i*18,h-80-14*i,2)
+ rug(x,h,a+(1.6-a)*(1-Math.exp(-9*t))+.24*Math.sin(t*18))
+}
+function begin(){mode='aim';age=power=0;keys.clear()}
+onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+ e.preventDefault()
+ if(mode=='title'){begin();return}
+ if(mode=='won'){if(e.code=='Enter'){flock=[];safeUntil=arrival=clock=level=attempt=0;angle=40;prev=null;begin()}return}
+ if(mode!='aim')return
+ keys.add(e.code)
+ if(e.code=='Space')power=.001
+}
+onkeyup=e=>{
+ keys.delete(e.code)
+ if(mode=='aim'&&e.code=='Space'&&power){
+ let [x,t]=landing(power),[u,y,w]=roofs[level]
+ shot={t,start:clock,force:strength()}
+ shot.x=x+(t>0?offset(t):0)
+ shot.hit=t>0&&Math.abs(shot.x-u)<=w/2
+ attempt++;mode='fly';age=0
+ }
+}
+onblur=()=>{keys.clear();if(mode=='aim')power=0}
+function update(dt){
+ age+=dt;clock+=dt;drift(dt)
+ if(mode=='aim'){
+ angle=Math.max(16,Math.min(63,angle+dt*28*(keys.has('ArrowUp')-keys.has('ArrowDown'))))
+ if(power){let [u,t]=landing(power),[x,y,w]=roofs[level];power=Math.min(1,power+dt/(t>0&&Math.abs(u-x)<=w/2?5.8:2.65))}
+ }else if(mode=='fly'){
+ let stop=shot.hit?Math.min(age,shot.t):age
+ for(let t=age-dt;t<stop;){
+  t=Math.min(t+.007,stop)
+  if(contact(t,age-t))return
+ }
+ let [x,y]=flight(age)
+ if(shot.hit&&age>=shot.t){mode='land';age=0}
+ else if(y>775||x>1240){mode='miss';age=0;prev=[angle,power]}
+ }else if(mode=='swat'&&age>1.65){begin()
+ }else if(mode=='snag'&&age>1.8){begin()
+ }else if(mode=='drop'&&age>.85){mode='miss';age=0
+ }else if(mode=='land'&&age>1.55){
+ if(level==roofs.length-1)mode='won'
+ else{level++;arrival=clock;prev=null;begin()}
+ }else if(mode=='miss'&&age>.95)begin()
+}
+function cloud(x,y,s){
+ local(x,y,0,()=>{
+ let b=path('M0 0Q-26 -34 11 -32C12 -76 68 -73 73 -43Q109 -57 113 -22Q142 -24 139 -3Q67 1 0 0Z',2)
+ path('M17 -39Q22 -58 39 -56M-11 6L79 5M91 5L122 4',1.4)
+ },s)
+}
+function town(){
+ seed=51
+ c.save();c.globalAlpha=.43
+ cloud(300+25*Math.sin(clock*.16),292,.94);cloud(936+40*Math.cos(clock*.13),242,.76);cloud(625,373,.51)
+ for(let x=-100;x<1250;){
+ let y=510+rand()*100,w=55+rand()*72
+ line(x,y,x+w,y);line(x,y,x,660);line(x+w,y,x+w,660)
+ if(rand()<.4){line(x+21,y,x+21,y-56);line(x+8,y-51,x+34,y-51);line(x+11,y-42,x+30,y-42)}
+ for(let i=10;i<w-10;i+=19)for(let j=y+15;j<650;j+=23)if(rand()<.72)line(x+i,j,x+i+1,j+9,4)
+ x+=w+4
+ }
+ c.restore()
+}
+function building(x,y,w,target){
+ local(x,y,0,()=>{
+ let b=path('M5 6L'+(w-5)+' 5V400H5Z',3,white)
+ for(let i=15;i<w-38;i+=53)for(let j=40;j<330;j+=73)local(i,j,rand()*.04-.02,()=>{
+ path('M0 0L32 -1 33 46 0 46Z M16 0V46M0 19L32 18M-4 50L37 49',2)
+ if(rand()<.45)hatch(path('M1 1H31V17H1Z',1),5,1,40)
+ })
+ for(let i=10;i<w-10;i+=5)line(i,12,i-4,21,1.4)
+ path('M-4 -1L'+(w+4)+' 0v12H-4Z',3,white)
+ if(target){
+ for(let i=2;i<w-8;i+=12)line(i,10,i+7,1,2.5)
+ for(let i of [0,w]){line(i,0,i,-77,3);oval(i,-78,3,3,2,ink)
+ local(i,-74,0,()=>{let b=path('M0 0Q16 4 38 13L0 26Z',2,white);hatch(b,4,1.6,42)})}
+ if(!sweep(clock).active)local(w/2,-64+5*Math.sin(3*clock),0,()=>path('M0 -21Q-2 0 0 17M-13 3L0 19 14 2',4))
+ }
+ })
+}
+function cannon(){
+ local(184,494,-rad(),()=>{
+ let r=mode=='fly'?18*Math.exp(-age*10):0
+ local(-r,0,0,()=>{
+ path('M-28 -36Q-60 -3 -28 37L95 30 95 -31Z',3,white)
+ hatch(path('M-27 21L94 16 94 30 -28 36Z',1.5),4,1.4,110)
+ for(let x of [-21,65])local(x,0,0,()=>{path('M0 -33L10 -33 10 32 0 33Z',2,white);line(4,-30,4,30,3)})
+ for(let i=0;i<3;i++)local(0+i*22,-4,0,()=>path('M0 0L10 -13 21 0 10 13ZM8 0L11 -4 14 0 11 4Z',2))
+ for(let i=-28;i<=28;i+=5)line(94,i,107+rand()*7,i+rand()*4)
+ oval(94,0,12,31,3,white);oval(96,0,7,23,2,ink)
+ })
+ })
+ oval(175,529,37,37,3,white);oval(175,529,30,31,2.5)
+ for(let i=0;i<10;i++)local(175,529,tau*i/10,()=>line(0,0,30,0,3))
+ oval(175,529,10,10,2,white);oval(175,529,4,4,2,ink)
+}
+function rug(x,y,a){
+ local(x,y,a,()=>{
+ path('M-42 -9Q-25 3 -14 -12L16 -14V14L-14 15Q-27 19 -42 9Z',2.5,white)
+ for(let i=-9;i<11;i+=4)line(-41,i,-49,i-3,1.5)
+ path('M-35 -5L-35 11M-30 -4V13M-18 -9V14M-12 -11V13',2)
+ oval(12,0,15,15,2.7,white)
+ path('M23 1C23 -15 0 -12 2 2S21 11 18 0Q13 -8 9 -1Q8 4 13 3',2)
+ })
+}
+function spread(x,y,w){
+ local(x,y,0,()=>{
+ path('M0 0H'+w+'V25H0Z',2.8,white)
+ line(0,5,w,5);line(0,20,w,20)
+ for(let i=0;i<w-19;i+=20)local(i,12,0,()=>path('M0 0L10 -7 20 0 10 7Z',2))
+ for(let i=0;i<w;i+=5)line(i,25,i-1,31+rand()*5,1.6)
+ })
+}
+function hud(){
+ label('Land a rug on all 12 rooftops',105,70,30,'left',-.018)
+ if(mode!='won')windsock()
+ if(mode=='aim')label('Dots show aim in still air. Dodge the pigeons!',105,106,18,'left',-.018)
+ label('Roof  '+(level+1)+' / 12',1105,67,26,'right',.02)
+ for(let i=0;i<12;i++){let b=oval(827+24*i,94,7,7,2,i<level||i==level&&mode=='land'?ink:null);if(i==level)oval(827+24*i,94,10,11,1.5)}
+ c.fillStyle=white;c.fillRect(-10,656,1220,110);line(0,656,1200,655)
+ label('↑ ↓  aim',104,712,24,'left')
+ label(Math.round(angle)+'°',292,713,28)
+ label('hold SPACE  ·  release to fire',380,712,23,'left')
+ local(788,690,0,()=>{
+ path('M0 0L244 -1 245 22 0 23Z',2.5)
+ if(power)hatch(path('M2 2H'+(2+240*power)+'V20H2Z',1),3,2,260)
+ if(prev)line(2+240*prev[1],-6,2+240*prev[1],28,2)
+ })
+ label(Math.round(power*100)+'%',1093,712,24)
+}
+function draw(){
+ c.setTransform(1,0,0,1,0,0);c.drawImage(paper,0,0)
+ c.setTransform(scale,0,0,scale,X,Y);c.lineJoin=c.lineCap='round';seed=67
+ if(mode=='title'){title();return}
+ c.save();c.beginPath();c.rect(0,0,1200,750);c.clip()
+ town();let [x,y,w]=roofs[level]
+ building(-6,566,311,false);building(x-w/2,y,w,true)
+ laundry()
+ cannon()
+ if(mode=='aim'){
+ let [u,t]=landing(power)
+ let end=power?(t>0?t:1.55):.55
+ for(let j=.08;j<end;j+=.072){let [a,b]=point(j);if(b<642)oval(a,b,2.9,2.7,1,ink)}
+ if(power&&t>0){oval(u,y-15,11,11,2,white);oval(u,y-15,2,2,1,ink)}
+ if(prev&&!power)label('Last shot   '+Math.round(prev[0])+'°   '+Math.round(prev[1]*100)+'%',595,152,23)
+ }
+ if(mode!='won'&&mode!='land')tenant()
+ if(mode!='won')flock.forEach(pigeon)
+ if(mode=='swat')rebound()
+ if(mode=='drop')plummet()
+ if(mode=='fly'){
+ for(let j=.05;j<age;j+=.083)oval(...flight(j),2,2,1,ink)
+ rug(...flight(age),tilt(age))
+ }
+ if(mode=='miss')label(shot.drop?'Pigeon strike!':shot.x>x+w/2?'Too far!':'Fell short!',600,162,36,'center',-.05)
+ if(mode=='land'||mode=='won'){
+ let k=Math.min(1,age*2.4)
+ spread(shot.x+(x-w/2-shot.x)*k,y,w*k)
+ if(k<1)rug(shot.x+(x+w/2-shot.x)*k,y-15,0)
+ for(let i=0;i<42;i++){let v=rand()*330+100,t=age-rand()*.23;if(t<0)continue;let dx=rand()*440-220,h=y-v*t+306*t*t;if(h<y)local(x+dx*t,h,t*11+i,()=>line(0,0,8,2,3))}
+ label(mode=='won'?'All 12 rugs delivered!':'Right on the roof!',590,168,41,'center',-.046)
+ if(mode=='won')label(attempt+' shots   ·   ENTER to play again',597,230,25)
+ }
+ hud();c.restore()
+}
+let last=0
+function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(mode!='title'){update(dt);draw()}requestAnimationFrame(frame)}
+onresize=()=>{resize();draw()};draw();requestAnimationFrame(frame)
+</script></body></html>
+
+
+

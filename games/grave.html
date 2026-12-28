@@ -1,0 +1,475 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Grave</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#efe7d1;color:#14130f;touch-action:none;user-select:none}svg{display:block;width:100vw;height:100dvh;overflow:visible;fill:#14130f;font-family:Georgia,"Times New Roman",serif;font-weight:bold;text-anchor:middle}
+canvas{position:fixed;inset:0;pointer-events:none;mix-blend-mode:overlay;width:100%;height:100%}
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Grave pinball. Press the left and right arrows to hit the crypts. Space to launch or pause."></svg><canvas></canvas>
+<script>
+const svg=document.querySelector('svg'),K='#14130f',W='#efe7d1',pi=Math.PI,S=Math.sin,C=Math.cos
+let seed=476
+function r(n=1){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*n}
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),
+p=(d,f=K,s='none',w=1)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>',
+line=(d,s=K,w=1)=>p(d,'none',s,w),
+g=(x,y,b,a=0,z=1,h=z)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+z+' '+h+')">'+b+'</g>',
+circle=(x,y,a,f=K,s='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+a+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>',
+txt=(x,y,t,size,f=K,spacing=2,id='')=>'<text id="'+id+'" x="'+x+'" y="'+y+'" fill="'+f+'" font-size="'+size+'" letter-spacing="'+spacing+'">'+t+'</text>',
+id=(name,b)=>'<g id="'+name+'">'+b+'</g>',mirror=f=>g(0,0,f,0,-1,1)+f,
+star=(x,y,z=1,f=W)=>g(x,y,p('M0 -12L2 -2 8 0 2 2 0 12 -2 2 -8 0 -2 -2Z',f),0,z)
+function tree(x,y,a,l,w,n){
+ let u=x+l*S(a),v=y-l*C(a),m=(x+u)/2+r(l*.36)-l*.18,h=(v+y)/2
+ let b=p('M'+(x-w)+' '+y+'L'+(m-w*.86)+' '+h+' '+(u-w*.44)+' '+v+' '+(u+w*.6)+' '+(v-2)+' '+(m+w*.64)+' '+h+' '+(x+w)+' '+y+'Z')
+ if(n){b+=tree(u,v,a*.77+r(.66)-.33,l*.79,w*.65,n-1)+tree(m,h,a+(r()<.5?1:-1)*(.48+r(.65)),l*.73,w*.54,n-1)
+ if(n>2)b+=tree(u,v,a-.72,l*.63,w*.42,n-2)}
+ if(w>3)b+=p('M'+(x-w*.6)+' '+y+'L'+(m-w*.6)+' '+h+' '+u+' '+v+' '+(m-w*.37)+' '+h,W)
+ return b
+}
+const cross=p('M-7 0V-65H-31V-79H-7V-103H7V-79H31V-65H7V0Z')+line('M-4 -5V-68H-28M-4 -80V-100H5',W,1.3)
+function grave(i){
+return i%3?cross:p('M-23 0V-56A23 23 0 0 1 23 -56V0Z')+line('M-19 -5V-56Q-18 -78 5 -75M0 -61V-27M-10 -50H10',W,2)}
+function land(x){
+ let b=''
+ b+=tree(x+15,762,-.14,155,27,8)+tree(x-116,739,-.24,76,11,6)
+ for(let j=0;j<3;j++){
+ let hill=u=>680+92*j-90*(u-230)/x+S(u*.019+j)*16
+ b+=many(24,i=>{let u=239+r(x);return g(u,hill(u)+8,grave(i),r(26)-13,(.24+r(.48))*(1+j*.48))})
+ b+=p('M210 1300'+many(110,i=>'L'+(210+i*x/100)+' '+hill(210+i*x/100))+'V1300Z')
+ b+=many(470,i=>{let u=225+r(x),v=hill(u);return p('M'+u+' '+(v+5)+'l'+(r(26)-13)+' '+(-6-r(24))+' 4 25Z')+p('M'+u+' '+(v+10+r(62))+'l'+r(54)+' -5 -8 3Z',W)})
+ }
+ return b
+}
+const bat=p('M0 -4L-4 -10 -4 -4Q-22 -19 -39 -16Q-24 -11 -25 2Q-13 -2 -11 8Q-4 5 0 16Q4 5 11 8Q13 -2 25 2Q24 -11 39 -16Q22 -19 4 -4L4 -10Z')
+const title=g(-182,17,
+p('M83 11Q43 -10 14 23Q-7 47 7 78Q23 111 75 94L91 100V54L98 48L85 41H54L44 56H67V87Q52 93 38 82L58 65V24Q75 34 85 25L97 9L86 13Z M43 21V66L32 76Q10 38 37 19Z',K).replace('<path','<path fill-rule="evenodd"')+
+line('M4 35Q27 -4 71 11M13 44Q6 76 41 92M73 87V50H61',W,1.8)+
+p('M96 45L114 30L126 42L140 29L154 40L139 55L127 47V80L137 88L117 101L99 89L105 83V49Z M157 44L180 29L209 38L203 46V81L211 87L197 101L183 91L165 101L149 89V64L182 49V45L166 40L157 53Z M181 57L170 64V83L181 87Z',K).replace('<path','<path fill-rule="evenodd"')+
+p('M209 41L226 29L239 41V78L251 87L258 80V46L251 40L268 29L284 42L278 48V76L243 102L217 87V48Z M287 48L321 29L346 51L309 72V79L326 87L343 75L346 79L320 102L284 88L287 82Z M309 40V65L324 55Z').replace('<path','<path fill-rule="evenodd"')+
+line('M110 80V45L114 41M187 85V42M222 79V44M263 70V45M293 81V51L300 46',W,1.4),0,1.05,1)
+const skull=p('M-17 8C-35 2 -28 -30 0 -30C28 -30 35 2 17 8L20 14L12 16L10 26L0 29L-11 26L-13 16L-20 13Z',W,K,2)+mirror(p('M4 1Q18 -10 20 -3Q20 11 7 9Z M1 9L5 16L1 15Z M20 -14L23 -4L25 -9Z')+line('M3 19V28M8 18L7 27M12 12L17 11M7 -24L15 -20M9 -21L18 -16M10 -18L14 -15',K,1.5))+line('M-5 -29L-1 -22L-5 -19L2 -12')
+function crypt(i){
+let b=p('M-55 38V-42L0 -84L55 -42V38Z',K,W,3)+p('M-62 -40L0 -91L62 -40L49 -40L0 -77L-49 -40Z',W)+line('M-52 -44L0 -85L53 -43',K,2)
+b+=mirror(p('M32 29V-27H29V-35H54V-28H49V27H54V35H28V28Z',W)+line('M38 26V-26M44 -23V24M31 -31H52M32 31H51',K,2)+many(6,j=>line('M35 '+(-23+j*8)+'l12 -4',K,.8)))
+b+=line('M-26 30V-6Q-26 -24 0 -36Q26 -24 26 -6V30',W,3)+p('M-59 35H59V41H-59ZM-64 44H64V49H-64Z',W)
+b+=txt(0,-45,['I','II','III'][i],19,W,0)+g(0,20,cross,0,.4).replaceAll(K,'#fff5dc').replaceAll(W,K)
+return b
+}
+const bump=circle(0,0,45,K,W,3)+circle(0,0,35,K,W,1.8)+many(36,i=>g(0,0,p('M-2 -42L2 -42L0 -36Z',W),i*10))+skull
+const timber=p('M-6 -13L50 -15L86 -12L151 -16L145 -10L155 -7L149 -2L80 0L42 -2L-5 0Z M-4 3L69 1L153 2L147 6L154 11L125 10L63 15L-5 12Z',W,K,2)
+ +line('M16 -8L70 -10L110 -7L141 -11M20 -5L46 -7M76 -5L98 -4M9 8L44 6Q60 13 80 7L139 5M91 9L111 8',K,1.4)
+ +g(65,7,circle(0,0,3,K),0,2,.8)
+ +[20,126].map(x=>g(x,0,p('M-6 -17H6V16H-6Z',K,W,1.4)+circle(0,-8,2,W)+circle(0,8,2,W),x===20?-6:8)).join('')
+ +circle(0,0,16,K,W,3)+circle(0,0,8,W)+line('M-4 4L4 -4',K,3)
+const flare=circle(0,0,48,'#fff')+many(16,i=>g(0,0,p('M-3 -50L0 -'+(i%2?58:69)+'L3 -50Z','#fff'),i*22.5))
+const walls=[[ -236,607,-145,731],[236,607,145,731],[-236,607,-236,353],[236,607,236,353]]
+const targets=[[-144,350],[0,276],[144,350]],pegs=[[-99,508],[99,508]]
+function field(){
+let b=p('M-261 848V355Q-261 163 0 126Q261 163 261 355V848Z',K,K,5)
+b+=mirror(line('M0 134Q253 172 253 355V841H0M0 140Q246 178 246 355V835H0',W,2)+line('M0 151Q236 189 236 353V607L145 731',W,5)+many(82,i=>{let t=i/82;return line('M'+(243*(2*t-t*t))+' '+(146+82*t+125*t*t)+'l5 -5',W,1.4)}))
+b+=many(160,i=>{let x=r(444)-222,y=192+r(496);return y<165+x*x*.003? '': i%9?circle(x,y,.4+r(1),W):star(x,y,.36+r(.5))})
+b+=many(81,i=>g(0,345,p('M-1 -75L0 -'+(103+r(60))+'L1 -75Z',W),i*2-80))
+b+=g(0,170,p('M-10 -17A19 19 0 1 0 19 4A20 20 0 0 1 -10 -17',W))+star(7,161,.55)
+b+=mirror(g(118,232,bat,-14,.78).replaceAll(K,W)+g(70,261,bat,20,.43).replaceAll(K,W))
+b+=targets.map(([x,y],i)=>g(x,y,id('crypt'+i,crypt(i)))).join('')
+b+=pegs.map(([x,y],i)=>g(x,y,id('peg'+i,bump+id('light'+i,flare)))).join('')
+b+=mirror(p('M223 493L223 606L158 690L171 617Z',W)+p('M217 523V602L168 671L178 619Z')+many(19,i=>line('M'+(214-i*2.35)+' '+(550+i*6)+'l'+(i<9?-i*2:-12)+' 8',W,1.3))+line('M243 620L156 740M244 633L171 735',W,2)+g(204,755,star(0,0,1.4)+star(0,-29,.5)+star(0,29,.5)))
+b+=star(0,465,1.5)+star(-25,465,.48)+star(25,465,.48)
+return b
+}
+
+
+const paddle=p('M0 -16L125 -10A10 10 0 0 1 125 10L0 16A16 16 0 0 1 0 -16Z',W,K,3)+circle(0,0,9,K)+circle(0,0,4,W)+p('M14 1L119 -5L109 2L121 5Z')+many(11,i=>line('M'+(18+i*8)+' -3l5 -7',K,1.3))
+// A severed wrist and five jointed fingers. Each segment uses the same
+// endpoints for the engraving and the ball contact test.
+const bone=p('M0 -5Q4 -6 6 -3L15 -3Q19 -7 22 -4L22 4Q18 7 15 3L6 3Q1 7 -2 4L-3 0Z',W,K,2)+p('M1 1L16 1L6 2Z M17 -3L20 -2L19 1Z')
+const wrist=p('M-58 -16L-52 -12L-48 -16L-28 -11L-15 -15L-11 0L-29 -2L-54 -7L-50 -9Z M-55 1L-30 3L-14 1L-13 16L-30 12L-57 12L-52 7Z',W,K,3)
+ +line('M-47 -11L-24 -6M-49 9L-25 8M-31 6L-18 10',K,1.5)
+ +many(6,i=>g(-21+9*(i%2),-10+10*Math.floor(i/2),p('M-6 -3L1 -6L6 -3L5 4L-3 6L-6 2Z',W,K,2),i*37))
+const digits=[[-19,20,19,13],[-7,26,21,15],[6,24,18,14],[18,18,16,11],[29,17,14]]
+const crawler='<defs><clipPath id="lane"><rect x="-232" y="350" width="464" height="200"/></clipPath></defs><g clip-path="url(#lane)">'+id('crawler',wrist+digits.map((d,i)=>many(d.length,j=>id('joint'+i+j,bone))).join(''))+'</g>'
+// The three crypts share a clock, with the side crypts leading and trailing.
+let firstToll, bellBuffer
+function slide(i,now=time){
+ if(firstToll===null)return 0
+ const t=Math.max(0,now-firstToll),ramp=Math.min(1,t/.55)
+ const phase=2.55*t+.92*(t-5*(1-Math.exp(-t/5)))
+ return ramp*ramp*(3-2*ramp)*(i===1?35:22)*S(phase+(i-1)*.39)
+}
+// Model the bronze shell as pairs of slightly detuned resonances.
+// The low hum outlasts the bright strike and its reflected sound.
+function toll(){
+ if(!sound||sound.state!=='running')return
+ if(!bellBuffer){
+ const rate=sound.sampleRate,n=Math.ceil(rate*5.6)
+ bellBuffer=sound.createBuffer(1,n,rate)
+ const out=bellBuffer.getChannelData(0)
+ for(const [hz,level,decay] of [
+ [73,.19,1.58],[73.47,.085,1.43],[146,.18,1.22],[146.82,.095,1.15],
+ [174.5,.137,1.05],[175.8,.07,1.02],[219.3,.063,.95],[293.4,.136,.86],
+ [295.5,.056,.79],[397,.061,.55],[512,.052,.44],[611,.038,.34],
+ [843,.035,.23],[1137,.03,.16],[1698,.024,.09],[2484,.019,.045]]){
+ const step=2*pi*hz/rate,d=Math.exp(-1/(rate*decay)),a=2*d*C(step)
+ let prev=0,v=level*S(step)
+ for(let j=0;j<n&&j<rate*decay*8;j++){
+ out[j]+=v
+ const next=a*v-d*d*prev;prev=v;v=next
+ }
+ }
+ let peak=0
+ const e1=Math.round(rate*.083),e2=Math.round(rate*.137),e3=Math.round(rate*.227)
+ for(let j=0;j<n;j++){
+ let t=j/rate
+ out[j]=(out[j]+(Math.random()-.5)*.24*Math.exp(-62*t))*Math.min(1,t/.004)
+ if(j>=e1)out[j]+=.28*out[j-e1]
+ if(j>=e2)out[j]+=.24*out[j-e2]
+ if(j>=e3)out[j]+=.17*out[j-e3]
+ out[j]*=Math.min(1,(n-j)/(rate*.35))
+ peak=Math.max(peak,Math.abs(out[j]))
+ }
+ for(let j=0;j<n;j++)out[j]*=.78/peak
+ }
+ const source=sound.createBufferSource()
+ source.buffer=bellBuffer;source.connect(sound.destination);source.start()
+}
+
+let summoned,swat,passHit
+function crawl(render){
+ const age=time-summoned,pass=Math.floor(age/8),t=age%8
+ const visible=hits>=10&&t<6.2&&mode!=='won'&&mode!=='lost'
+ if(render)el('crawler').setAttribute('display',visible?'inline':'none')
+ if(!visible)return
+ const dir=pass%2?-1:1,step=t*10,impact=time-swat
+ const snap=impact<.38?S(impact*pi/.38):0
+ const x=dir*(-269+91*t-4*S(step*2)+18*snap),y=440+4*C(step*2)+6*S(t*2)-10*snap
+ if(render)move('crawler',x,y,0,dir,1)
+ const bx=(ball.x-x)*dir,by=ball.y-y
+ let contact=Math.hypot(bx,by)<34
+ const active=!render&&passHit!==pass&&t>1.3&&shield<=0&&Math.abs(bx)<106&&Math.abs(by)<75
+ if(!render&&!active)return
+ for(let i=0;i<5;i++){
+ let d=digits[i],u=-12,v=i===4?10:d[0]*.54
+ let bend=step+i*2.35,lift=Math.max(0,S(bend)),stride=C(bend)
+ for(let j=0;j<d.length;j++){
+ let a=j===0?28: d[j], angle=j===0?Math.atan2(d[0]-v,i===4?13:30):
+ (i===4?(.43-.57*j):[-.49,.18,1.05][j-1]+d[0]*.014)+.30*stride-.53*lift+.33*j*lift-.44*snap
+ if(i===4&&j===0)a=22
+ const dx=C(angle)*a,dy=S(angle)*a
+ if(render)move('joint'+i+j,u,v,angle*180/pi,a/22,j===0?1.12:.96)
+ if(active){
+ let k=Math.max(0,Math.min(1,((bx-u)*dx+(by-v)*dy)/(a*a)))
+ if(Math.hypot(bx-u-k*dx,by-v-k*dy)<18)contact=true
+ }
+ u+=dx;v+=dy
+ }
+ }
+ if(active&&contact){
+ passHit=pass;swat=time
+ ball.vx=dir*(bx< -8?-540:540)
+ ball.vy=by>0?205:-245
+ if(firstToll===null)firstToll=time
+ toll()
+ burst(ball.x,ball.y-22,'SWAT!')
+ }
+}
+
+// Two independently breakable markers below the skulls.
+const stones=[-50,50].map(x=>({x,y:580}))
+let riseAt
+const slab=p('M-20 23L-19 -12Q-17 -27 -3 -28L2 -25L6 -28Q19 -24 19 -11L20 23Z',W,K,3)
+ +line('M-15 17V-10Q-14 -21 -5 -22M9 -21Q15 -16 15 -10V15M-12 15H10M-14 18H5',K,1.3)
+ +p('M-3 -17H3V-10H10V-5H3V10H-3V-5H-10V-10H-3Z M3 -27L-6 -15L-3 -16L-12 -4L0 -16L-3 -15L7 -27Z M20 3L11 7L13 11L7 15L15 12L14 8L20 7Z')
+ +p('M-24 19H23L25 25H-25Z',W,K,2)+line('M-19 22H9',K)
+const fracture=p('M-20 -7L-6 -3L-9 2L5 6L1 14L18 21L6 13L9 4L-4 0L-2 -5Z M5 6L12 -5L18 -8L13 -3Z M-7 0L-14 12L-11 20L-18 10Z')
+ +line('M-6 -3L-7 1L7 5L4 13L16 20',W,1.2)
+const markers=stones.map(({x,y},i)=>g(x,y,
+ '<clipPath id="earth'+i+'"><rect x="-32" y="-35" width="64" height="61"/></clipPath>'+
+ '<g clip-path="url(#earth'+i+')">'+id('slab'+i,slab+id('split'+i,fracture))+'</g>'+
+ id('soil'+i,p('M-34 27L-22 22L-15 25L-5 23L7 26L17 22L34 27L14 30L-8 29Z',W,K,1.5)+line('M-25 27L7 28M12 26H23',K,1.4))+
+ id('chips'+i,''))).join('')
+function drawStones(){
+ stones.forEach((s,i)=>{
+ const age=time-riseAt,dt=time-s.last
+ const visible=age>=0&&s.strikes<2
+ el('soil'+i).setAttribute('display',age>=0?'inline':'none')
+ el('slab'+i).setAttribute('display',visible?'inline':'none')
+ if(visible){
+ const lift=Math.max(0,1-age/1.22)
+ move('slab'+i,2*lift*S(age*41),59*lift*lift,(i?1:-1)*3+Math.max(0,1-dt*4)*12*S(dt*46))
+ el('split'+i).setAttribute('display',s.strikes?'inline':'none')
+ }
+ const broken=s.strikes===2
+ const t=broken?dt:age
+ if(t>=0&&t<.68){
+ el('chips'+i).innerHTML=many(broken?22:12,j=>{
+ const dir=j%2?1:-1,size=broken?1+(j%5)*.24:.55
+ const x=dir*(8+t*(34+(j*57)%128)),y=(broken?15-j%6*7:25)-t*(67+j*83%200)+440*t*t
+ return g(x,y,p('M-4 -5L5 -2L2 5L-5 1Z',W,K,1.2)+line('M-4 -3L1 2'),j*70+dir*t*390,size*(1-t/.68))
+ })
+ }else if(s.debris)el('chips'+i).innerHTML=''
+ s.debris=t>=0&&t<.68
+ })
+}
+// Short, unpitched bursts of gravel with a sharp fracture at the front.
+function crunch(){
+ if(!sound||sound.state!=='running')return
+ const rate=sound.sampleRate,buf=sound.createBuffer(1,Math.ceil(rate*.32),rate),out=buf.getChannelData(0)
+ for(let j=0;j<35;j++){
+ const onset=j===0?0:Math.floor(rate*.245*Math.random()**2)
+ let low=0,grain=0
+ const span=Math.floor(rate*(j===0?.064:.006+Math.random()*.032))
+ const level=j===0?.95:.33*(1-onset/(rate*.29))
+ for(let n=0;n<span;n++){
+ const noise=Math.random()*2-1
+ low+=.06*(noise-low);grain+=.49*(noise-grain)
+ out[onset+n]+=level*(1-n/span)**2*(grain+low*1.7)
+ }
+ }
+ for(let i=0;i<out.length;i++)out[i]=.8*Math.tanh(out[i]*1.65)
+ const src=sound.createBufferSource()
+ src.buffer=buf;src.connect(sound.destination);src.start()
+}
+
+const orb=circle(0,0,16,K)+circle(0,0,14,W,K,1)+p('M-12 0Q-5 15 9 5Q15 -4 5 -11Q15 -6 12 4Q4 19 -10 8Z')+many(6,i=>line('M'+(2+i*1.6)+' 8l5 -9',K,.8))
+const ornament=mirror(line('M7 0H93M24 4H74',K,1.4)+star(99,0,.52,K))+star(0,0,.7,K)
+const paper=p('M-122 -38L-117 -49L109 -47L123 -31L116 21L123 68L118 108L124 147L113 196L-117 197L-121 138L-116 106L-122 58Z',W)
+const scorePanel=paper+txt(0,0,'SCORE',21,K,5)+txt(0,54,'000000',48,K,1,'score')+g(0,79,ornament)+txt(0,121,'BALLS',20,K,5)+id('lives','')
+const goalPanel=paper+txt(0,0,'CRYPT HITS',20,K,3)+txt(0,54,'0 / 18',48,K,1,'hits')+g(0,79,ornament)+txt(0,120,'Hit any crypt',23,K,0)+txt(0,149,'18 times to win',23,K,0)
+const controls=mirror(g(169,880,p('M-4 -9L-17 0L-4 9V3H15V-3H-4Z',K),180))+txt(0,887,'ARROW KEYS TO FLIP',19,K,2)
+svg.innerHTML=id('land','')+id('board',title+mirror(g(255,76,bat,-12,1.1)+g(320,42,bat,16,.55)+g(224,33,bat,12,.45))+field()+markers+crawler+id('gate',timber)+id('left',paddle)+id('right',paddle)+id('orb',orb)+id('fx','')+txt(0,820,'SPACE TO LAUNCH',19,W,3,'notice')+controls+id('modal',''))+id('scores',scorePanel)+id('goals',goalPanel)
+const el=n=>document.getElementById(n),move=(n,x,y,a=0,z=1,h=z)=>el(n).setAttribute('transform','translate('+x+' '+y+') rotate('+a+') scale('+z+' '+h+')')
+function resize(){
+ let ratio=innerWidth/innerHeight,small=ratio<1.19,H=small?Math.max(1080,655/ratio):900,X=ratio*H/2,Y=(H-(small?1080:900))/2
+ svg.setAttribute('viewBox',[-X,-Y,X*2,H].join(' '))
+ let offset=small?185:0
+ move('board',0,offset)
+ move('scores',small?-151:-402,small?34:308,0,small?.86:1)
+ move('goals',small?151:402,small?34:308,0,small?.86:1)
+ seed=738
+ el('land').innerHTML=small?'':'<defs><clipPath id="sides"><path d="M259 0H4000V900H259Z M-259 0H-4000V900H-259Z"/></clipPath></defs><g clip-path="url(#sides)">'+g(0,0,land(X),0,-1,1)+land(X)+'</g>'
+ let c=document.querySelector('canvas'),ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight
+ let a=ctx.createImageData(c.width,c.height)
+ for(let i=0;i<a.data.length;i+=4){let u=r();a.data[i]=a.data[i+1]=a.data[i+2]=u<.016?r(60):85+r(79);a.data[i+3]=255}
+ ctx.putImageData(a,0,0)
+}
+onresize=resize;resize()
+let lastLives=-1,previous='',mode,ball,points,hits,lives,time,shield,flash,fx,combo,stuck
+const keys=[false,false],angles=[.34,.34],goal=18
+let gateHit, sound
+function unlock(){
+ try{
+ if(!sound)sound=new AudioContext()
+ if(sound.state==='suspended')sound.resume().catch(()=>{})
+ }catch{}
+}
+function clatter(side,force){
+ if(!sound||sound.state!=='running')return
+ const rate=sound.sampleRate,buf=sound.createBuffer(1,Math.ceil(rate*.36),rate),out=buf.getChannelData(0)
+ const pitch=(side?1.12:.9)*(.94+Math.random()*.12)
+ for(let [delay,weight] of [[0,1],[.032,.57],[.077,.68],[.105,.34],[.166,.4],[.234,.19]]){
+ let offset=delay?Math.floor((delay+Math.random()*.01)*rate):0
+ let f=2*pi*pitch*(490+Math.random()*240)
+ for(let j=0;j<rate*.105;j++){
+ let t=j/rate
+ out[offset+j]+=weight*((Math.random()-.5)*.54*Math.exp(-780*t)+(.33*S(f*t)+.25*S(f*2.39*t)+.15*S(f*3.64*t))*Math.exp(-115*t)+.16*S(f*.53*t)*Math.exp(-180*t))
+ }
+ }
+ let src=sound.createBufferSource(),gain=sound.createGain()
+ gain.gain.value=Math.min(.85,.38+force/1300)
+ src.buffer=buf;src.connect(gain);gain.connect(sound.destination);src.start()
+}
+function serve(){
+ gateHit=-1
+ ball={x:-87,y:722,vx:0,vy:0};mode='ready';shield=4.8;combo=1;stuck=0
+}
+function reset(){
+ riseAt=Infinity
+ for(const s of stones){s.strikes=0;s.solid=false;s.touching=false;s.last=-100}
+ firstToll=null;summoned=swat=-100;passHit=-1;points=hits=time=0;lives=5;flash=Array(5).fill(-1);fx=[];serve()
+}
+function launch(){
+ unlock()
+ if(mode==='won'||mode==='lost')reset()
+ if(mode==='ready'){mode='play';ball.vx=120;ball.vy=-830}
+ else mode=mode==='paused'?'play':'paused'
+}
+function burst(x,y,t){
+ fx.push({x,y,t,life:.72})
+}
+function tick(dt){
+ if(mode!=='play')return
+ time+=dt;shield-=dt;dt*=.69
+ const b=ball,gravity=575+Math.min(160,Math.max(0,time-30)*3)
+ b.vy+=gravity*dt;b.x+=b.vx*dt;b.y+=b.vy*dt
+ function collide(x,y,rad,e,side=-1,speed=0,u=0){
+ let dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||.001
+ if(d>=rad)return false
+ let nx=dx/d,ny=dy/d,v=b.vx*nx+b.vy*ny
+ b.x+=nx*(rad-d);b.y+=ny*(rad-d)
+ if(side>=0&&speed<0&&ny<.3){
+ let dir=side?-1:1
+ let aim=Math.max(-.51,Math.min(.57,(u-.48)*1.24+angles[side]*.28))
+ combo=1;b.vx=dir*aim*865;b.vy=-Math.sqrt(865**2-b.vx**2)
+ return true
+ }
+ if(v>=0)return false
+ b.vx-=(1+e)*v*nx;b.vy-=(1+e)*v*ny
+ return v< -30
+ }
+ function rail(x,y,X,Y,w=17,side=-1,speed=0){
+ let dx=X-x,dy=Y-y,u=Math.max(0,Math.min(1,((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy)))
+ collide(x+dx*u,y+dy*u,side<0?w:29-5*u,side<0?.72:.32,side,speed,u)
+ }
+ for(let w of walls)rail(...w)
+ // A hinged one-way gate lets rising shots through and catches falling balls.
+ const edge=654-(b.x+198)*.12
+ if(b.vy>0&&b.x>=-213&&b.x<=-45&&b.y>=edge-28&&b.y-b.vy*dt<=edge-26&&time-gateHit>.33){
+ b.y=edge-29;gateHit=time
+ b.vy=-Math.max(560,Math.min(735,b.vy*.96))
+ b.vx=85+(-110-b.x)*1.3
+ burst(-120,610,'SAVE')
+ }
+ if(b.y<372)for(let s of [-1,1])for(let i=0;i<20;i++){
+ let t=i/20,u=t+.05;rail(s*236*t*(2-t),151+76*t+126*t*t,s*236*u*(2-u),151+76*u+126*u*u)}
+ for(let i=0;i<2;i++){
+ let s=i?1:-1,a=angles[i],da=keys[i]?Math.max(-dt*11,-.52-a):Math.min(dt*5,.34-a)
+ angles[i]+=da;a+=da
+ rail(s*145,731,s*(145-126*C(a)),731+126*S(a),0,i,da)
+ }
+ for(let i=0;i<5;i++){
+ let [x,y]=i<3?targets[i]:pegs[i-3]
+ // Reflect in the target's moving frame, then restore table velocity.
+ let drift=0
+ if(i<3&&firstToll!==null){
+ const shift=slide(i)
+ x+=shift
+ drift=(shift-slide(i,time-dt/.69))/dt
+ }
+ b.vx-=drift
+ const impact=collide(x,y,i<3?72:59,i<3?.83:1.04)
+ b.vx+=drift
+ if(impact&&time-flash[i]>.28){
+ flash[i]=time
+ if(i<3){if(!combo){flash[i]=time-.22;continue}combo=0;hits++;points+=500;burst(x,y-48,'+500')
+ if(hits===8)riseAt=time
+ if(hits===10){summoned=time;burst(0,594,'THE HAND WAKES')}
+ if(hits>=goal)mode='won'}
+ else{clatter(i-3,Math.hypot(b.vx,b.vy));points+=50;burst(x,y-32,'+50')}
+ let speed=Math.hypot(b.vx,b.vy)
+ if(speed<380){b.vx+=(b.x-x)*3.2;b.vy+=(b.y-y)*3.2}
+ }
+ }
+ if(time-riseAt>=1.22&&mode==='play'){
+ for(const s of stones){
+ if(s.strikes===2)continue
+ const y=Math.max(s.y-9,Math.min(s.y+7,b.y))
+ const distance=Math.hypot(b.x-s.x,b.y-y)
+ // Let a ball already on top of a rising marker clear it first.
+ if(!s.solid&&distance<=34)continue
+ s.solid=true
+ if(distance>38)s.touching=false
+ const struck=collide(s.x,y,34,.87)
+ if(struck&&!s.touching){
+ s.strikes++;s.last=time
+ if(s.strikes===2)crunch()
+ else clatter(s.x>0,320)
+ }
+ if(distance<=34)s.touching=true
+ }
+ }
+
+ if(hits>=10&&mode==='play')crawl(false)
+ // Keep the ball inside the sloped return rails even on a pivot pinch.
+ const limit=219-Math.max(0,Math.min(124,b.y-607))*91/124
+ if(Math.abs(b.x)>limit){
+ let side=Math.sign(b.x)
+ b.x=side*limit;b.vx=-side*Math.max(95,Math.abs(b.vx)*.72)
+ }
+ let v=Math.hypot(b.vx,b.vy)
+ if(v>920){b.vx*=920/v;b.vy*=920/v}
+ stuck=v<60&&b.y<680?stuck+dt:0
+ if(stuck>.65){b.vx=b.x>0?-185:185;b.vy=-220;stuck=0}
+ if(b.y>580)combo=1; if(b.y>797&&mode==='play'){
+ if(shield>0){b.y=693;b.vy=-820;b.vx=145}
+ else if(--lives<=0)mode='lost'
+ else serve()
+ }
+ fx=fx.filter(o=>(o.life-=dt)>0)
+}
+function draw(){
+ drawStones()
+ crawl(true)
+ let age=time-gateHit
+ move('gate',-198,654,-6.84+19*S(age*29)*Math.exp(-age*10))
+ move('orb',ball.x,ball.y)
+ move('left',-145,731,angles[0]*180/pi)
+ move('right',145,731,-angles[1]*180/pi,-1,1)
+ for(let i=0;i<5;i++){
+ let a=Math.max(0,1-(time-flash[i])*5)
+ if(i<3)move('crypt'+i,slide(i),0,0,1+a*.105)
+ else{
+ let t=time-flash[i],shake=Math.max(0,1-t/.29)
+ move('peg'+(i-3),shake*4*S(121*t),shake*3*S(93*t),shake*10*S(85*t),1+a*.13)
+ el('light'+(i-3)).setAttribute('opacity',Math.min(1,Math.max(0,(.19-t)*10)))
+ }
+ }
+ el('fx').innerHTML=fx.map(o=>g(o.x,o.y-(.72-o.life)*70,'<g stroke="'+K+'" stroke-width="4" paint-order="stroke">'+txt(0,0,o.t,23,W,1)+'</g>')).join('')
+ if(previous===mode+'-'+points&&lastLives===lives)return
+ previous=mode+'-'+points
+ el('score').textContent=String(points).padStart(6,'0')
+ el('hits').textContent=hits+' / '+goal
+ if(lastLives!==lives)el('lives').innerHTML=many(5,i=>g((i-2)*40,161,i<lives?orb:circle(0,0,14,'none',K,2),0,.88))
+ lastLives=lives
+ el('notice').textContent=mode==='ready'?'SPACE TO LAUNCH':mode==='play'?'SPACE TO PAUSE':''
+ let msg={won:'Victory',lost:'Game Over',paused:'Paused'}[mode]
+ el('modal').innerHTML=msg?g(0,456,p('M-211 -93H211V93H-211Z',W,K,8)+line('M-201 -83H201V83H-201Z',K,2)+txt(0,-14,msg,54,K,0)+g(0,9,ornament)+txt(0,54,mode==='paused'?'SPACE TO RESUME':'SPACE TO PLAY AGAIN',19)):''
+}
+onkeydown=e=>{
+ let i=['ArrowLeft','ArrowRight'].indexOf(e.code)
+ if(i>=0){keys[i]=true;if(mode==='ready')launch()}
+ else if(e.code==='Space'){if(!e.repeat)launch()}
+ else return
+ e.preventDefault()
+}
+onkeyup=e=>{keys[['ArrowLeft','ArrowRight'].indexOf(e.code)]=false}
+onblur=()=>{keys.fill(false);if(mode==='play')mode='paused'}
+let fingers={}
+onpointerdown=e=>{
+ if(mode!=='play'||e.clientY>innerHeight*.89&&Math.abs(e.clientX-innerWidth/2)<innerHeight*.15){launch();return}
+ keys[fingers[e.pointerId]=+(e.clientX>innerWidth/2)]=true
+}
+onpointerup=onpointercancel=e=>{keys[fingers[e.pointerId]]=false;delete fingers[e.pointerId]}
+reset();draw()
+let last=0
+function frame(t){
+ let d=Math.min(.05,(t-last)/1000);last=t
+ let steps=Math.ceil(d*240)
+ for(let i=0;i<steps;i++)tick(d/steps)
+ draw();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script></html>
+
+
+
+
+
+

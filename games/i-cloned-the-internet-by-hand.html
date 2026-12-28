@@ -1,0 +1,244 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>I Cloned The Internet By Hand</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#164949;overflow:hidden}svg{width:100vw;height:100dvh;display:block;user-select:none}text{font-family:Georgia,serif;font-weight:bold;fill:#24222a;text-anchor:middle}.mono{font: bold 21px 'Courier New',monospace}.small{font:bold 18px Arial;letter-spacing:3px}.ink{stroke:#24222a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke-width:3}.paper{filter:drop-shadow(3px 7px 2px #4f321e50)}.fold,.card{transform-box:fill-box;transform-origin:50% 100%;animation:open .8s .35s backwards}.card{animation-delay:.7s}.book{animation:open .65s backwards;transform-origin:center}@keyframes open{0%{transform:perspective(1300px) rotateX(-89deg);opacity:0}70%{transform:perspective(1300px) rotateX(5deg)}100%{transform:rotateX(0)}}.card.dealt{animation:none}.card.play{animation:play .72s both}@keyframes play{40%{transform:translateY(-46px) scale(1.06)}}.jolt{animation:jolt .5s}@keyframes jolt{30%{transform:translate(-18px,6px) rotate(-2deg)}65%{transform:translateX(10px)}}#move{transform-box:fill-box;transform-origin:center}#hero{transform-origin:410px 540px}.steam{animation:steam 3s infinite ease-in-out}@keyframes steam{50%{transform:translateY(-10px);opacity:.45}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<svg viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" aria-label="I Cloned The Internet By Hand. Keyboard card duel.">
+<defs>
+<filter id="grain"><feTurbulence baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/></filter>
+<linearGradient id="page"><stop stop-color="#ffeac1"/><stop offset=".07" stop-color="#fff3d7"/><stop offset=".88" stop-color="#ffefcc"/><stop offset=".98" stop-color="#e5c595"/><stop offset="1" stop-color="#b58a62"/></linearGradient>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#792821" opacity=".34"/></pattern>
+<pattern id="desk" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#92cdc2" opacity=".14" fill="none"/></pattern>
+<path id="leaf" d="M720 66 Q470 8 119 58 L73 828 Q432 773 720 842Z"/>
+<g id="pages"><use href="#leaf" y="24" fill="#ac7349" stroke="#452e28" stroke-width="5"/><use href="#leaf" y="18" fill="#efd29e" stroke="#986c4c" stroke-width="3"/><use href="#leaf" y="10" fill="#f3d9aa" stroke="#986c4c" stroke-width="3"/><use href="#leaf" fill="url(#page)" stroke="#916947" stroke-width="2"/></g>
+<path id="star" d="M0 -34Q4 -4 24 0Q4 5 0 34Q-4 5 -24 0Q-4 -5 0 -34" fill="#ffb828" stroke="#27212a" stroke-width="4"/>
+<path id="heart" d="M0 16L-15 1C-27 -15 -7 -23 0 -11C7 -23 27 -15 15 1Z" stroke="#25232a" stroke-width="3"/>
+<g id="window" class="ink"><rect width="210" height="149" rx="8" fill="#fff9df" stroke="#fff9df" stroke-width="16"/><rect width="210" height="149" rx="8" fill="#fff9df"/><path d="M0 32V6Q0 0 7 0H204L210 6V32Z" fill="#56bcb2"/><path d="M184 10l12 12m0 -12l-12 12M14 16h4m12 0h4m12 0h4" fill="none"/><circle cx="35" cy="70" r="17" fill="#ffb42c"/><path d="M69 61h103M69 78h65M20 107h170M20 125h120" stroke-width="7"/></g>
+<g id="shield" class="ink"><path fill="#fff6d8" d="M0 -53L49 -36Q49 29 0 54Q-49 29 -49 -36Z"/><path fill="#238b85" d="M0 -41L36 -28Q35 18 0 40Q-35 18 -36 -28Z" stroke-width="3"/><path d="M-18 -4L-4 11L20 -16" stroke="#fff6d8" stroke-width="9" fill="none"/></g>
+<g id="hammer" class="ink" transform="rotate(36)"><rect x="-12" y="-25" width="24" height="90" rx="7" fill="#dc7040"/><path d="M-38 -45H14Q42 -45 53 -16L18 -24L13 -10H-38Z" fill="#fff4d9"/><rect x="-48" y="-50" width="19" height="45" rx="4" fill="#67afa8"/><path d="M-3 3v42" stroke="#ffba58" stroke-width="4"/></g>
+<g id="bug" class="ink"><path d="M-16 -23L-31 -44M16 -23L31 -44M-25 -9L-48 -22M25 -9L48 -22M-23 10H-51M23 10H51M-22 26L-44 44M22 26L44 44"/><circle cy="-20" r="21" fill="#28232a"/><ellipse cy="9" rx="33" ry="38" fill="#fff2cb"/><path d="M0 -26V45M-30 -6H30"/><circle cx="-15" cy="12" r="4"/><circle cx="15" cy="24" r="4"/></g>
+<g id="fix"><use href="#bug"/><circle r="57" class="ink" fill="none"/><path d="M-40 40L40 -40" stroke="#24222a" stroke-width="10"/></g>
+</defs>
+<rect x="-3000" y="-2000" width="7400" height="5000" fill="url(#desk)"/>
+<g class="ink" transform="translate(40 480) rotate(12)"><path fill="#ffc047" d="M-15 0L0 -66L15 0V318H-15Z"/><path d="M-15 0L0 -66L15 0L0 -5Z" fill="#f6ddab"/><path d="M-5 -43L0 -66L5 -43Z"/><path d="M4 3V318" stroke="#bf5833"/><rect x="-16" y="318" width="32" height="43" rx="5" fill="#f57861"/><rect x="-16" y="303" width="32" height="25" fill="#b9c9b9"/></g>
+<g class="book">
+<path d="M94 51Q430 6 720 64Q1010 6 1346 51L1392 864Q1020 818 720 886Q420 818 48 864Z" fill="#ae402c" stroke="#291f23" stroke-width="8" style="filter:drop-shadow(1px 15px 9px #001c20aa)"/>
+<use href="#pages"/><use href="#pages" transform="translate(1440) scale(-1 1)"/>
+<path d="M1150 796l5 100 32 -24 34 21 -10 -98" fill="#d84831" stroke="#722d23" stroke-width="3"/>
+<text x="720" y="137" font-size="80" letter-spacing="-4" textLength="1115" lengthAdjust="spacingAndGlyphs">I Cloned The Internet <tspan fill="#c4432d" font-style="italic">By Hand</tspan></text>
+<path d="M163 160Q591 151 983 161Q574 163 163 160M991 157Q1142 133 1281 151Q1113 149 991 164" fill="#c4432d"/>
+<g class="fold">
+<path d="M172 524L219 467L150 453L207 395L154 343L245 350L204 248L308 288L321 197L394 259L469 183L488 272L607 216L572 318L671 300L623 390L682 426L597 465L641 527Z" fill="#ffbd37"/>
+<use href="#window" transform="translate(162 272) rotate(-12)" class="paper"/>
+<use href="#window" transform="translate(472 291) rotate(11) scale(.86)" class="paper"/>
+<use href="#star" transform="translate(240 206) scale(.74)"/><use href="#star" transform="translate(646 253) scale(.63)"/>
+<ellipse cx="422" cy="539" rx="250" ry="18" fill="#784121" opacity=".23"/>
+</g>
+<g class="fold"><g id="hero" class="ink paper">
+<path d="M267 532L256 415L306 393L306 364L343 348L299 270L312 215L396 189L475 212L500 283L486 381L531 413L563 338L630 336L625 478L576 537Z" fill="#fff9df" stroke="#fff9df" stroke-width="24"/>
+<path d="M261 533Q248 441 310 395Q283 334 380 354L465 368Q506 371 493 406L532 455L558 416L628 442Q630 519 565 535Z" fill="#ee593b"/>
+<path d="M270 532L324 412Q390 439 445 430L490 502L530 477L609 493L573 532" fill="url(#dots)" stroke="none"/>
+<path d="M323 378L426 428L484 391M423 428L407 501M444 426L457 482M508 473L533 455M561 428L606 457" fill="none"/>
+<path d="M365 341L356 388L419 415L444 388L447 344" fill="#e78b5e"/>
+<g transform="rotate(-8 401 295)">
+<path d="M330 305Q318 216 407 222Q486 207 480 291L501 312L478 319Q476 397 406 375L366 343Q319 349 330 305Z" fill="#ffb881"/>
+<path d="M339 330Q293 296 309 251L278 238L319 230L301 201Q348 215 389 190Q449 160 495 216L476 212L501 242Q446 260 366 247L356 310Z" fill="#28252b"/>
+<path d="M327 228Q385 226 421 201M366 232Q410 209 455 215" fill="none" stroke="#57505a" stroke-width="6"/>
+<path d="M353 303C314 267 305 336 354 332M335 309L343 316" fill="#ffb881"/>
+<circle cx="338" cy="331" r="6" fill="#ffc638" stroke-width="3"/>
+<path d="M347 284L382 276M380 268H440L437 291Q432 319 399 303Q384 298 380 268M450 268H493Q495 310 465 303Q453 302 450 268M440 276H450" fill="#24222a"/>
+<path d="M400 277L398 290M415 277L411 297M468 277L466 291" stroke="#fff9df" stroke-width="5"/>
+<path d="M401 324Q432 344 464 322Q447 371 401 324Z" fill="#fff9df" stroke-width="4"/>
+<path d="M389 339l-4 5m16 2l-4 6m17 1l-4 6m19 0l-3 6m17 -4l-1 6" class="line"/>
+</g>
+<g transform="rotate(9 591 390)">
+<path d="M557 320H634L625 430H564Z" fill="#fff7db"/>
+<path d="M559 352H632L628 400H562Z" fill="#369c91"/>
+<ellipse cx="596" cy="376" rx="11" ry="16" fill="#62362a" transform="rotate(30 596 376)" stroke-width="3"/>
+<path d="M591 390Q604 382 600 363" stroke="#fdd79c" stroke-width="3"/>
+<path d="M550 323V313L557 310L560 299H629L634 311L641 313V323Z" fill="#302b31"/>
+<path d="M571 289Q583 279 572 267T575 242M601 287Q614 274 601 260T603 229" class="steam" fill="none" stroke="#504139" stroke-width="4"/>
+<path d="M568 430Q536 423 548 379Q555 364 569 379L581 401L608 390Q638 376 638 399Q647 416 626 438Q600 458 568 430Z" fill="#ffb881"/>
+<path d="M608 408l29 -13m-22 26l23 -12" class="line"/>
+</g>
+<path d="M209 533L175 403Q173 393 187 393H399L435 533Z" fill="#88c6bc" stroke="#fff9df" stroke-width="17"/>
+<path d="M209 533L175 403Q173 393 187 393H399L435 533Z" fill="#85bdb6"/>
+<path d="M188 403H392L420 517" fill="none" stroke="#d6e8cd" stroke-width="6"/>
+<rect x="200" y="522" width="298" height="17" rx="7" fill="#fff2cb"/>
+<text transform="translate(301 476) skewX(14)" stroke="none" font-size="47" font-family="monospace">&lt;/&gt;</text>
+</g></g>
+<g transform="translate(1031 0)">
+<text x="-210" y="222" class="small">LIVES</text><g id="hearts" fill="#e74d37"><use href="#heart" x="-142" y="215"/><use href="#heart" x="-98" y="215"/><use href="#heart" x="-54" y="215"/><use href="#heart" x="-10" y="215"/></g>
+<text x="147" y="222" class="mono" id="score">PAGES 00 / 15</text>
+<g class="fold"><path d="M-245 267L247 262L252 458L-245 464L-243 398L-298 396L-245 355Z" fill="#fffaf0" stroke="#26232a" stroke-width="4" class="paper"/>
+<path d="M-82 249L81 247L78 274L-79 278Z" fill="#e8b15a" opacity=".75"/>
+<text y="313" class="small" id="who" style="fill:#b03323">THE COFFEE CROOK PLAYS</text>
+<g id="pair" display="none">
+<g transform="translate(-114 373)">
+<rect x="-104" y="-44" width="211" height="93" rx="9" fill="#6f452d" opacity=".32"/>
+<rect id="face0" x="-106" y="-47" width="211" height="93" rx="9" stroke="#26232a" stroke-width="3"/>
+<text id="step0" class="small" y="-15"></text>
+<text id="attack0" font-size="27" y="21"></text></g><g transform="translate(114 373)">
+<rect x="-104" y="-44" width="211" height="93" rx="9" fill="#6f452d" opacity=".32"/>
+<rect id="face1" x="-106" y="-47" width="211" height="93" rx="9" stroke="#26232a" stroke-width="3"/>
+<text id="step1" class="small" y="-15"></text>
+<text id="attack1" font-size="27" y="21"></text></g>
+</g><text y="377" id="move" font-size="48">Popup Spam</text>
+<text y="421" id="quip" font-size="22" font-style="italic">“Your latte is in the cloud.”</text>
+<rect x="-225" y="441" width="450" height="8" rx="4" fill="#ead7b7"/><rect id="time" x="-225" y="441" width="450" height="8" rx="4" fill="#24847e"/></g>
+<text y="510" font-size="25" id="goal">Restore 15 pages to win back your coffee.</text>
+<text y="546" class="mono" id="hint">Press 1, 2 or 3 to counter.</text>
+</g>
+<g transform="translate(356 687) rotate(-4)"><g class="card paper" id="c0">
+<rect x="-168" y="-99" width="336" height="213" rx="15" fill="#b5865c" stroke="#26232a" stroke-width="4"/>
+<rect x="-168" y="-106" width="336" height="212" rx="15" fill="#fff9e2" stroke="#26232a" stroke-width="4"/>
+<rect x="-157" y="-95" width="314" height="190" rx="9" fill="#75c9bd" stroke="#29252a" stroke-width="2"/>
+<rect x="-143" y="-81" width="47" height="49" rx="8" fill="#26232a"/><text x="-120" y="-45" font-size="35" style="fill:white">1</text>
+<use href="#shield" transform="translate(0 -38) scale(.81)"/>
+<use href="#star" transform="translate(89 -45) scale(.43)"/><use href="#star" transform="translate(-79 -16) scale(.29)"/>
+<text y="47" font-size="43">Block</text>
+<text y="79" class="mono">vs Popup Spam</text></g></g><g transform="translate(720 678) rotate(0)"><g class="card paper" id="c1">
+<rect x="-168" y="-99" width="336" height="213" rx="15" fill="#b5865c" stroke="#26232a" stroke-width="4"/>
+<rect x="-168" y="-106" width="336" height="212" rx="15" fill="#fff9e2" stroke="#26232a" stroke-width="4"/>
+<rect x="-157" y="-95" width="314" height="190" rx="9" fill="#ffc34b" stroke="#29252a" stroke-width="2"/>
+<rect x="-143" y="-81" width="47" height="49" rx="8" fill="#26232a"/><text x="-120" y="-45" font-size="35" style="fill:white">2</text>
+<use href="#fix" transform="translate(0 -38) scale(.81)"/>
+<use href="#star" transform="translate(89 -45) scale(.43)"/><use href="#star" transform="translate(-79 -16) scale(.29)"/>
+<text y="47" font-size="43">Patch</text>
+<text y="79" class="mono">vs Code Bugs</text></g></g><g transform="translate(1084 687) rotate(4)"><g class="card paper" id="c2">
+<rect x="-168" y="-99" width="336" height="213" rx="15" fill="#b5865c" stroke="#26232a" stroke-width="4"/>
+<rect x="-168" y="-106" width="336" height="212" rx="15" fill="#fff9e2" stroke="#26232a" stroke-width="4"/>
+<rect x="-157" y="-95" width="314" height="190" rx="9" fill="#f88867" stroke="#29252a" stroke-width="2"/>
+<rect x="-143" y="-81" width="47" height="49" rx="8" fill="#26232a"/><text x="-120" y="-45" font-size="35" style="fill:white">3</text>
+<use href="#hammer" transform="translate(0 -38) scale(.81)"/>
+<use href="#star" transform="translate(89 -45) scale(.43)"/><use href="#star" transform="translate(-79 -16) scale(.29)"/>
+<text y="47" font-size="43">Ban</text>
+<text y="79" class="mono">vs Forum Trolls</text></g></g><text x="720" y="822" class="small" id="footer">P · PAUSE</text>
+</g>
+<rect width="1440" height="900" filter="url(#grain)" opacity=".15" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<script>
+const el=id=>document.getElementById(id),put=(id,s)=>el(id).textContent=s;
+const moves=['Popup Spam','Code Bugs','Forum Trolls'],cards=['Block','Patch','Ban'];
+const quotes=[['Your latte is in the cloud.','Just accept all cookies.','Only 83 tabs to go!','Subscribe to sip.'],['Works on my machine.','That’s a premium feature.','I shipped it on Friday.','Have you tried more coffee?'],['First!','Actually, I founded this thread.','Source? Trust me, bro.','My mug now. Cope.']];
+let state='ready',life=4,score=0,move=0,elapsed=0,round=0,left=0,total=0,paused=false,last=0,bag=[];
+let double=false,second=0,firstDone=false,base=8;
+function displayPair(on){
+ el('pair').setAttribute('display',on?'inline':'none');
+ for(const id of ['move','quip'])el(id).setAttribute('display',on?'none':'inline');
+}
+function paintPair(){
+ displayPair(true);
+ put('who','PHASE 2  •  '+left.toFixed(1)+' s');
+ for(let i=0;i<2;i++){
+  const done=i===0&&firstDone,active=i===Number(firstDone);
+  el('face'+i).setAttribute('fill',done?'#75c9bd':active?'#ffc34b':'#ffdfb6');
+  put('step'+i,done?'✓ DONE':i?'SECOND':'FIRST');
+  put('attack'+i,moves[i?second:move]);
+ }
+ put('hint',firstDone?'Finish the right card!':'Counter both, left to right.');
+}
+function showMove(){
+ put('who','THE COFFEE CROOK PLAYS');put('move',moves[move]);put('quip','“'+quotes[move][round%4]+'”');
+ put('hint',state==='ready'?'Press 1, 2 or 3 to counter.':'Play a counter with 1, 2 or 3.');
+}
+function progress(){
+ put('score','PAGES '+String(score).padStart(2,'0')+' / 15');
+ Array.from(el('hearts').children).forEach((h,i)=>h.setAttribute('fill',i<life?'#e74d37':'#ddc9a9'));
+}
+function reset(){
+ double=firstDone=false;base=8;displayPair(false);life=4;score=round=elapsed=move=0;bag=[];state='ready';progress();showMove();
+ put('goal','Restore 15 pages to win back your coffee.');put('footer','P · PAUSE');bar(1);
+}
+function bar(p){el('time').setAttribute('width',450*Math.max(0,p));el('time').setAttribute('fill',p<.3?'#ce432a':'#24847e')}
+function next(){
+ if(score===15||life===0){
+ state='end';let win=score===15;
+ put('who',win?'ALL 15 PAGES RESTORED':'OUT OF LIVES');put('move',win?'Coffee reclaimed!':'Coffee stolen!');
+ put('quip',win?'“Fine. Can I at least keep the lid?”':'“Thanks for the free refill.”');
+ put('goal',win?'The forums are back. Take a stretch.':score+' of 15 pages restored.');put('hint','Press Enter to play again.');put('footer','');bar(0);return}
+ if(score===10&&!double){
+  double=true;state='result';left=total=4.4;
+  put('who','PHASE 2  •  DOUBLE SHOT');put('move','Two at once!');
+  put('quip','“Let’s see you do that in half the time.”');
+  put('hint','Counter left, then right. One timer.');bar(1);return
+ }
+ if(!bag.length)bag=[0,1,2];
+ let choices=bag.filter(x=>x!==move);if(!choices.length)choices=bag;
+ move=choices[Math.floor(Math.random()*choices.length)];bag.splice(bag.indexOf(move),1);
+ round++;state='active';
+ if(double){
+  firstDone=false;second=(move+1+Math.floor(Math.random()*2))%3;
+  total=left=Math.max(2.25,base/2-(score-10)*.4);
+  paintPair();bar(1);return
+ }
+ total=left=base=Math.max(4.5,8-Math.max(0,Math.floor((elapsed-20)/10))*.55);
+ showMove();bar(1);el('move').animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:270});
+}
+function respond(n){
+ const ok=n===(firstDone?second:move);
+ if(double&&ok&&!firstDone){
+  firstDone=true;el('c'+n).classList.add('dealt','play');paintPair();return
+ }
+ displayPair(false);
+ if(ok)score++;else life--;
+ progress();state='result';left=total=ok?2.85:3.3;
+ if(n>=0)el('c'+n).classList.add('dealt','play');
+ if(ok)el('hero').classList.add('jolt');
+ put('who',ok?cards[n].toUpperCase()+' BEATS '+moves[move].toUpperCase():n<0?'TIME RAN OUT':'WRONG COUNTER');
+ put('move',ok?'Page restored!':'Lost a life!');
+ put('quip',ok?['“Hey! I was reading that!”','“You fixed my favorite bug.”','“But that was my main account!”'][move]:'Use '+(move+1)+' · '+cards[move]+' against '+moves[move]+'.');
+ if(double){
+  put('who',ok?'BOTH CARDS BEATEN':n<0?'TIME RAN OUT':'WRONG COUNTER');
+  if(!ok)put('quip','Needed '+(move+1)+' · '+cards[move]+' then '+(second+1)+' · '+cards[second]+'.');
+ }
+ put('hint',score===15||life===0?'Duel complete':double?'Next pair coming up…':'Next card coming up…');bar(1)
+}
+function pause(){
+ if(state==='end'||state==='ready')return;
+ paused=!paused;displayPair(!paused&&double&&state==='active');
+ if(paused){for(const id of ['who','move','quip','hint'])el(id).dataset.old=el(id).textContent;
+ put('who','COFFEE BREAK');put('move','Paused');put('quip','Your place is saved.');put('hint','Press P to resume.');put('footer','P · RESUME')}
+ else{for(const id of ['who','move','quip','hint'])put(id,el(id).dataset.old);put('footer','P · PAUSE');last=performance.now()}
+}
+addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key.toLowerCase()==='p')return pause();
+ if(paused)return;
+ if(state==='end'&&e.key==='Enter')return reset();
+ if((state==='ready'||state==='active')&&/^[123]$/.test(e.key))respond(Number(e.key)-1)
+});
+addEventListener('blur',()=>{if(!paused)pause()});
+function tick(t){
+ let dt=Math.min(.1,(t-last)/1000);last=t;
+ if(!paused&&(state==='active'||state==='result')){
+ elapsed+=dt;left-=dt;bar(left/total);
+ if(double&&state==='active')put('who','PHASE 2  •  '+Math.max(0,left).toFixed(1)+' s');
+ if(left<=0){if(state==='active')respond(-1);else{
+ for(let i=0;i<3;i++)el('c'+i).classList.remove('play');
+ el('hero').classList.remove('jolt');next()
+ }}
+ }
+ requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick);
+</script></html>
+
+

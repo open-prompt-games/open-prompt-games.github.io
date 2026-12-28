@@ -1,0 +1,404 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Danger — Do Not Stand Under Porch</title>
+<style>
+*{margin:0}body{background:black;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,153.84615dvh);height:auto;image-rendering:pixelated;touch-action:none;user-select:none}
+</style></head><body>
+<canvas width="400" height="260" aria-label="Danger. Do not stand under porch. Hold left and right in turn to swing. Smash ten columns. Dodge falling bricks. Space yanks the ball up under the crane. P pauses."></canvas>
+<script>
+'use strict'
+const canvas=document.querySelector('canvas'),g=canvas.getContext('2d',{alpha:false}),W='#fff',B='#000',round=Math.round
+function box(x,y,w,h,c=B){g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))}
+function line(x,y,a,b,c=B,s=1){
+ let n=Math.max(Math.abs(a-x),Math.abs(b-y),1)
+ for(let i=0;i<=n;i++)box(x+(a-x)*i/n,y+(b-y)*i/n,s,s,c)
+}
+function disk(x,y,r,c=B){for(let j=-r;j<=r;j++){let w=round(Math.sqrt(r*r-j*j));box(x-w,y+j,2*w+1,1,c)}}
+function dots(x,y,w,h,n=2,c=B){for(let i=0;i<h;i++)for(let j=(i%2)*n/2;j<w;j+=n)box(x+j,y+i,1,1,c)}
+const glyph={}
+'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!/-:<>.'.split('').forEach((l,i)=>glyph[l]=[
+'0e11111f111111','1e11111e11111e','0f10101010100f','1e11111111111e','1f10101e10101f','1f10101e101010','0f10101711110f','1111111f111111','1f04040404041f','0702020212120c','11121418141211','1010101010101f','111b1515111111','11191915131311','0e11111111110e','1e11111e101010','0e11111115120d','1e11111e141211','0f10100e01011e','1f040404040404','1111111111110e','11111111110a04','11111115151b11','11110a040a1111','11110a04040404','1f01020408101f',
+'0e11131519110e','040c040404040e','1e01010e10101f','1e01010e01011e','02060a121f0202','1f10101e01011e','0e10101e11110e','1f010204080808','0e11110e11110e','0e11110f01010e','04040404040004','01010204081010','0000001f000000','00040000000400','0004081f080400','0004021f020400','00000000000404'][i])
+function label(t,x,y,s=1,c=B,bold=0){
+ x=round(x-((6*s+bold)*t.length-s)/2)
+ for(let l of t){let code=glyph[l];if(code)for(let i=0;i<7;i++)for(let j=0;j<5;j++)if(parseInt(code.slice(i*2,i*2+2),16)&16>>j)box(x+j*s,y+i*s,s+bold,s,c)
+ x+=6*s+bold}
+}
+function stripe(x,y,w,h){box(x,y,w,h,W);for(let i=0;i<h;i++)for(let j=0;j<w;j++)if((j+i)%16<8)box(x+j,y+i,1,1)}
+const scene=document.createElement('canvas');scene.width=400;scene.height=260
+let seed=39
+function rnd(n){seed=seed*16807%2147483647;return seed%n}
+function sky(){
+ box(0,0,400,260,W)
+ for(let [x,y] of [[-8,96],[106,111],[240,87],[366,119],[153,164],[266,156]]){
+ let radii=[4,7,10+rnd(4),10,6,4];for(let i=0;i<6;i++)disk(x+i*7,y-1,radii[i])
+ box(x-11,y,59,3);box(x-12,y+3,64,10,W)
+ for(let i=0;i<6;i++)disk(x+i*7,y-1,radii[i]-1,W)
+ box(x-9,y,54,2,W);box(x-8,y+2,46,1);dots(x+7,y-2,28,4,4);box(x+50,y+2,9,1)
+ }
+ for(let [x,y] of [[146,90],[157,85],[165,94],[235,118],[247,112],[27,128]]){
+ line(x,y,x+3,y+2);line(x+3,y+2,x+6,y-1)}
+ for(let x=0;x<400;){let w=9+rnd(21),y=166+rnd(33)
+ box(x,y,w,50);box(x+1,y+1,w-2,49,W);dots(x+1,y+1,w-2,48,4)
+ if(rnd(2))box(x+4,y-5,2,6)
+ for(let j=y+4;j<207;j+=6)for(let i=x+3;i<x+w-3;i+=5)box(i,j,2,3)
+ x+=w}
+ for(let x of [22,362,376]){
+ box(x,143,7,60);box(x-1,141,9,4);for(let y=147;y<188;y+=10)box(x+1,y,4,5,W)}
+ for(let x=0;x<400;x+=3){let y=193+rnd(13);box(x,y,4,25);dots(x,y-4,4,4)}
+ box(0,207,400,53);box(0,208,400,1,W)
+ for(let i=0;i<135;i++)box(rnd(400),210+rnd(8),rnd(6)+1,1,W)
+ scene.getContext('2d').drawImage(canvas,0,0)
+}
+sky()
+function header(){
+ box(0,0,400,63);stripe(5,5,108,27);stripe(287,5,108,27)
+ label('DANGER',200,5,4,W,3);label('DO NOT STAND UNDER PORCH',200,37,2,W,1)
+ box(0,55,400,1,W);box(0,58,400,2,W)
+ for(let x=7;x<400;x+=16)box(x,61,3,1,W)
+}
+function pillar(x,hp){
+ const max=5+stage
+ box(x-29,201,58,7);box(x-25,196,50,5);box(x-23,197,46,1,W)
+ if(!hp)return
+ box(x-30,63,60,5);box(x-26,68,52,5);box(x-22,73,44,4)
+ box(x-26,65,52,1,W);box(x-23,70,46,1,W)
+ for(let i=0;i<7;i++)for(let d of [-1,1])box(x+d*(48-i*4)-4,63+i*4,9,5)
+ box(x-20,76,40,120)
+ for(let i=0;i<12;i++){
+ let y=76+i*10
+ for(let j=i%2?-1:0;j<2;j++){
+ let a=Math.max(x-19,x-19+j*19+(i%2)*10),b=Math.min(x+19,x-19+(j+1)*19+(i%2)*10)
+ box(a,y,b-a-1,9,W);box(a+1,y+7,b-a-3,1)
+ dots(a+1,y+5,Math.min(4,b-a-3),2)
+ box(a+2+(i*3+5)%(b-a-4),y+2,2,1)
+ }}
+ let damage=1-hp/max
+ for(let d of [-1,1]){
+ let n=round(damage*19),a=x+d*19,y=149
+ for(let i=0;i<n;i++){let b=x+d*(19-i*2),z=y+(i%3===0?0:d*3);line(a,y,b,z,B,2);a=b;y=z}
+ }
+ if(damage>0)for(let i=-24;i<=24;i++){let k=round(damage*(23-Math.abs(i)*.85+(i*17%5)));if(k>0)g.drawImage(scene,x+(x<200?20-k:-20),149+i,k,1,x+(x<200?20-k:-20),149+i,k,1)}
+ box(x-22,186,44,11);for(let i=0;i<max;i++)box(x-max*2+i*4,189,3,5,i<hp?W:B)
+}
+function ballX(){return 200+117*Math.sin(angle)}
+function ballY(){return 65+117*Math.cos(angle)-liftY}
+function linedUp(){return ballX()>=232&&ballX()<=300}
+function platform(){
+ if(broken)return
+ line(255,131,294,120)
+ box(244,127,42,10);stripe(245,128,40,7)
+ if(linedUp()&&!winch){
+  box(232,108,15,15);label('!',239,112,1,W,2)
+ }
+ inspector()
+}
+function pull(dt){
+ winch+=dt
+ const height=65+117*Math.cos(angle)-94
+ liftY=height*(winch<.19?1-(1-winch/.19)**2:1-((winch-.19)/.41)**2)
+ if(!broken&&linedUp()&&ballY()<=132){
+  broken=true;shake=.28;debris(264,126,40);notice=2
+  if(shot&&shot.t<0)shot=null
+ }
+ if(winch>=.6){winch=liftY=0;v*=.7}
+}
+function ball(){
+ let x=ballX(),y=ballY()
+ if(winch&&winch<.22)for(let k of [-15,-9,0,9,15]){
+  box(x+k-1,y+22,3,14,W);box(x+k,y+22,1,13-Math.abs(k)/2)
+ }
+ const links=round(Math.hypot(x-200,y-65)/8.35)
+ for(let i=0;i<=links;i++){
+ let a=200+(x-200)*i/links,b=65+(y-65)*i/links
+ disk(a,b,4);disk(a,b,2,W);line(a,b,a+(x-200)/23,b+(y-65)/23,B,2)}
+ box(188,60,24,7);disk(200,66,8);disk(200,66,5,W);disk(200,66,3)
+ disk(x,y,22,W);disk(x,y,21);disk(x,y,19,W);disk(x,y,18)
+ for(let i=-16;i<17;i++)for(let j=-16;j<17;j++)if(i*i+j*j<305&&i+j>11&&(i+j)%2===0)box(x+i,y+j,1,1,W)
+ for(let [a,b,w,h] of [[-14,-7,4,6],[-12,-10,5,5],[-9,-13,6,4],[-5,-14,5,3],[-13,2,2,2]])box(x+a,y+b,w,h,W)
+ if(safe>0&&Math.floor(safe*6)%2)label('!',x,y-6,2,W)
+}
+let angle,v,hp,stage,lives,safe,mode,fall,delay,parts,shake,armed,timer,score,paused
+const keys=new Set()
+let broken,winch,liftY,notice,shot,throwIn,kicked,brick=null
+let spares,swap,piles,crushed
+function damageChain(){
+ safe=3
+ if(--lives)return
+ if(!spares){mode='lost';return}
+ spares--;lives=5;swap=2
+ debris(ballX(),ballY()-25,14)
+ angle=v=liftY=winch=0;armed=true
+}
+function level(){
+ spares=3;lives=5;swap=0;piles=[];crushed=-1
+ broken=false;winch=liftY=notice=0
+ shot=brick=null;throwIn=Math.max(2.6,6-stage);kicked=0
+ angle=v=fall=shake=0;hp=[5+stage,5+stage];parts=[];armed=true;delay=11-stage;safe=0
+}
+function reset(){stage=score=timer=0;level();mode='ready';paused=false;keys.clear()}
+reset()
+function steer(){return Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))}
+function press(k){
+ if(k==='KeyP'&&mode==='play'){paused=!paused;keys.clear();return}
+ if((mode==='won'||mode==='lost')&&k==='Enter')reset()
+ if(k==='Space'&&!paused&&!winch&&!fall&&(mode==='play'||mode==='ready')){
+  mode='play';winch=.001;return
+ }
+ if(!k.startsWith('Arrow')||paused)return
+ keys.add(k);if(mode==='ready')mode='play'
+}
+window.onkeydown=e=>{if(['ArrowLeft','ArrowRight','KeyP','Enter','Space'].includes(e.code)){e.preventDefault();if(!e.repeat)press(e.code)}}
+window.onkeyup=e=>keys.delete(e.code)
+window.onblur=()=>{keys.clear();if(mode==='play')paused=true}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId)
+ if(paused){press('KeyP');return}
+ if(mode==='lost'||mode==='won'){reset();return}
+ let r=canvas.getBoundingClientRect();press(e.clientX<r.left+r.width/2?'ArrowLeft':'ArrowRight')
+}
+canvas.onlostpointercapture=()=>keys.clear()
+function debris(x,y,n){
+ for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(200)-100,vy:-rnd(130),w:2+rnd(8),h:2+rnd(5)})
+}
+function collapse(dt){
+ if(crushed>=0)crushed+=dt
+ for(const pile of piles){
+  const t=pile.t
+  pile.t+=dt
+  if(t<.48&&pile.t>=.48){
+   shake=.22;debris(pile.x,182,30)
+  }
+  if(t<1.04&&pile.t>=1.04){
+   if(crushed<0){
+    crushed=0;broken=true;notice=2
+    if(shot&&shot.t<0)shot=null
+   }
+   shake=.35;debris(288,crushed===0?135:185,42)
+  }
+ }
+}
+function crane(){
+ if(crushed<0){
+ // lattice crane
+ box(285,132,29,2);box(285,128,23,1);box(293,121,2,67);box(285,132,2,56)
+ for(let i=0;i<7;i++){line(286,134+i*8,293,142+i*8);line(293,134+i*8,286,142+i*8)}
+ line(294,120,312,131);box(300,133,12,6);box(281,131,8,8);box(282,132,4,4,W)
+
+ }else{
+  const f=Math.min(1,crushed*3.5),y=132+round(60*f*f)
+  for(let i=0;i<8;i++){
+   let a=y+(197-y)*i/8,b=y+(197-y)*(i+1)/8
+   let x=286+(i%2?1:-1)*round(f*7)
+   line(x,a,294,b,B,2);line(295,a,x,b,B,2)
+  }
+  line(264,y-6*f,312,y+8*f,B,4)
+  line(265,y-6*f,292,y-11,B,2);line(292,y-11,312,y+8*f,B,2)
+  for(let i=0;i<12;i++)chunk(258+i*5,Math.min(201,y-10+(i*7)%17))
+  burst(287,140,crushed)
+ }
+}
+function chunk(x,y){
+ box(x-7,y-4,15,9,W);box(x-6,y-3,13,7);box(x-4,y-2,9,3,W)
+}
+function burst(x,y,t){
+ if(t<0||t>.28)return
+ for(let j=0;j<16;j++){
+  const a=j*Math.PI/8,r=(j%2?34:49)*Math.sqrt(t/.28)
+  line(x,y,x+r*Math.cos(a),y+r*Math.sin(a),j%2?W:B,3)
+ }
+ disk(x,y,round(18*(1-t/.28)),W)
+}
+function rubble(){
+ for(const {x,t} of piles){
+  for(let i=0;i<24;i++){
+   const u=Math.min(1,t/(.29+.016*(i%12)))
+   const row=Math.floor(i/6)
+   const endX=x+((i%6)-2.5)*(13-row*2)+(i*13%5)-2
+   const endY=201-row*7+(i*11%5)-Math.max(0,3-Math.abs(i%6-3))*2
+   chunk(x+(i%2?10:-10)*(1-u)+u*(endX-x),endY-(1-u*u)*(endY-80-9*Math.floor(i/2)))
+  }
+  burst(x,181,t-.48)
+  for(let i=0;i<10;i++){
+   let u=(t-.48-i*.015)/.56
+   if(u<0||u>1)continue
+   const target=crushed<0?137:188
+   chunk(x+(288-x)*u+(i*17%27)-13,183+(target-183)*u-(150+i%4*30)*u*(1-u))
+  }
+ }
+}
+function tick(dt){
+ if(paused||mode!=='play')return
+ timer+=dt;safe-=dt;swap-=dt;collapse(dt);kicked-=dt;shake=Math.max(0,shake-dt)
+ for(let p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=350*dt}
+ parts=parts.filter(p=>p.y<205)
+ if(!hp[0]&&!hp[1]){
+ fall+=dt
+ if(fall>1.73){if(stage===4)mode='won';else{stage++;level()}}
+ return
+ }
+ notice-=dt
+ if(winch)pull(dt)
+ else{
+ v+=(4.6*steer()-3.8*Math.sin(angle)-1.12*v)*dt
+ angle+=v*dt
+ if(Math.abs(angle)<.45)armed=true
+ let d=Math.sign(angle),i=d>0?1:0,limit=hp[i] ? .895 : 1.10
+ if(Math.abs(angle)>=limit){
+ angle=d*limit
+ if(hp[i]&&armed&&Math.abs(v)>.65){
+ armed=false;hp[i]--;shake=.14;debris(200+d*112,150,13)
+ if(!hp[i]){score++;piles.push({x:200+d*132,t:0});shake=.28;for(let j=77;j<195;j+=10)debris(200+d*132,j,5)}
+ }
+ v*=-.52
+ }
+ }
+ if(score===2*stage+2){brick=shot=null;return}
+ attack(dt)
+ delay-=dt
+ if(delay<=0&&!brick&&!shot&&safe<=0){brick={x:200+(rnd(2)?62:-62),t:0};delay=Math.max(4,10-stage-Number(timer>48))}
+ if(brick){
+ brick.t+=dt
+ let y=brickY()
+ if(brick.t>1.65&&safe<=0&&Math.hypot(brick.x-ballX(),y-ballY())<26){
+ damageChain();shake=.28;debris(brick.x,y,15);brick=null
+
+ }else if(y>202){debris(brick.x,y,8);brick=null}
+ }
+}
+function attack(dt){
+ throwIn-=dt
+ if(!broken&&!shot&&!brick&&safe<=0&&throwIn<=0){
+  const heat=Math.min(1,Math.max(0,(timer-30)/50))
+  shot={t:-1.3,x:264,y:78,flight:.92-.34*heat}
+  throwIn=7.6-3.9*heat
+ }
+ if(!shot)return
+ const s=shot
+ s.t+=dt
+ if(s.t<0)return
+ if(s.dx===undefined){
+  s.dx=ballX()-s.x
+  s.dy=ballY()-s.y
+ }
+ s.x+=s.dx*dt/s.flight;s.y+=s.dy*dt/s.flight
+ if(safe<=0&&Math.hypot(s.x-ballX(),s.y-ballY())<28){
+  v=.32*v+(s.dx*Math.cos(angle)-s.dy*Math.sin(angle)>0?1:-1)*2.65
+  damageChain();kicked=1.2;shake=.32;debris(s.x,s.y,22);shot=null
+ 
+ }else if(s.y>201||s.x<94||s.x>306||s.t>1.65){
+  debris(s.x,s.y,9);shot=null
+ }
+}
+function inspector(){
+ const lift=shot&&shot.t<0,reach=shot&&shot.t>=0&&shot.t<.4
+ const y=lift?87:90
+ // Boots, safety vest, hard hat and scowl
+ box(254,117,7,11);box(266,117,7,11)
+ box(251,125,10,3);box(263,125,10,3)
+ box(253,y+18,21,121-y-18);box(255,y+20,17,118-y-20,W)
+ box(258,y+20,3,118-y-20);box(266,y+20,3,118-y-20);box(254,114,19,2)
+ for(let d of [-1,1]){
+  let x=263+d*11,a=lift?263+d*9:reach?241+(d+1)*5:263+d*15
+  let b=lift?83:reach?104:116
+  line(x-2,y+19,a-2,b-2,B,5);disk(a,b,4);disk(a,b,2,W)
+ }
+ box(253,y+6,20,14);box(255,y+8,16,10,W)
+ box(253,y+2,20,6);box(256,y,14,2);box(249,y+6,26,3)
+ box(256,y+3,14,3,W);box(261,y+1,3,5)
+ line(255,y+9,260,y+11,B,2);line(264,y+11,269,y+9,B,2)
+ box(258,y+12,2,2);box(265,y+12,2,2)
+ box(259,y+15,7,2);box(257,y+16,2,2);box(266,y+16,2,2)
+ if(lift){label('!',239,82,2,B,2);label('!',288,82,2,B,2)}
+}
+function cinder(){
+ if(!shot)return
+ const {x,y,dx,dy}=shot
+ if(dx!==undefined)for(let k of [.1,.18,.26])disk(x-dx*k,y-dy*k,2)
+ box(x-14,y-9,29,18,W);box(x-13,y-8,27,16);box(x-11,y-6,23,10,W)
+ box(x-9,y-4,7,6);box(x+3,y-4,7,6);dots(x-11,y+5,23,2,4,W)
+}
+function brickY(){return 69+118*Math.max(0,brick.t-1.65)**2}
+function hud(){
+ box(0,219,400,41);box(5,220,390,1,W)
+ label('COLUMNS '+String(score).padStart(2,'0')+'/10',52,227,1,W,1)
+ label('PORCH '+(stage+1)+'/5',150,227,1,W,1)
+ label('SPARE CHAINS '+spares,255,227,1,W,1)
+ for(let h=0;h<5;h++){
+ let x=325+h*15
+ ;[54,127,127,62,28,8].forEach((m,j)=>{for(let k=0;k<7;k++)if(m&(1<<k))box(x+k*2-6,226+j*2,2,2,W)})
+ if(h>=lives)box(x-6,226,14,12)
+ }
+ box(5,241,390,15,W)
+ let msg=mode==='ready'?'HOLD LEFT / RIGHT TO SWING   -   SMASH 10 COLUMNS':brick?'DODGE THE FALLING BRICK!':safe>0?'CHAIN HIT!   KEEP SWINGING':!armed&&steer()===Math.sign(angle)?'SWING BACK THE OTHER WAY!':'LEFT / RIGHT  SWING      P  PAUSE'
+ if(mode==='ready')msg='LEFT / RIGHT SWING   SPACE YANK   SMASH 10 COLUMNS'
+ else if(!broken&&!brick&&!winch&&safe<=0)msg=linedUp()?'SPACE NOW!  SMASH THE PLATFORM':'SWING UNDER THE CRANE AND PRESS SPACE'
+ if(shot)msg=shot.t<0?'SAFETY INSPECTOR AIMING!':'DODGE THE CINDER BLOCK!'
+ if(shot&&shot.t<0&&linedUp())msg='SPACE NOW!  INTERRUPT THE INSPECTOR'
+ if(notice>0)msg='PLATFORM SMASHED!  INSPECTOR OFF DUTY'
+ if(kicked>0)msg='KNOCKED OFF COURSE!  SWING BACK!'
+ if(crushed>=0&&notice>0)msg='CRANE CRUSHED!'
+ if(swap>0)msg='NEW CHAIN FITTED!   '+spares+' SPARES LEFT'
+ label(msg,200,245,1,B,1)
+}
+function panel(a,b){
+ box(66,99,268,58);box(68,101,264,54,W);box(70,103,260,50)
+ label(a,200,112,2,W,1);label(b,200,137,1,W,1)
+}
+function draw(){
+ g.drawImage(scene,0,0)
+ g.save()
+ if(shake>0)g.translate(rnd(5)-2,rnd(5)-2)
+ crane();pillar(68,hp[0]);pillar(332,hp[1]);rubble()
+ for(let p of parts){box(p.x,p.y,p.w,p.h);box(p.x+1,p.y+1,p.w-2,p.h-2,W)}
+ header()
+ platform()
+ if(brick&&!fall){
+ let x=brick.x,y=brickY()
+ if(brick.t<1.65){
+ for(let j=85;j<204;j+=7)box(x,j,2,3)
+ box(x-10,81,21,22);label('!',x,85,2,W,2)
+ }
+ box(x-10,y-6,21,12);box(x-8,y-4,17,7,W);dots(x-7,y,15,3)
+ }
+ ball()
+ cinder()
+ g.restore()
+ hud()
+ if(fall>.64){panel('PORCH DOWN!',stage===4?'ALL COLUMNS SMASHED':'NEXT PORCH  '+(stage+2)+'/5')}
+ if(paused)panel('PAUSED','P TO RESUME')
+ if(mode==='won'||mode==='lost'){
+ panel(mode==='won'?'YOU WIN!':'OUT OF CHAINS!',score+'/10 COLUMNS   -   ENTER TO REPLAY')
+ box(5,241,390,15,W);label(mode==='won'?'WHO MIXED THAT CEMENT?':'ENTER TO TRY AGAIN',200,245,1,B,1)
+ }
+}
+let last=0
+function frame(t){
+ let dt=Math.min(.06,(t-last)/1000);last=t
+ while(dt>0){let s=Math.min(dt,1/120);tick(s);dt-=s}
+ draw();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script></body></html>
+
+
