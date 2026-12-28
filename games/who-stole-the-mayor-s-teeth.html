@@ -118,6 +118,33 @@ h1:has(span:first-child+b):before,h1:has(span:first-child+b):after{display:none}
 #liftRide b{display:block;font:7vh Impact;letter-spacing:.04em;color:#fff4d6}
 #boardHint{position:absolute;bottom:11%;left:50%;transform:translateX(-50%) rotate(-1deg);padding:.38em .82em;background:#ffe4ad;color:#271924;font:2.45vh Impact;letter-spacing:.06em;box-shadow:0 .17em #4c251c;white-space:nowrap}
 #boardHint.soft{background:#96ebba}
+/* Foil letterhead, perforated stock and a stamped receipt */
+#ending{position:fixed;z-index:11;right:5.4%;top:50%;width:32em;font-size:min(1.19vw,1.87vh);transform:translateY(-50%) rotate(2.4deg);filter:drop-shadow(.8em 1.4em .84em #08071fb5);animation:billDrop .62s cubic-bezier(.2,.8,.28,1.08);color:#182d40}
+@keyframes billDrop{from{transform:translateY(-175%) rotate(-12deg)}75%{transform:translateY(-47%) rotate(3deg)}}
+#billStock{padding:1em 1em 1.7em;background:repeating-linear-gradient(5deg,#9d501309 0 1px,transparent 1px 5px),linear-gradient(110deg,#f9dc9d,#fff6d7 43%,#f0ca82);mask:linear-gradient(black 0 0) 0 0/100% calc(100% - .72em) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 0 100%/1.6em .8em repeat-x}
+#billFrame{border:.25em double #a16828;padding:.44em}
+#billHead{text-align:center;background:repeating-linear-gradient(-50deg,#fff1ad08 0 1px,transparent 1px 5px),linear-gradient(145deg,#163d50,#101b36);color:#fcd685;padding:1.55em .2em 1.32em;box-shadow:inset 0 0 0 .17em #15293c,inset 0 0 0 .25em #e4a241}
+#billHead div{letter-spacing:.23em;font:bold 1.04em Arial}
+#billHead h2{margin:.11em 0 .035em;font:5em/1.08 Impact;letter-spacing:.015em;background:linear-gradient(113deg,transparent 38%,#fff8dd 49%,transparent 59%) 100% 0/340% 100% no-repeat,linear-gradient(#fff5b4 5%,#f5a328 40%,#fff5b6 49%,#ffda67 66%,#ce7218 95%);color:transparent;background-clip:text;filter:drop-shadow(0 .041em #793516) drop-shadow(0 .055em #040f24);animation:foil 4.7s infinite}
+#seal{width:7.8em;height:7.8em;position:absolute;top:-2.1em;right:-2.15em;transform:rotate(13deg);filter:drop-shadow(.22em .4em .12em #5e371984)}
+#ledger{padding:0 1.25em}
+#folio{display:flex;justify-content:space-between;font:bold 1.09em 'Courier New',monospace;letter-spacing:.05em;padding:1.12em 0;border-bottom:.18em solid}
+.billRow{display:flex;align-items:center;gap:.7em;padding:1em 0;border-bottom:.12em dashed #997445}
+.billRow svg{width:2.55em;height:2.55em;flex:none}
+.billRow span{font:bold 1.55em 'Arial Narrow',Arial}
+.billRow b{margin-left:auto;font:2.14em/1 Impact;letter-spacing:.035em}
+#billTime{font: bold 2.08em/1 'Courier New',monospace;letter-spacing:-.05em}
+#billBottom{display:flex;align-items:center;justify-content:space-between;padding:1.5em 0 1.55em}
+#billBottom strong{transform:rotate(-7deg);color:#b82e22;border:.15em double;padding:.1em .3em;font:1.98em/1.08 Impact;letter-spacing:.04em;animation:inkStamp .27s .63s backwards}
+@keyframes inkStamp{from{opacity:0;transform:rotate(-12deg) scale(2.1)}}
+#barcode{height:2.5em;width:10em;background:repeating-linear-gradient(90deg,#283440 0 .13em,transparent .13em .28em,#283440 .28em .62em,transparent .62em .76em,#283440 .76em .85em,transparent .85em 1.08em,#283440 1.08em 1.27em,transparent 1.27em 1.37em)}
+#playAgain{display:flex;align-items:center;justify-content:center;gap:.68em;width:100%;margin:0 0 .68em;background:linear-gradient(#ffeb98,#ffbd35 56%,#ef951a);border:.098em solid #162339;box-shadow:0 .18em #152139,inset 0 0 0 .056em #fff5a3;color:#12263a;font:2.23em Impact;letter-spacing:.05em;padding:.35em;cursor:pointer}
+#playAgain kbd{font:bold .59em Arial;background:#172b3f;color:#fff4c2;padding:.36em .59em;letter-spacing:.05em;border-radius:.2em}
+#playAgain:hover,#playAgain:focus-visible{filter:brightness(1.13);outline:.09em solid #ae6229;outline-offset:.06em}
+#playAgain:active{transform:translateY(.14em);box-shadow:none}
+@media(max-aspect-ratio:6/5){#ending{font-size:min(2.1vw,1.24vh);right:50%;top:auto;bottom:2%;transform:translateX(50%) rotate(1deg);animation:none}}
+body:has(#ending:not([hidden])) #corner{left:2%;right:auto}#reel{position:fixed;bottom:5%;right:3%;transform:rotate(-2deg);background:#102140ed;color:#ffdea0;box-shadow:0 .28em #050b20;border:.1em dashed #d09140;font:2.35vh Impact;letter-spacing:.04em;padding:.6em .84em}
+#reel kbd{font:bold .9em Arial;background:#ffca53;color:#191830;padding:.2em .35em;border-radius:.16em;margin-right:.45em}
 </style>
 <body><div id="liftRide" hidden><i></i><i></i><section><span id="liftNumber"></span><b id="liftName"></b></section></div><div id="paper"><article>
 <svg id="film" viewBox="0 0 344 235" role="img" aria-label="Dental X-ray of the Mayor with two gold front teeth">
@@ -164,7 +191,7 @@ h1:has(span:first-child+b):before,h1:has(span:first-child+b):after{display:none}
 </svg>
 <div id="sleeve">
 <h1 id="title"><span>WHO STOLE</span><span>THE MAYOR'S</span><b>TEETH?</b></h1>
-<p id="brief">Three floors. Two sets per floor.<br>Ride the elevator and escape the Penthouse.</p>
+<p id="brief">Three floors. Two sets per floor.<br>Steal all six to make your getaway.</p>
 <strong><i>ENTER</i><span id="start">BEGIN THE HEIST</span></strong>
 <small>WASD / ↑←↓→ &nbsp; Move · SPACE &nbsp; Tap to steal · Z &nbsp; Fern<br>Hold SPACE to muffle the coat. · X &nbsp; Toss gold</small>
 </div></article></div>
@@ -202,6 +229,23 @@ h1:has(span:first-child+b):before,h1:has(span:first-child+b):after{display:none}
 </div><div id="bust" hidden role="alert"><div id="file"><div id="leaves"></div><div id="cover">
 <div id="docket"></div><div id="stamp">BUSTED</div><div id="penalty"><span id="charge"></span><div id="evidence"></div></div><div id="escape"><button type="button" id="restart">Restart <kbd>Enter ↵</kbd></button></div>
 </div></div></div>
+<div id="reel"><kbd>SPACE</kbd> REPLAY GETAWAY</div><section id="ending" hidden aria-labelledby="billTitle">
+<div id="billStock"><div id="billFrame">
+<header id="billHead"><div>★ &nbsp; CITY HALL &nbsp; ★</div><h2 id="billTitle">DENTAL BILL</h2></header>
+<div id="ledger">
+<div id="folio"><span>CASE № 032</span><span id="billCopy">PATIENT COPY</span></div>
+<div class="billRow"><svg viewBox="0 0 44 44"><g stroke="#452035" stroke-width="2.5" stroke-linejoin="round"><path fill="#d84a46" d="M2 14Q20 -5 42 14V27Q23 46 2 28Z"/><path fill="#fffdf0" d="M3 13Q22 21 41 13V27Q22 36 3 27Z"/><path fill="none" d="M3 20Q22 29 41 20M12 16V30M22 18V32M32 16V30"/></g></svg><span>Denture sets</span><b id="billSets"></b></div>
+<div class="billRow"><svg viewBox="0 0 44 44"><path fill="#ffb420" stroke="#743e21" stroke-width="2.6" d="M22 6C1 -4 -1 13 6 24Q10 45 15 39C20 37 18 26 22 26S24 39 30 39Q36 38 38 23C47 6 33 0 22 6Z"/><path fill="#fff7c5" d="M7 16Q6 6 17 10ZM31 7L33 13L39 15L33 17L31 23L29 17L23 15L29 13Z"/></svg><span>Gold kept</span><b id="billGold"></b></div>
+<div class="billRow"><svg viewBox="0 0 44 44"><g stroke="#1b3644" stroke-width="3.7"><path d="M22 2V9M15 3H29M35 12L39 8"/><circle cx="22" cy="25" r="16.5" fill="#fff8d7"/><path d="M22 13V25L31 29" fill="none"/></g></svg><span>Heist time</span><b id="billTime"></b></div>
+<div id="billBottom"><strong>CASE CLOSED</strong><div id="barcode"></div></div>
+<button type="button" id="playAgain"><kbd>ENTER</kbd> REPLAY HEIST</button>
+</div></div></div>
+<svg id="seal" viewBox="0 0 120 120" aria-hidden="true">
+<defs><linearGradient id="foilSeal" x1="0" x2=".6" y2="1"><stop stop-color="#fffcc2"/><stop offset=".38" stop-color="#e79a1e"/><stop offset=".55" stop-color="#fff6ad"/><stop offset="1" stop-color="#dd8414"/></linearGradient></defs>
+<circle cx="60" cy="60" r="51" fill="url(#foilSeal)" stroke="#ae5d12" stroke-width="5"/><circle cx="60" cy="60" r="53" fill="none" stroke="#ffda65" stroke-width="9" stroke-dasharray="6 4.4"/>
+<circle cx="60" cy="60" r="42" stroke="#a96013" fill="none" stroke-width="3"/><circle cx="60" cy="60" r="37" stroke="#fff9b6" fill="none" stroke-width="2"/>
+<path d="M60 36C36 26 30 46 39 61C43 90 53 89 55 74Q60 52 65 74C68 91 78 87 81 61C90 45 81 26 60 36Z" fill="url(#foilSeal)" stroke="#99480c" stroke-width="4"/><path d="M43 50Q42 38 55 42ZM86 16L89 28L101 31L89 34L86 46L83 34L71 31L83 28Z" fill="#fffbd3"/>
+</svg></section>
 <script type="importmap">{"imports":{"three":"./kit/three.module.js","three/addons/":"./kit/addons/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -213,13 +257,13 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 // Round and simulation
-const C={dropCount:3,dropDelay:.24,dropLife:1.08,dropSize:.265,bedTravel:6.5,bedRate:.245,bedDeskX:5.12,panSpan:1.12,panRate:.5,poolWidth:2.68,poolAt:6.25,poolDepth:4.85,mayorTime:1.55,bedDepth:25.3,roll:.115,swing:.37,boardsAt:[10.72,19.94],boardRight:7.4,alleyEdge:-4.16,screenStart:7.15,runnerWidth:2.42,bridgeGap:2.04,bridgePostZ:-13.36,watchLeft:-2.38,leftDesk:-2.98,slat:.61,creep:.78,creakSearch:3.72,pitch:64,rideTime:2.25,doorTime:1.04,flight:.69,pingRadius:14,lureTime:4.7,lureStop:1.55,deskX:1.45,deskZ:.79,deskReach:1.16,deskRadius:.53,spotTime:1,tap:.27,capacity:8,refill:3.2,gaspTime:.82,gaspRange:5.8,clackTicks:120,windTicks:60,clicks:[0,14,26,36,44,51,56],travel:1.04,waveLife:1.88,hearing:11.4,leash:6.25,search:2.86,pursuit:[1.42,1.52,1.65,1.8,2,2.18],openTime:.78,caseCoreX:1.14,caseCoreZ:.98,caseRound:.94,columnRadius:1.12,slideSpeed:.76,pillarX:3.55,pillarZ:2.42,sidePostX:6.8,sidePostZ:-11.9,lobbyDepth:24.65,lobbyAngle:.335,lobbyReturnPan:-.43,torchAngle:.57,postRadius:.48,wallPostRadius:.64,torchPower:54,lightTail:5.6,beamHaze:.34,crouch:.558,pace:3.72,fernReach:3.85,diveTime:.2,potScale:.075,dt:1/60,speed:2.85,accel:12,reach:1.96,span:24,exit:-43.45,warning:1.25,limit:5.55,patrol:[.57,1.1,2.7,3.1,3.6,4],jitter:.155,backSweep:.27,range:[4,4,4.6,5,5.6,6],xs:[3.05,-3.05,3.05,-3.05,3.05,-5.05]};
-const game={sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:-2*C.pitch-C.bedDepth,yaw:0,lx:0,ly:0,lz:0,reach:12,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,tapLot:null,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
+const C={wedgeGlow:1.16,wedgeRim:.095,wedgeMargin:1.01,wedgePreview:.78,cruise:18,reverseShot:5.7,endCard:8.52,bellRun:4.15,bellSide:4.75,bellPause:.42,bellSearch:13,bellApproach:10,rattleRadius:3.1,cornerStart:3.9,cornerDepth:4.7,cornerMargin:.35,cornerSeconds:.32,dropCount:3,dropDelay:.24,dropLife:1.08,dropSize:.265,bedTravel:6.5,bedRate:.245,bedDeskX:5.12,panSpan:1.12,panRate:.5,poolWidth:2.68,poolAt:6.25,poolDepth:4.85,mayorTime:1.55,bedDepth:25.3,roll:.115,swing:.37,boardsAt:[10.72,19.94],boardRight:7.4,alleyEdge:-4.16,screenStart:7.15,runnerWidth:2.42,bridgeGap:2.04,bridgePostZ:-13.36,watchLeft:-2.38,leftDesk:-2.98,slat:.61,creep:.78,creakSearch:3.72,pitch:64,rideTime:2.25,doorTime:1.04,flight:.69,pingRadius:14,lureTime:4.7,lureStop:1.55,deskX:1.45,deskZ:.79,deskReach:1.16,deskRadius:.53,spotTime:1,tap:.27,capacity:8,refill:3.2,gaspTime:.82,gaspRange:5.8,clackTicks:120,windTicks:60,clicks:[0,14,26,36,44,51,56],travel:1.04,waveLife:1.88,hearing:11.4,leash:6.25,search:2.86,pursuit:[1.42,1.52,1.65,1.8,2,2.18],openTime:.78,caseCoreX:1.14,caseCoreZ:.98,caseRound:.94,columnRadius:1.12,slideSpeed:.76,pillarX:3.55,pillarZ:2.42,sidePostX:6.8,sidePostZ:-11.9,lobbyDepth:24.65,lobbyAngle:.335,lobbyReturnPan:-.43,torchAngle:.57,postRadius:.48,wallPostRadius:.64,torchPower:69,lightTail:5.6,beamHaze:.43,crouch:.558,pace:3.72,fernReach:3.85,diveTime:.2,potScale:.075,dt:1/60,speed:2.85,accel:12,reach:1.96,span:24,exit:-43.45,warning:1.25,limit:5.55,patrol:[.57,1.1,2.7,3.1,3.6,4],jitter:.155,backSweep:.27,range:[4,4,4.6,5,5.6,6],xs:[3.05,-3.05,3.05,-3.05,3.05,-5.05]};
+const game={startedAt:0,elapsed:0,drive:{time:0,speed:0,miles:0,away:0,snap:0},corners:[],sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:-2*C.pitch-C.bedDepth,yaw:0,lx:0,ly:0,lz:0,reach:12,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,tapLot:null,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
 const $=id=>document.getElementById(id),pi=Math.PI,{sin,cos,abs,min,max}=Math;
 const floors=[
- {name:'CITY HALL',tile:0x54628e,light:0x7082b2,rug:0x983969,panel:0x138e8a,ink:0x143348,sky:0x687aff,sun:0x829aff,fog:0x111337,sign:'#173949'},
- {name:'TAX ARCHIVES',tile:0x788047,light:0xb8b875,rug:0x465627,panel:0x818b3e,ink:0x313a22,sky:0xffe6a4,sun:0xffefa8,fog:0x252918,sign:'#394727'},
- {name:'PENTHOUSE',tile:0x77233b,light:0xb54a53,rug:0xc21139,panel:0x9d1536,ink:0x4c1026,sky:0xff9a8f,sun:0xffccb3,fog:0x330d22,sign:'#651229'}
+ {name:'CITY HALL',tile:0x485680,light:0x8795ba,rug:0x983969,panel:0x138e8a,ink:0x143348,sign:'#173949'},
+ {name:'TAX ARCHIVES',tile:0x5d664e,light:0xb8b896,rug:0x465627,panel:0x818b3e,ink:0x313a22,sign:'#394727'},
+ {name:'PENTHOUSE',tile:0x64213f,light:0xc3677b,rug:0xc21139,panel:0x9d1536,ink:0x4c1026,sign:'#651229'}
 ];
 function bayZ(i){return -Math.floor(i/2)*C.pitch-(i%2)*C.span}
 function landing(){return C.exit-game.floor*C.pitch}
@@ -230,17 +274,23 @@ const receipts=['Filed as “office supplies”.','One bridge. No river.','Floss
 // Stage and light
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.1,95),renderer=new T.WebGLRenderer({antialias:true});
 document.body.append(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.outputColorSpace=T.SRGBColorSpace;
-scene.fog=new T.FogExp2(0x111337,.049);
-const sun=new T.DirectionalLight(0x829aff,1.04);
-const ambient=new T.HemisphereLight(0x687aff,0x6d4ba9,.57);scene.add(sun,sun.target,ambient);
+scene.fog=new T.FogExp2(0x0b0c2e,.046);
+const sun=new T.DirectionalLight(0x6974ea,.57);
+const ambient=new T.HemisphereLight(0x5259da,0x442887,.38);scene.add(sun,sun.target,ambient);
 const sky=new T.Mesh(new T.SphereGeometry(80,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(mix(vec3(.012,.017,.068),vec3(.001,.002,.013),smoothstep(.0,.45,normalize(v).y)),1.);}'}));scene.add(sky);
-const composer=new EffectComposer(renderer),bloom=new UnrealBloomPass(new T.Vector2(800,450),.38,.48,.91),edge=new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec2 p=v-.5;gl_FragColor=texture2D(tDiffuse,v)*(1.-.72*dot(p,p));}'});
+const composer=new EffectComposer(renderer),bloom=new UnrealBloomPass(new T.Vector2(800,450),.235,.34,.96),edge=new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec2 p=v-.5;gl_FragColor=texture2D(tDiffuse,v)*(1.-.72*dot(p,p));}'});
 // Integrate scattering through the torch frustum, stopping at scene depth.
 // Each sample also tests the moving light's own shadow depth.
 class TorchMist extends ShaderPass{
  constructor(){
   super({uniforms:{
    cone:{value:Math.tan(C.torchAngle)},
+   // Two live lenses, each with its own heading, cutoff and warning state.
+   lenses:{value:[new T.Vector4(),new T.Vector4()]},
+   limits:{value:[new T.Vector4(),new T.Vector4()]},
+   posts:{value:Array.from({length:4},()=>new T.Vector2())},
+   screens:{value:[new T.Vector2(),new T.Vector2()]},
+   margin:{value:C.wedgeMargin},trim:{value:new T.Vector4(C.alleyEdge,C.postRadius,C.wallPostRadius,C.wedgeRim)},
    tDiffuse:{value:null},sceneZ:{value:null},lightZ:{value:null},fromClip:{value:new T.Matrix4()},toLamp:{value:new T.Matrix4()},eye:{value:new T.Vector3()},source:{value:new T.Vector3()},axis:{value:new T.Vector3()},reach:{value:0},power:{value:0},steps:{value:24}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`
@@ -251,14 +301,68 @@ class TorchMist extends ShaderPass{
    uniform vec3 eye,source,axis;
    uniform float reach,power;
    uniform int steps;
-   uniform float cone;
-   // The lens depth governs both surface occlusion and light in the air.
-   // No floor mask: this also works on steps, foliage, coats and walls.
+   uniform float cone,margin;
+   uniform vec4 lenses[2],limits[2],trim;
+   uniform vec2 posts[4],screens[2];
+   // Project the patrol's horizontal field of view onto the real floor depth.
+   // Test the same line segments as inPillarShadow, including the alley gaps.
+   bool postCuts(vec2 p,vec2 origin,vec2 delta,float d2,float radius){
+    vec2 gap=p-origin;
+    gap-=delta*clamp(dot(gap,delta)/d2,0.,1.);
+    return dot(gap,gap)<radius*radius;
+   }
+   vec3 floorWedge(vec2 tile,vec4 lens,vec4 stop,float pixel){
+    vec2 delta=tile-lens.xy;
+    float d2=dot(delta,delta),along=dot(delta,lens.zw);
+    // Include the coat's horizontal sweep. Round the two outside corners
+    // around the finite beam instead of stretching the light to the wall.
+    float radius=stop.x+margin;
+    if(stop.w<=0.||along<=0.||d2>radius*radius)return vec3(0.);
+    float across=abs(dot(delta,vec2(-lens.w,lens.z)));
+    vec2 flank=normalize(vec2(1.,stop.y));
+    float foot=dot(vec2(along,across),flank);
+    float side=along*flank.y-across*flank.x;
+    float d=sqrt(d2);
+    float edge=margin+min(side,stop.x-d);
+    if(side<0.&&foot>stop.x)edge=margin-length(vec2(foot-stop.x,side));
+    // Keep a pointed, legible origin directly under the torch.
+    edge=min(edge,along*.91-across*.42);
+    if(edge<=0.)return vec3(0.);
+    float cut=(trim.x-lens.x)/(abs(delta.x)>.00001?delta.x:.00001);
+    if(cut>=0.&&cut<=1.){
+     float wallZ=lens.y+cut*delta.y;
+     for(int i=0;i<2;i++)if(abs(wallZ-screens[i].x)<=screens[i].y)return vec3(0.);
+    }
+    for(int i=0;i<4;i++)if(postCuts(posts[i],lens.xy,delta,d2,trim.y))return vec3(0.);
+    if(max(abs(tile.x),abs(lens.x))>6.8-trim.z){
+     vec2 p=vec2(sign(tile.x+lens.x)*6.8,stop.z);
+     if(postCuts(p+vec2(0.,1.),lens.xy,delta,d2,trim.z)||
+        postCuts(p-vec2(0.,10.),lens.xy,delta,d2,trim.z)||
+        postCuts(p-vec2(0.,23.),lens.xy,delta,d2,trim.z))return vec3(0.);
+    }
+    float line=max(trim.w,pixel*1.95);
+    float rim=1.-smoothstep(line-.45*pixel,line+.55*pixel,edge);
+    float focus=1.-smoothstep(.0,1.,across/(along*stop.y+margin));
+    float t=d/radius;
+    vec3 fill=mix(vec3(1.38,.54,.014),vec3(.95,.265,.003),t)*(.81+.19*focus);
+    return stop.w*smoothstep(0.,pixel*.78,edge)*(fill+rim*vec3(2.4,1.56,.36));
+   }
    void main(){
     gl_FragColor=texture2D(tDiffuse,v);
-    if(power<=0.)return;
     vec4 farPoint=fromClip*vec4(v*2.-1.,texture2D(sceneZ,v).r*2.-1.,1.);
     vec3 world=farPoint.xyz/farPoint.w;
+    // Use the floor plane at the pixel's ray so raised planks don't
+    // break the straight boundary into little steps.
+    vec3 sight=world-eye;
+    vec2 tile=eye.xz-sight.xz*(eye.y/min(-.001,sight.y));
+    float pixel=clamp(length(fwidth(tile))*.48,.012,.16);
+    if(world.y>-.06&&world.y<.34&&abs(world.x)<7.46){
+     vec3 pool=floorWedge(tile,lenses[0],limits[0],pixel)+floorWedge(tile,lenses[1],limits[1],pixel);
+     // Keep the spotlight hotspot from bleaching out the amber ink.
+     vec3 base=gl_FragColor.rgb;
+     gl_FragColor.rgb=mix(base,base/(1.+base*2.8),min(1.,pool.r*1.4))+pool;
+    }
+    if(power<=0.)return;
     vec3 ray=world-eye;
     float surface=length(ray);
     ray/=max(surface,.0001);
@@ -289,11 +393,16 @@ class TorchMist extends ShaderPass{
       float blocked=0.;
       for(int k=0;k<8;k++){
        float phi=float(k)*2.39996;
-       vec2 tap=vec2(cos(phi),sin(phi))*sqrt(float(k)+.5)*.00125;
+       vec2 tap=vec2(cos(phi),sin(phi))*sqrt(float(k)+.5)*.00055;
        blocked+=1.-texture(lightZ,vec3(uvz.xy+tap,uvz.z-bias));
       }
-      float shade=blocked*.125*(1.-smoothstep(.72,1.,edge))*(1.-smoothstep(.57,1.,dist/reach));
-      gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.21,.32,.54)+vec3(.006,.013,.047),shade);
+      float footprint=(1.-smoothstep(.933,1.,edge))*(1.-smoothstep(.53,1.,dist/reach));
+      float shade=blocked*.125*footprint;
+      // The same depth taps cut both the amber bounce and the ink silhouette.
+      float openCone=(1.-blocked*.125)*footprint;
+      float bounce=1.-smoothstep(.12,.55,abs(world.y));
+      gl_FragColor.rgb+=vec3(1.,.415,.046)*openCone*bounce*power*.16;
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.14,.17,.28)+vec3(.001,.001,.006),shade);
      }
     }
     float ds=(last-first)/float(steps);
@@ -308,18 +417,32 @@ class TorchMist extends ShaderPass{
       vec4 clip=q+t*r;
       vec3 uvz=clip.xyz/clip.w;
       float visible=texture(lightZ,vec3(uvz.xy,uvz.z-.000045));
-      float profile=(.46+.54*exp(-4.*radial*radial))*(1.-smoothstep(.71,1.,radial));
+      float profile=(.39+.61*exp(-4.*radial*radial))*(1.-smoothstep(.927,1.,radial));
       float veil=(1.-smoothstep(.42,1.,length(p)/reach))/(.62+.095*along*along);
       scatter+=visible*profile*veil;
      }
      t+=ds;
     }
-    gl_FragColor.rgb+=vec3(1.,.51,.128)*scatter*ds*power;
+    gl_FragColor.rgb+=vec3(1.,.442,.067)*scatter*ds*power;
    }`});
   this.material.depthTest=false;this.material.depthWrite=false
  }
  render(renderer,write,read,dt,mask){
   const u=this.uniforms;
+  const first=game.floor*2;
+  for(let j=0;j<2;j++){
+   const a=game.guards[first+j],wall=game.screens[game.floor][j];
+   const horizontal=Math.hypot(a.ax,a.az)||1;
+   u.lenses.value[j].set(a.lx,a.lz,a.ax/horizontal,a.az/horizontal);
+   // Show the new direction as the guard turns, before spotting resumes.
+   const glow=a.warning ? .54*(1-T.MathUtils.smoothstep(a.warning,0,C.wedgePreview)):1;
+   u.limits.value[j].set(a.reach,Math.tan(a.angle),a.bay,glow*C.wedgeGlow);
+   u.screens.value[j].set(wall.z,wall.half+.12)
+  }
+  for(let j=0;j<4;j++){
+   const p=game.pillars[first*2+j];
+   u.posts.value[j].set(p.x,p.z)
+  }
   u.sceneZ.value=read.depthTexture;u.lightZ.value=lamp.shadow.map.depthTexture;
   u.fromClip.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
   u.toLamp.value.copy(lamp.shadow.matrix);
@@ -373,17 +496,17 @@ leaves.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
   float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
   float warmEdge=smoothstep(.35,.96,grazing)*(.54+.46*max(normal.y,0.));
-  outgoingLight=diffuseColor.rgb*vec3(.66,.65,.48)
+  outgoingLight=diffuseColor.rgb*vec3(.32,.43,.45)
                +min(outgoingLight,vec3(.88,.68,.38))*.37
                +vec3(.55,.292,.061)*warmEdge;
   #include <opaque_fragment>`)
 };
 
 function tint(p,m){p.traverse(o=>{if(o.material===stock)o.material=m})}
-const rim=new T.PointLight(0xb6d5ff,16,6.6,2),lamp=new T.SpotLight(0xffbf6a,C.torchPower,12,C.torchAngle,.24,1.16);
+const rim=new T.PointLight(0xa2bdff,10.4,5.75,2),lamp=new T.SpotLight(0xffad43,C.torchPower,12,C.torchAngle,.065,1.28);
 lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);
-lamp.shadow.camera.near=.08;lamp.shadow.bias=-.000045;lamp.shadow.normalBias=.009;lamp.shadow.radius=3.1;
-const distant=new T.SpotLight(0xffbf6a,0,12,C.torchAngle,.24,1.16);
+lamp.shadow.camera.near=.08;lamp.shadow.bias=-.000045;lamp.shadow.normalBias=.009;lamp.shadow.radius=.92;
+const distant=new T.SpotLight(0xffad43,0,12,C.torchAngle,.065,1.28);
 scene.add(distant,distant.target);
 scene.add(rim,lamp,lamp.target);
 function batch(p){let list=[];p.updateWorldMatrix(true,true);const inv=p.matrixWorld.clone().invert();let remove=[];
@@ -597,7 +720,7 @@ const runnerMap=paint(256,2048,(c,w,h)=>{
   c.restore()
  }
 });
-const velvetRunner=new T.MeshStandardMaterial({map:runnerMap,roughness:1,emissiveMap:runnerMap,emissive:0xffffff,emissiveIntensity:.42});
+const velvetRunner=new T.MeshStandardMaterial({map:runnerMap,roughness:1,emissiveMap:runnerMap,emissive:0xffffff,emissiveIntensity:.24});
 // Solid panels and arch jambs share footprints with movement and torch tests.
 function passageWalls(z){
  const x=C.alleyEdge,h=C.bridgeGap,[a,b]=C.boardsAt;
@@ -712,14 +835,26 @@ function inkWash(strength){
  m.customProgramCacheKey=()=>String(strength);
  return m
 }
-const stageInk=inkWash(.48);stageInk.side=T.DoubleSide;
-const flatInk=inkWash(.112);
+const stageInk=inkWash(.22);stageInk.side=T.DoubleSide;
+// A cool ink floor in the shadows, independent of the spotlight's diffuse highlights.
+function midnightPaper(){
+ const m=stock.clone();
+ m.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float value=dot(diffuseColor.rgb,vec3(.31,.53,.16));
+   outgoingLight+=value*vec3(.022,.032,.17)+vec3(.002,.002,.013);
+   #include <opaque_fragment>`)
+ };
+ m.customProgramCacheKey=()=>'midnightPaper';
+ return m
+}
+const flatInk=midnightPaper();
 const brassInk=inkWash(.88);
-const stageGlass=new T.MeshBasicMaterial({color:new T.Color(3,2.35,1.02)});
+const stageGlass=new T.MeshBasicMaterial({color:new T.Color(2.35,1.69,.67)});
 const haze=new T.ShaderMaterial({
  transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.FrontSide,
  vertexShader:'varying float v;void main(){v=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'varying float v;void main(){gl_FragColor=vec4(1.,.72,.31,.034+.17*v*v*v);}'
+ fragmentShader:'varying float v;void main(){gl_FragColor=vec4(1.,.57,.18,.009+.067*v*v*v);}'
 });
 function brassPendulum(i,x,z,phase){
  const pivot=group(scene,x,8.35,z),can=group(pivot,0,-3.18,0);
@@ -762,21 +897,47 @@ function swingBrass(t,z){
   const lamp=spots[n++];
   lamp.position.set(0,-3.76,0);p.localToWorld(lamp.position);
   lamp.target.position.set(0,-9,0);p.localToWorld(lamp.target.position);
-  lamp.intensity=46*T.MathUtils.smoothstep(d,-.5,3)*(1-T.MathUtils.smoothstep(d,16,22))
+  lamp.intensity=13*T.MathUtils.smoothstep(d,-.5,3)*(1-T.MathUtils.smoothstep(d,16,22))
  }
  for(;n<spots.length;n++)spots[n].intensity=0
 }
 
+// Keep the two foreground cutouts together outside the opaque hall batch.
+function frontCorner(parent,i,style){
+ const pair=group(parent);
+ column(pair,i%2?-6.8:-7.12,1);
+ files(pair,-6.78,-1.65,style.panel);
+ batch(pair);
+ const cutout=pair.children[pair.children.length-1],wash=midnightPaper();
+ wash.transparent=true;wash.depthWrite=false;
+ cutout.material=flatInk;
+ game.corners.push({cutout,wash,clear:false,progress:0,z:bayZ(i)})
+}
+function revealCorner(dt){
+ // A small margin keeps the scenery steady when turning at the edge.
+ for(const corner of game.corners){
+  const depth=corner.z-game.z,margin=corner.clear?C.cornerMargin:0;
+  corner.clear=game.phase!=='title' && -game.x>C.cornerStart-margin &&
+   depth<C.cornerDepth+margin && depth> -2.35-margin;
+  const delta=dt/C.cornerSeconds;
+  corner.progress=T.MathUtils.clamp(corner.progress+(corner.clear?delta:-delta),0,1);
+  corner.wash.opacity=1-T.MathUtils.smoothstep(corner.progress,0,1);
+  corner.cutout.visible=corner.progress<1;
+  corner.cutout.material=corner.progress===0?flatInk:corner.wash
+ }
+}
 function hall(i){
 const style=floors[i>>1],z=bayZ(i),p=group(scene,0,0,z);bays.push(p);
 if(!(i%2))servicePassage(p,z);
-stageFloor(p,style);
+// Flat printed trim receives the beam but cannot cast false shadows over the tiles.
+const boards=new T.Group();
+stageFloor(boards,style);
 brassPendulum(i,2.1,z-6.7,i*1.6+.38);
 brassPendulum(i,-1.7,z-15.35,i*1.6+3.1);
 if(i===0||i===2)brassPendulum(i,2.38,z-21.7,i*1.6+1.9);
 // Skew shared tile corners in alternating rows, leaving a continuous floor.
 for(let j=0;j<12;j++)for(let k=0;k<8;k++){
- const tile=box(p,(j+k)%2?style.tile:style.light,k*2-7,-.102,3-j*2,1.99,.2,1.99);
+ const tile=box(boards,(j+k)%2?style.tile:style.light,k*2-7,-.102,3-j*2,1.99,.2,1.99);
  const pos=tile.geometry.attributes.position;
  for(let v=0;v<pos.count;v++){
   const row=j+(pos.getZ(v)<0?1:0),col=k+(pos.getX(v)>0?1:0);
@@ -784,20 +945,21 @@ for(let j=0;j<12;j++)for(let k=0;k<8;k++){
   pos.setZ(v,pos.getZ(v)+(row===0||row===12?0:.59*sin(col*1.6+row*.43)))
  }
 }
-box(p,style.rug,0,0,-8,4.7,.024,24);
+box(boards,style.rug,0,0,-8,4.7,.024,24);
 for(let s of [-1,1]){
-for(let x of [2.05,2.23])box(p,gold,x*s,.016,-8,.055,.01,24);
+for(let x of [2.05,2.23])box(boards,gold,x*s,.016,-8,.055,.01,24);
 for(let j=0;j<4;j++)arcade(p,s,-6*j,style);
 if((i>>1)===1){archive(p,s,-4.88);archive(p,s,-18.54)}
 if((i>>1)===2){
  for(let j=0;j<4;j++)velvet(p,s,-6*j);
  for(let j=0;j<8;j++){
-  const plaque=box(p,gold,s*1.82,.024,2-j*3,.26,.012,.26);
+  const plaque=box(boards,gold,s*1.82,.024,2-j*3,.26,.012,.26);
   plaque.rotation.y=pi/4
  }
 }
 box(p,gold,s*7.5,1.74,-8,.38,.16,24);box(p,brown,s*7.5,.14,-8,.4,.27,24);
-for(let a of [1,-10])column(p,s<0&&!(i%2)?-7.12:6.8*s,a);
+if(s>0)column(p,6.8,1);
+column(p,s<0&&!(i%2)?-7.12:6.8*s,-10);
 // Put the right post of each lift hall beside the windows, clear of the landing.
 // The mesh, movement, guard steering and beam occlusion all use this origin.
 const liftSide=i%2===1&&s===1;
@@ -808,10 +970,10 @@ plinth.scale.set(.74,.59,.74);column(plinth,0,0);
 game.pillars.push({x:plinth.position.x,z:z+plinth.position.z});
 const byRunner=s<0&&!(i%2);
 plant(p,byRunner?-6.96:s*6.58,byRunner?-7.15:-8);
-files(p,s*6.78,-1.65,style.panel);
+if(s>0)files(p,6.78,-1.65,style.panel);
 files(p,s*6.78,-13.65,style.panel);
 plant(p,byRunner?-6.96:s*6.6,-16);
-for(let j=0;j<5;j++){let x=s*(4.4+.68*sin(j*9)),a=-9-j*1.35;let o=group(p,x,.021,a);o.rotation.y=j;box(o,cream,0,0,0,.63,.016,.86);for(let k=0;k<5;k++)box(o,brown,0,.01,k*.094-.24,.42,.005,.021)}
+for(let j=0;j<5;j++){let x=s*(4.4+.68*sin(j*9)),a=-9-j*1.35;let o=group(boards,x,.021,a);o.rotation.y=j;box(o,cream,0,0,0,.63,.016,.86);for(let k=0;k<5;k++)box(o,brown,0,.01,k*.094-.24,.42,.005,.021)}
 }
 // Sloping proscenium with layered cut-paper wings.
 const arch=group(scene,0,0,z-10);arch.rotation.z=i%2?.13:-.13;wings(arch);
@@ -821,7 +983,11 @@ box(arch,cream,0,7.77,0,15.8,.25,1.35);
 box(arch,gold,0,6.35,0,15.5,.16,1.24);
 sign(arch,departments[i],0,7,.52,7,1.24,style.sign);
 for(const side of [-1,1])star(arch,side*4.6,7,.54,.47);
-batch(arch);tint(arch,stageInk);batch(p);p.children[p.children.length-1].material=flatInk
+batch(arch);tint(arch,stageInk);batch(p);p.children[p.children.length-1].material=flatInk;
+batch(boards);
+const carpet=boards.children[boards.children.length-1];
+carpet.material=flatInk;carpet.castShadow=false;p.add(boards);
+frontCorner(p,i,style)
 }
 for(let i=0;i<6;i++)hall(i);
 
@@ -967,10 +1133,10 @@ const foilGold=new T.ShaderMaterial({
  void main(){
  vec3 n=normalize(N);
  float h=n.y+.35*n.x+P.y+.55*P.x;
- vec3 c=mix(vec3(.81,.22,.006),vec3(1.65,.91,.036),smoothstep(-.57,.14,h));
+ vec3 c=mix(vec3(.81,.22,.006),vec3(1.32,.68,.028),smoothstep(-.57,.14,h));
  c+=vec3(1.6,1.54,.71)*(1.-smoothstep(.015,.132,abs(h-.26)));
  c+=vec3(1.3,.79,.17)*pow(1.-abs(n.z),2.);
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(c*.85,1.);
  }`});
 const flareMat=new T.SpriteMaterial({depthWrite:false,color:new T.Color(3,2.7,1.4),map:paint(128,128,c=>{
  c.fillStyle='white';c.beginPath();c.moveTo(64,0);
@@ -1004,7 +1170,7 @@ function makeBankLamp(){
  const shell=new T.ExtrudeGeometry(arch,{depth:1.04,bevelThickness:.045,bevelSize:.038,bevelSegments:4,curveSegments:18});
  shell.rotateY(pi/2);
  mesh(glass,shell,new T.MeshStandardMaterial({color:0x009b54,emissive:0x009553,roughness:.2}),-.52,0,0);
- const glow=new T.MeshBasicMaterial({color:new T.Color(3,1.94,.58)});
+ const glow=new T.MeshBasicMaterial({color:new T.Color(2.15,1.27,.33)});
  box(glass,glow,0,-.162,0,1.1,.085,.68,.04).castShadow=false;
  box(glass,new T.MeshBasicMaterial({color:0x8cffe0}),0,.184,.259,.84,.019,.022,.008).rotation.x=.64;
  return stand
@@ -1053,7 +1219,7 @@ function drawDesks(t){
   if(dist<nearest){
    nearest=dist;deskLight.visible=true;
    deskLight.position.set(d.x-.85,2.64,d.z+.36);
-   deskLight.intensity=7+.1*sin(t*3)
+   deskLight.intensity=3.9+.1*sin(t*3)
   }
   for(const item of d.teeth){
    const {side,tooth,sparkle,contact}=item;
@@ -1403,6 +1569,16 @@ function dentist(){
  return {root,spine,head,mouth,legs,arms,tails,shell,panel}
 }
 const doc=dentist();
+// Printed moonlit edges keep the coat and cap legible without lifting the hall.
+for(const cloth of [paperSuit,coatInk,skinPaper]){
+ cloth.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float rimInk=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),2.);
+   outgoingLight+=diffuseColor.rgb*(vec3(.078,.10,.176)+rimInk*vec3(.15,.26,.45));
+   #include <opaque_fragment>`)
+ };
+ cloth.customProgramCacheKey=()=>'moonlitDentist'
+}
 // Museum cases. Bake the plinth before attaching any moving pieces.
 // Enamel and crimped foil catch different bands of the same light.
 const bankerMap=paint(192,192,(c,w,h)=>{
@@ -1577,7 +1753,10 @@ function patrol(i){
 }
 function aimTorch(a,i){
  const phase=game.t*1.52+i*1.75;
- if(a.cup){
+ if(a.mode==='bell'){
+  // Even the coffee patrol turns its lamp toward the far windows.
+  a.pan=pi/2-a.yaw+.38*sin(phase*1.65);a.dip=.36+.065*cos(phase)
+ }else if(a.cup){
   // Rapid wrist flicks on top of a slower sweep behind the shoulder.
   const t=game.t+i*2.34;
   const flick=Math.tanh(2.5*sin(9*t+.8*sin(5*t)));
@@ -1647,7 +1826,7 @@ const particles=new T.InstancedMesh(new T.BoxGeometry(.115,.21,.066),new T.MeshB
 for(let i=0;i<80;i++){game.bits.push({life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0});particles.setColorAt(i,new T.Color([cream,gold,teal,red][i%4]))}
 function burst(x,y,z,n){for(let i=0;i<n;i++){let b=game.bits[i];b.life=.45+Math.random();b.x=x;b.y=y;b.z=z;b.vx=sin(i*4)*4;b.vy=2+Math.random()*5;b.vz=cos(i*4)*4}}
 // Reusable WebAudio voices
-function sound(){if(!game.audio){let ctx=new AudioContext(),voices=[];for(let i=0;i<38;i++){let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i%2?'triangle':'sine';gain.gain.value=0;osc.connect(gain);gain.connect(ctx.destination);osc.start();voices.push({osc,gain})}game.audio={ctx,voices,guardAir:airVoice(ctx),air:airVoice(ctx)}}game.audio.ctx.resume()}
+function sound(){if(!game.audio){let ctx=new AudioContext(),voices=[];for(let i=0;i<43;i++){let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i%2?'triangle':'sine';gain.gain.value=0;osc.connect(gain);gain.connect(ctx.destination);osc.start();voices.push({osc,gain})}game.audio={ctx,voices,guardAir:airVoice(ctx),air:airVoice(ctx)}}game.audio.ctx.resume()}
 function tone(i,f,v,d,delay=0,end=f){if(!game.audio)return;let {ctx,voices}=game.audio,{osc,gain}=voices[i],t=ctx.currentTime+delay;osc.frequency.cancelScheduledValues(t);osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(end,t+d);gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(v,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+d)}
 const bass=[45,52,48,52,41,48,43,47],pluck=[69,0,72,76,0,71,0,64,65,0,69,72,74,0,68,0];
 function music(){if(game.mute||game.t<game.next)return;let k=game.beat++%16;game.next=game.t+.215;if(!(k%2))tone(1,440*2**((bass[k/2]-69)/12),.068,.35);if(pluck[k])tone(0,440*2**((pluck[k]-69)/12),.045,.21);if(k%4===2)tone(2,980,.024,.054,0,213)}
@@ -1820,8 +1999,16 @@ Object.assign(game.mayor,royalBed(),mayorOptics());
 
 function lightFloor(){
  const style=floors[game.floor];
- sun.color.setHex(style.sun);ambient.color.setHex(style.sky);scene.fog.color.setHex(style.fog);
+ // The same moon lights every room. Floor colors come from the paper stock.
  $('floorNo').closest('.tag').dataset.floor=game.floor;$('floorNo').textContent='0'+(game.floor+1);$('floorName').textContent=style.name
+}
+// The gate bell takes priority over an unfinished chase or a clack in flight.
+function ringLift(){
+ const a=game.guards[game.floor*2+1];
+ a.mode='bell';a.exposure=0;a.search=C.bellSearch;a.warning=C.bellPause;
+ a.tx=C.bellSide;a.tz=a.home;a.heard=true;
+ tone(38,1046,.12,1.36);tone(39,1318,.082,1.12,.16);
+ burst(0,3.8,landing(),14)
 }
 function board(){
  if(game.floor===2){finish();return}
@@ -1848,15 +2035,298 @@ function rideStep(){
  }
 }
 function updateHUD(){$('goldCount').textContent=game.stash+' / '+(game.desks.length*2);$('score').textContent=(game.count-2*game.floor)+' / 2'}
-function finish(){
- game.phase='won';$('paper').hidden=false;$('hud').hidden=true;
- $('title').innerHTML='<span>CASE</span><b>CLOSED</b>';
- $('brief').textContent='All six sets recovered. Gold stash  '+game.stash+' / '+(game.desks.length*2);
- $('start').textContent='PLAY AGAIN';burst(game.x,3,game.z,80);
- for(let i=0;i<5;i++)tone(4+i,330*2**(i/4),.1,.66,i*.13)
+// Midnight getaway — a separate miniature stage for the last reel.
+const night=new T.Scene(),roadCam=new T.PerspectiveCamera(42,1,.08,150);
+night.fog=new T.FogExp2(0x444183,.023);
+const ride=group(night),coach=group(ride),shellCar=group(coach),wheels=[],glints=[],smoke=[];
+const lacquerBlue=0x08777d,blueEdge=0x15c2b1,tyre=0x1b1429,leather=0x832437;
+const keyLight=add(night,new T.DirectionalLight(0xffe6af,2.4),5,8,6);
+night.add(new T.HemisphereLight(0xc0c9ff,0xbf758e,1.52));
+add(night,new T.DirectionalLight(0x77acff,2.8),-5,4,-5);
+function axleDisc(p,c,x,y,z,r,h,axis){
+ const o=drum(p,c,x,y,z,r,h,r,24);
+ if(axis==='x')o.rotation.z=pi/2;else o.rotation.x=pi/2;
+ return o
+}
+function wheel(side,z){
+ const w=group(ride,side*1.14,.595,z);
+ for(const [x,r,h,c] of [[0,.592,.39,tyre],[.2,.475,.031,cream],[.22,.378,.035,red],[.24,.311,.028,leather],[.282,.156,.085,gold]]){
+  axleDisc(w,c,side*x,0,0,r,h,'x')
+ }
+ for(let i=0;i<8;i++){
+  const a=i*pi/4;
+  box(w,gold,side*.26,.22*cos(a),.22*sin(a),.044,.24,.051).rotation.x=a
+ }
+ batch(w);wheels.push(w);
+ // Laminated fenders with a contrasting exposed paper edge.
+ for(const [r,x,c,width] of [[.775,0,blueEdge,.635],[.769,.32,gold,.04],[.70,.325,lacquerBlue,.04]]){
+  const arc=mesh(shellCar,new T.TorusGeometry(r,.052,6,16,pi),c,side*(1.14+x),.58,z);
+  arc.rotation.y=pi/2;arc.scale.z=width/.104
+ }
+}
+function buildRoadster(){
+ const p=shellCar;
+ box(p,tyre,0,.57,0,2.18,.34,4.52,.14);
+ box(p,lacquerBlue,0,.99,-.54,2.24,1.04,3.54,.32);
+ box(p,blueEdge,0,1.42,-.57,2.27,.23,3.22,.11);
+ box(p,tyre,0,1.535,-.64,1.98,.16,1.97,.079);
+ box(p,leather,0,1.64,-1.37,1.93,.7,.41,.19);
+ box(p,lacquerBlue,0,1.22,1.25,1.74,1.16,2.42,.235);
+ box(p,blueEdge,0,1.73,1.24,1.65,.18,2.32,.08);
+ box(p,gold,0,1.825,1.27,.09,.03,2.12);
+ box(p,gold,0,1.156,2.436,1.43,1.32,.21,.103);
+ box(p,tyre,0,1.16,2.54,1.29,1.18,.089,.044);
+ for(let j=-5;j<=5;j++)box(p,cream,j*.105,1.17,2.6,.039,1.05,.06,.017);
+ for(const s of [-1,1]){
+  wheel(s,1.59);wheel(s,-1.57);
+  box(p,gold,0,.49,s*2.52,2.84,.136,.2,.063);
+  box(p,cream,0,.52,s*2.52,2.75,.047,.212);
+  box(p,brown,1.2*s,.54,0,.559,.15,2.19,.06);
+  box(p,gold,1.46*s,.57,0,.055,.094,2.17);
+  box(p,gold,s*1.115,1.32,-.41,.054,.084,2.38);
+  box(p,cream,s*1.146,1.18,-.71,.095,.075,.32,.034);
+  for(let j=0;j<6;j++)box(p,tyre,.874*s,1.36,.55+.114*j,.021,.41,.052).rotation.x=-.19;
+  axleDisc(p,brown,1.025*s,1.443,2.21,.34,.394);
+  axleDisc(p,gold,1.025*s,1.443,2.427,.333,.101);
+  axleDisc(p,bulbs,1.025*s,1.443,2.5,.268,.062);
+  axleDisc(p,gold,.8*s,1.04,-2.324,.168,.135);
+  axleDisc(p,tailLight,.8*s,1.04,-2.413,.132,.066);
+  axleDisc(p,tyre,.88*s,.412,-2.45,.089,.55);
+  const flash=add(coach,new T.Sprite(headGlow),1.025*s,1.44,2.59);
+  flash.scale.setScalar(1.48);
+  const pool=mesh(ride,new T.PlaneGeometry(3,8),beamPrint,1.15*s,.033,6.35);
+  pool.rotation.x=-pi/2;
+  oval(p,white,.33+s*.405,1.84,-.082,.139,.129,.418).rotation.x=-.11;
+  oval(p,cream,.33+s*.394,1.885,.26,.154,.158,.19)
+ }
+ const steer=mesh(p,new T.TorusGeometry(.396,.043,6,18),tyre,.33,1.869,.245);
+ steer.rotation.x=-.51;
+ oval(p,white,.33,1.621,-.57,.51,.493,.5);
+ box(p,gold,0,1.884,1.53,1.13,.14,.67,.06);
+ box(p,leather,0,1.961,1.53,1.02,.105,.63,.05);
+ batch(p);
+ sign(coach,'BITE ME',0,.93,-2.347,1.02,.38,'#ffcb51','#271331').rotation.y=pi;
+ shadow(ride,0,0,4.4,7.3);
+ for(const w of wheels)shadow(ride,w.position.x,w.position.z,1.35,1.9);
+}
+const bulbs=new T.MeshBasicMaterial({color:new T.Color(2.28,1.52,.46)});
+const tailLight=new T.MeshBasicMaterial({color:new T.Color(4,.016,.005)});
+const headGlow=new T.SpriteMaterial({map:paint(128,128,c=>{
+ const g=c.createRadialGradient(64,64,0,64,64,64);
+ g.addColorStop(0,'#ffeca4');g.addColorStop(.4,'#ffbc3755');g.addColorStop(1,'#ff890000');c.fillStyle=g;c.fillRect(0,0,128,128)
+}),blending:T.AdditiveBlending,transparent:true,depthWrite:false});
+const beamPrint=new T.MeshBasicMaterial({map:headGlow.map,transparent:true,opacity:.66,depthWrite:false,blending:T.AdditiveBlending});
+buildRoadster();
+const scarf=group(coach,.28,1.94,-.93);
+oval(scarf,red,0,0,.35,.517,.122,.52);
+const ribbon=[];
+for(let j=0;j<9;j++){
+ const flap=group(j?ribbon[j-1]:scarf,0,0,j?-.26:0);
+ box(flap,red,0,0,-.13,.321,.057,.28);
+ if(j===6||j===7)box(flap,gold,0,0,-.139,.326,.065,.061);
+ ribbon.push(flap)
+}
+const driver=dentistHead(coach);driver.scale.setScalar(.91);
+const hoodJaw=group(coach,0,2.45,1.055),upperJaw=group(hoodJaw),lowerJaw=group(hoodJaw);
+hoodJaw.scale.setScalar(.737);
+const bullion=new T.MeshMatcapMaterial({matcap:giltMap,color:new T.Color(1.76,1.02,.31)});
+for(const h of [lowerJaw,upperJaw]){
+ dentureHalf(h,h===upperJaw?1:-1,glints);
+ h.traverse(o=>{if(o.material===porcelain||o.material===polished)o.material=bullion})
+}
+for(const side of [-1,1]){
+ const hinge=group(hoodJaw,side*.857,0,.248);
+ box(hinge,brown,0,0,0,.113,.74,.189,.044);
+ axleDisc(hinge,gold,side*.061,0,0,.144,.186,'x');
+ axleDisc(hinge,leather,side*.17,0,0,.067,.053,'x');
+ batch(hinge)
+}
+const hoodLight=add(coach,new T.PointLight(0xffb429,2.4,2.7),0,2.45,2.27);
+for(const s of [-1,1])glints.push(add(hoodJaw,new T.Sprite(sparkle),s*.94,.23,1.03));
+// Painted skyline and cut-paper moon
+night.background=paint(2048,1152,(c,w,h)=>{
+ const wash=c.createLinearGradient(0,0,0,h*.65);
+ for(const [u,col] of [[0,'#111439'],[.46,'#39337b'],[.75,'#bd6070'],[1,'#ffbe64']])wash.addColorStop(u,col);
+ c.fillStyle=wash;c.fillRect(0,0,w,h);
+ for(let i=0;i<390;i++){
+  const x=Math.random()*w,y=Math.random()*540,r=Math.random()*2.2;
+  c.fillStyle='#ffefb8';c.fillRect(x,y,r,r);
+  if(i%13===0){c.fillRect(x-5,y,11,1.5);c.fillRect(x,y-7,1.5,15)}
+ }
+ const x=1550,y=209;
+ const halo=c.createRadialGradient(x,y,105,x,y,305);
+ halo.addColorStop(0,'#ffe488a0');halo.addColorStop(1,'#ffb84e00');
+ c.fillStyle=halo;c.fillRect(x-308,0,616,570);
+ c.beginPath();c.arc(x,y,132,0,pi*2);c.fillStyle='#fff3b7';c.fill();
+ for(let j=0;j<8;j++){
+  const a=200+j*284,b=142+(j*83)%242;
+  c.fillStyle='#7973a7';c.beginPath();c.moveTo(a-209,b);c.lineTo(a-34,b-15);c.lineTo(a+18,b-41);c.lineTo(a+74,b-13);c.lineTo(a+210,b-3);c.closePath();c.fill()
+ }
+ for(let layer=0;layer<3;layer++)for(let x=-80;x<w+80;){
+  const width=42+Math.random()*106,top=373+layer*85+Math.random()*156;
+  c.save();c.translate(x,top);c.transform(1,0,Math.random()*.16-.08,1,0,0);
+  c.fillStyle=['#53467c','#26285b','#111831'][layer];c.fillRect(0,0,width,h);
+  c.fillRect(width*.16,-17,width*.68,18);
+  if(Math.random()<.4){c.fillRect(width*.36,-48,width*.28,42);c.fillRect(width*.48,-96,4,80)}
+  for(let a=10;a<width-11;a+=18)for(let b=11;b<315;b+=28)if(Math.random()<.42){
+   c.fillStyle=Math.random()<.35?'#ffd27a':'#ae7190';c.fillRect(a,b,8,14)
+  }
+  c.restore();x+=width-3
+ }
+});
+// Repeating spans slide beneath the tracking rig.
+const spans=[];
+const avenue=group(night);
+box(avenue,0x29233f,0,-.12,0,15,.24,198);
+for(const side of [-1,1]){
+ box(avenue,kraft,side*6.28,0,0,.2,.04,198);
+ box(avenue,0x192442,side*7.3,.24,0,.74,.58,198);
+ box(avenue,0x85505e,side*7.3,.561,0,.88,.12,198)
+}
+batch(avenue);
+const spanArt=group(night);
+for(const s of [-1,1]){
+ for(let j=0;j<3;j++){
+  box(spanArt,cream,3.05*s,.008,4*j,.127,.013,1.87);
+  box(spanArt,0x564362,4.59*s,.009,j*4-1,.06,.014,3);
+  box(spanArt,0x192442,s*7.3,.84,j*4,.42,1.06,.53);
+ }
+ box(spanArt,0x252044,s*7.3,1.3,6,.37,.22,12);
+ const lampPost=group(spanArt,7.58*s,0,0);lampPost.rotation.z=s*.054;
+ drum(lampPost,0x21233b,0,3.41,0,.066,6.14,.167,8);
+ for(const y of [1.46,5.74,6.14])drum(lampPost,gold,0,y,0,.204,.137,.216,8);
+ drum(lampPost,bulbs,0,6.65,0,.38,.99,.23,6);
+ drum(lampPost,tyre,0,7.32,0,.04,.45,.54,6);
+ const halo=add(lampPost,new T.Sprite(headGlow),0,6.65,0);halo.scale.setScalar(3.21);
+ const pool=mesh(spanArt,new T.PlaneGeometry(7.7,9),beamPrint,5.6*s,.025,0);pool.rotation.x=-pi/2;
+}
+batch(spanArt);
+for(let i=0;i<14;i++){const span=i?spanArt.clone():spanArt;night.add(span);spans.push(span)}
+const puffShape=new T.DodecahedronGeometry(1),puffInk=new T.MeshLambertMaterial({color:0xbdb6d2,flatShading:true});
+for(let i=0;i<26;i++)smoke.push(mesh(night,puffShape,puffInk));
+function driveSound(){
+ if(!game.audio||game.mute)return;
+ const {ctx,voices}=game.audio,now=ctx.currentTime;
+ for(let j=40;j<43;j++){
+  const o=voices[j].osc,g=voices[j].gain.gain,f=o.frequency,k=[1,1.018,2][j-40];
+  o.type=j===40?'sawtooth':'triangle';
+  f.cancelScheduledValues(now);g.cancelScheduledValues(now);
+  for(const [t,hz,vol] of [[0,42,0],[.22,86,.044],[.81,49,.028],[1.98,112,.04],[2.13,68,.027],[4.9,134,.038],[5.16,83,.03],[6.36,149,.051],[7.82,94,.017],[9.6,58,0]]){
+   f.linearRampToValueAtTime(k*hz,now+t);g.linearRampToValueAtTime(vol,now+t)
+  }
+ }
+}
+function stopMotor(){
+ if(!game.audio)return;
+ const {ctx,voices}=game.audio;
+ for(let j=40;j<43;j++){
+  const v=voices[j].gain.gain;v.cancelScheduledValues(ctx.currentTime);v.setTargetAtTime(0,ctx.currentTime,.032)
+ }
+}
+function escapeStep(){
+ const d=game.drive,t=d.time+=C.dt;
+ if(t>=C.endCard){d.away=0}
+ const u=T.MathUtils.smoothstep(t,0,3.5);
+ d.speed=t>=C.endCard?C.cruise*.54:C.cruise*(.1+.9*u);
+ d.miles+=d.speed*C.dt;
+ if(t>C.reverseShot&&t<C.endCard)d.away+=min(C.cruise,(t-C.reverseShot)*5.35)*C.dt;
+ const snap=Math.floor((t+.1)*2.1);
+ if(d.snap!==snap){
+  d.snap=snap;
+  if(t<6.9&&!game.mute){tone(10,1090,.083,.061,0,202);tone(11,2610,.061,.048,0,1004)}
+ }
+ if(t>=C.endCard&&$('ending').hidden){
+  $('ending').hidden=false;
+  if(!game.mute)for(let i=0;i<4;i++)tone(4+i,[392,494,587,784][i],.077,.81,i*.126)
+ }
+}
+function driveShot(){
+ const d=game.drive,t=d.time,back=t>=C.reverseShot;
+ night.background.repeat.set(min(1,camera.aspect/(16/9)),min(1,(16/9)/camera.aspect));
+ night.background.offset.set(.62*(1-night.background.repeat.x),.64*(1-night.background.repeat.y));
+ const u=T.MathUtils.smoothstep(t,0,C.reverseShot);
+ const road=d.miles-d.away;
+ for(let i=0;i<spans.length;i++)spans[i].position.z=i*12-78-road%12;
+ ride.position.set(.48*sin(t*1.95),0,d.away);
+ ride.rotation.y=.048*cos(t*1.95);
+ coach.position.y=.021*sin(t*28)+.016*cos(t*19);
+ coach.rotation.z=.034*sin(t*2.7);coach.rotation.x=.021*sin(t*10);
+ for(const w of wheels)w.rotation.x=d.miles/.595;
+ for(let j=0;j<ribbon.length;j++){
+  ribbon[j].rotation.x=(j===0?.37:0)+.21*sin(t*12-j*.94);
+  ribbon[j].rotation.z=.145*cos(t*8-j*.66)
+ }
+ driver.position.set(.33,2.38+.053*sin(t*10),-.54);
+ driver.rotation.set(-.07+.06*sin(t*8),.29+.21*cos(t*3),.08*sin(t*4));
+ const bite=max(0,sin((t+.1)*pi*2.1))**1.25;
+ upperJaw.rotation.x=-.37*bite;lowerJaw.rotation.x=.033*bite;
+ hoodLight.intensity=1.12+.32*cos(t*13);
+ for(let i=0;i<glints.length;i++)glints[i].scale.setScalar(.08+.65*max(0,sin(t*7+i*2))**8);
+ for(let i=0;i<smoke.length;i++){
+  const o=smoke[i],a=(t*1.37+i/26)%1,r=(.095+.34*a)*sin(pi*a);
+  o.position.set(ride.position.x+(i%2?1:-1)*(.87+.63*a)+.38*sin(i*9)*a,.34+a*a*(1.09+.56*cos(i*7)),d.away-2.67-a*(2+d.speed*.41));
+  o.rotation.set(i,a*5,i);o.scale.setScalar(r)
+ }
+ roadCam.aspect=camera.aspect;roadCam.updateProjectionMatrix();
+ const widen=max(1,1.6/camera.aspect);
+ if(t>=C.endCard){
+  // Hold a three-quarter tracking shot beside the receipt.
+  const tall=camera.aspect<=1.2;
+  const r=tall?7.2*max(1,1.42/camera.aspect):max(7.7,13.2/camera.aspect);
+  const flank=min(.728*r,6.35);
+  roadCam.position.set(ride.position.x+flank,3.54,Math.sqrt(r*r-flank*flank));
+  roadCam.lookAt(ride.position.x,1.62,.12);
+  roadCam.projectionMatrix.elements[8]=tall?0:.383;
+  roadCam.projectionMatrix.elements[9]=tall?-.49:0;
+  roadCam.projectionMatrixInverse.copy(roadCam.projectionMatrix).invert()
+ }else if(!back){
+  const ang=.656+u*.565,r=(6.46+u*1.52)*widen;
+  roadCam.position.set(ride.position.x+r*sin(ang),3.29+.4*cos(t*1.22),r*cos(ang)+1.16*(1-u));
+  roadCam.lookAt(ride.position.x,1.81-.33*u,.81*(1-u));roadCam.rotateZ(-.055*cos(t*.93))
+ }else{
+  const k=T.MathUtils.smoothstep(t-C.reverseShot,0,3.65);
+  roadCam.position.set(-2.41*(1-k),2.13+1.23*k,-6.84*widen);
+  roadCam.lookAt(0,1.45+k*.88,2+9*k)
+ }
+ composer.render()
+}
+
+// Stop timing at the final pickup. The elevator rides count, the film does not.
+function printBill(replay){
+ const key='mayors-teeth.lastBill.v1';
+ let result=null;
+ if(!replay){
+  game.elapsed=Math.floor((performance.now()-game.startedAt)/1000);
+  result={sets:game.count,gold:game.stash,seconds:game.elapsed};
+  try{localStorage.setItem(key,JSON.stringify(result))}catch{}
+ }else{
+  try{
+   const saved=JSON.parse(localStorage.getItem(key));
+   if(saved?.sets===6&&Number.isSafeInteger(saved.gold)&&saved.gold>=0&&saved.gold<=game.desks.length*2&&Number.isSafeInteger(saved.seconds)&&saved.seconds>=0)result=saved
+  }catch{}
+ }
+ $('billCopy').textContent=replay?(result?'LAST HEIST':'REPLAY COPY'):'PATIENT COPY';
+ $('billSets').textContent=(result?.sets??6)+' / 6';
+ $('billGold').textContent=result?result.gold+' / '+(game.desks.length*2):'—';
+ const pad=n=>String(n).padStart(2,'0');
+ $('billTime').textContent=result?pad(Math.floor(result.seconds/60))+':'+pad(result.seconds%60):'--:--'
+}
+$('playAgain').onclick=()=>{if(game.phase==='won')start()};
+function finish(replay=false){
+ printBill(replay);
+ cancelSpace();game.phase='won';game.ride=0;
+ Object.assign(game.drive,{time:0,speed:0,miles:0,away:0,snap:0});
+ $('hud').hidden=true;$('paper').hidden=true;$('reel').hidden=true;
+ skinPaper.color.copy(skinNormal);
+ bloom.strength=.145;composer.passes[0].scene=night;composer.passes[0].camera=roadCam;composer.passes[1].enabled=false;
+ driveSound()
 }
 $('restart').onclick=()=>{if(game.phase==='over')start()};
-function start(){clearDrops();game.lastLot=null;game.mayor.time=game.mayor.exposure=0;game.mayor.z=-2*C.pitch-C.bedDepth;sound();resetWood();game.ride=game.floor=game.door=0;$('liftRide').hidden=true;lightFloor();game.stash=game.glint=0;game.throw.age=10;for(const d of game.desks)d.taken=false;game.cop=-1;$('bust').hidden=true;game.keys={};game.beat=0;for(const b of game.bits)b.life=0;game.noise.age=5;game.beatTicks=0;for(let i=0;i<6;i++)resetPatrol(game.guards[i],i);Object.assign(game,{phase:'playing',x:0,z:0,t:0,vx:0,vz:0,yaw:pi,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,tapLot:null,recover:false,gasp:0,fern:null,nearFern:null,dive:0,next:0,near:null,lootAge:10});for(let t of game.targets){t.taken=false;t.opened=0}
+function start(){
+ game.startedAt=performance.now();game.elapsed=0;
+ stopMotor();$('reel').hidden=true;$('ending').hidden=true;
+ bloom.strength=.235;composer.passes[0].scene=scene;composer.passes[0].camera=camera;composer.passes[1].enabled=true;
+ clearDrops();game.lastLot=null;game.mayor.time=game.mayor.exposure=0;game.mayor.z=-2*C.pitch-C.bedDepth;sound();resetWood();game.ride=game.floor=game.door=0;$('liftRide').hidden=true;lightFloor();game.stash=game.glint=0;game.throw.age=10;for(const d of game.desks)d.taken=false;game.cop=-1;$('bust').hidden=true;game.keys={};game.beat=0;for(const b of game.bits)b.life=0;game.noise.age=5;game.beatTicks=0;for(let i=0;i<6;i++)resetPatrol(game.guards[i],i);Object.assign(game,{phase:'playing',x:0,z:0,t:0,vx:0,vz:0,yaw:pi,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,tapLot:null,recover:false,gasp:0,fern:null,nearFern:null,dive:0,next:0,near:null,lootAge:10});for(let t of game.targets){t.taken=false;t.opened=0}
 $('paper').hidden=true;$('hud').hidden=false;updateHUD();report('Steal both sets  ·  Follow the teal carpet to skip the boards.');tone(3,240,.12,.24,0,650);camera.position.set(0,7.8,8)}
 // Z toggles shelter. Keep the original landing spot for the return jump.
 function closestFern(){
@@ -1908,10 +2378,11 @@ function stealLot(){
  b.taken=true;b.opened=0;game.count++;
  $('steal').hidden=true;updateHUD();
  burst(b.x,3.8,b.z,42);report(b.index===5?'The mayor claims diplomatic immunity.':receipts[b.index]);
- if(game.count===1){game.beatTicks=C.clackTicks-C.windTicks-1;report('Amber coat? Hold SPACE to stop the snap!')}
+ if(game.count===6){finish();return true}
+ if(game.count===1){game.beatTicks=C.clackTicks-C.windTicks-1;report('Red rings? Hold SPACE to stop the snap!')}
  if(cleared()){
-  report(game.floor===2?'All six sets pocketed. Reach the exit!':'Elevator unlocked! Walk in for '+floors[game.floor+1].name+'.');
-  tone(7,784,.09,.49,.39);tone(8,1175,.09,.6,.54)
+  report('Ding! Guard distracted. Enter for '+floors[game.floor+1].name+'.');
+  ringLift()
  }
  tone(3,260,.14,.15,0,1250);tone(4,1046,.096,.37,.09);tone(5,1568,.081,.38,.16);tone(6,2093,.061,.32,.23);
  return true
@@ -1979,7 +2450,7 @@ function airGauge(){
  $('lips').style.ry=game.gasp?'10px':game.holding?'1px':'3px'
 }
 
-onkeydown=e=>{if(e.repeat||game.ride)return;let k=e.code;game.keys[k]=true;if(k==='Enter'&&game.phase!=='playing'){e.preventDefault?.();start();return}if(k==='Space'&&game.phase==='playing'){e.preventDefault?.();pressCoat()}if(k==='KeyX'&&game.phase==='playing')tossGold();if(k==='KeyZ'&&game.phase==='playing')jump();if(k==='KeyM'){game.mute=!game.mute;$('music').textContent=game.mute?'M   ♪ OFF':'M   ♪ ON'}};
+onkeydown=e=>{if(e.repeat||game.ride)return;let k=e.code;game.keys[k]=true;if(k==='Space'&&game.phase==='title'){e.preventDefault();sound();finish(true);return}if(k==='Enter'&&game.phase!=='playing'){e.preventDefault?.();start();return}if(k==='Space'&&game.phase==='playing'){e.preventDefault?.();pressCoat()}if(k==='KeyX'&&game.phase==='playing')tossGold();if(k==='KeyZ'&&game.phase==='playing')jump();if(k==='KeyM'){game.mute=!game.mute;if(game.mute)stopMotor();$('music').textContent=game.mute?'M   ♪ OFF':'M   ♪ ON'}};
 onkeyup=e=>{game.keys[e.code]=false;if(e.code==='Space')releaseCoat()};onblur=()=>{game.keys={};cancelSpace()};
 // Resolve against a rounded footprint. Keep tangent momentum, remove inward
 // pressure, and guide direct approaches toward the nearer open corner.
@@ -2166,7 +2637,7 @@ game.message-=dt;music()}
 // Printed sound waves. The outside edge of the leading band is the hearing test.
 const floorSheet=new T.PlaneGeometry(2,2,96,96);
 floorSheet.rotateX(-pi/2);
-function paperWave(){
+function paperWave(warning=false){
  const ink=new T.ShaderMaterial({
   transparent:true,depthWrite:false,
   uniforms:{limit:{value:1},front:{value:0},opacity:{value:1},heard:{value:0},planks:{value:new T.Vector2()}},
@@ -2182,7 +2653,7 @@ function paperWave(){
     world.y=.071+.264*board;
     gl_Position=projectionMatrix*viewMatrix*world;
    }`,
-  fragmentShader:`
+  fragmentShader:warning?rattlePrint:`
    varying vec2 offset;varying float lane;
    uniform float limit,front,opacity,heard;
    void main(){
@@ -2221,6 +2692,43 @@ function paperWave(){
  });
  const sheet=add(scene,new T.Mesh(floorSheet,ink));sheet.renderOrder=5;sheet.visible=false;
  return sheet
+}
+// Close warning ripples follow the shoes. The released sound keeps its own origin.
+const rattlePrint=`
+ varying vec2 offset;
+ varying float lane;
+ uniform float front,limit;
+ void main(){
+  float r=length(offset),aa=clamp(fwidth(r)*.62,.007,.055);
+  float pulse=.5+.5*cos(12.56637*front);
+  float spacing=.91;
+  float lead=.76+front*2.73;
+  float band=floor((lead-r)/spacing+.5);
+  float radius=lead-spacing*band;
+  float d=r-radius;
+  float w=.139+.035*pulse;
+  float strength=smoothstep(.15,.55,radius)*(1.-smoothstep(limit-.85,limit-.18,radius));
+  if(abs(lane)>7.45||band<0.||strength<.001)discard;
+  vec3 red=vec3(1.22,.001,.038),gold=vec3(1.65,.78,.014);
+  float lip=smoothstep(w-.059-aa,w-.059+aa,d);
+  float border=1.-smoothstep(w-aa,w+aa,abs(d));
+  float core=1.-smoothstep(w+.035-aa,w+.035+aa,abs(d));
+  float a=atan(offset.y,offset.x);
+  float ray=(1.-smoothstep(.032-aa,.032+aa,abs(sin(a*12.))*r/12.))
+            *(1.-smoothstep(.058-aa,.058+aa,abs(d-w-.114)));
+  vec3 color=mix(vec3(.12,.004,.018),mix(red,gold,lip),border);
+  color=mix(color,gold,ray);
+  float alpha=max(core,ray)*strength;
+  if(alpha<.005)discard;
+  gl_FragColor=vec4(color*(.76+.32*pulse),alpha);
+ }`;
+const rattles=paperWave(true);
+rattles.renderOrder=6;
+function drawRattle(){
+ rattles.visible=game.phase==='playing'&&winding();
+ if(!rattles.visible)return;
+ const elapsed=game.beatTicks-C.clackTicks+C.windTicks;
+ printWave(rattles,game.x,game.z,C.rattleRadius,elapsed/C.windTicks,1,false)
 }
 const waves=paperWave();
 function printWave(sheet,x,z,limit,front,opacity,heard){
@@ -2307,7 +2815,7 @@ function soundWave(){
  // Clamp the last simulation step to the full radius, even between ticks.
  n.front=n.radius*min(1,n.age/C.travel);
  for(const a of game.guards){
-  if(Math.floor(-a.home/C.pitch)!==game.floor||a.mode==='lure'||a.heard||a.cool>0||abs(n.z-a.home)>C.hearing)continue;
+  if(Math.floor(-a.home/C.pitch)!==game.floor||a.mode==='bell'||a.mode==='lure'||a.heard||a.cool>0||abs(n.z-a.home)>C.hearing)continue;
   const dx=n.x-a.x,dz=n.z-a.z;
   if(Math.hypot(dx,dz)>n.front)continue;
   a.heard=n.heard=true;
@@ -2450,6 +2958,7 @@ function stepThrow(){
  burst(q.tx,.18,q.tz,9);
  const a=game.guards[q.guard];
  if(Math.hypot(a.x-q.tx,a.z-q.tz)>C.pingRadius)return;
+ if(a.mode==='bell')return;
  a.mode='lure';a.search=C.lureTime;a.tx=q.tx;a.tz=q.tz;
  a.warning=C.warning;a.exposure=0;a.heard=true
 }
@@ -2489,6 +2998,10 @@ function advanceGuard(a,i){
  const dt=C.dt;
  a.cool=max(0,a.cool-dt);a.warning=max(0,a.warning-dt);
  if((a.mode==='chase'||a.mode==='lure')&&(a.search-=dt)<=0)returnHome(a);
+ if(a.mode==='bell'){
+  a.search=max(0,a.search-dt);
+  if(!a.search&&game.z>landing()+C.bellApproach)returnHome(a)
+ }
  let speed=C.patrol[i];
  if(a.mode==='patrol'){
   a.x+=a.dir*dt*speed;
@@ -2508,7 +3021,8 @@ function advanceGuard(a,i){
     vx=px+side*dz*1.41/max(.001,d);vz=pz-side*dx*1.41/max(.001,d)
    }
   }
-  if(d>.12){
+  if(a.mode==='bell'&&d<.26){vx=1;vz=0}
+  if(d>.12||a.mode==='bell'){
    const delta=Math.atan2(vx,vz)-a.yaw;
    a.yaw+=T.MathUtils.clamp(Math.atan2(sin(delta),cos(delta)),-dt*5,dt*5)
   }
@@ -2516,7 +3030,8 @@ function advanceGuard(a,i){
   if(a.mode==='return'&&abs(dz)<.14){
    a.mode='patrol';a.cool=max(a.cool,4.6);a.z=a.home;a.dir=a.x>0?-1:1;a.yaw=a.dir*pi/2;a.warning=C.warning
   }else{
-   speed=a.mode==='return'?1.94:C.pursuit[i];
+   speed=a.mode==='bell'?C.bellRun:a.mode==='return'?1.94:C.pursuit[i];
+   if(a.mode==='bell'&&(a.warning||d<.26))speed=0;
    if((a.mode==='lure'&&d<C.lureStop)||(a.mode==='chase'&&d<.26)||a.warning>.72||cos(Math.atan2(vx,vz)-a.yaw)<.5)speed=0;
    a.x=T.MathUtils.clamp(a.x+dt*speed*sin(a.yaw),a.left,5);
    a.z+=dt*speed*cos(a.yaw);
@@ -2608,9 +3123,13 @@ function chatter(dt){
  if(gain>0){tone(7,1640,gain,.042,0,780);tone(8,1170,gain*.63,.036,.038,630)}
 }
 function tick(){if(game.phase==='over')return;let dt=C.dt;game.clock+=dt;
+if(game.phase==='won'){escapeStep();return}
 if(game.ride){rideStep();return}
 if(game.phase==='playing'){
-if(cleared())game.door=min(1,game.door+dt/C.doorTime);
+if(cleared()){
+ game.door=min(1,game.door+dt/C.doorTime);
+ if(game.z<=landing()+C.bellApproach&&game.guards[game.floor*2+1].mode!=='bell')ringLift()
+}
 if(game.floor===2){moveMayor();if(game.phase==='over')return}
 game.t+=dt;game.lootAge+=dt;lungs(dt);stepDrops(dt);move(dt);if(game.ride)return;game.near=readyLot();
 if(game.lootAge>=C.openTime&&game.lootAge-dt<C.openTime){burst(game.x,1.22,game.z,18);tone(3,440,.11,.14,0,117)}
@@ -2702,6 +3221,8 @@ if(f){
 }
 }
 function draw(dt){
+if(game.phase==='won'){driveShot();return}
+revealCorner(dt);
 let t=game.clock,title=game.phase==='title',x=game.x,z=game.z;
 for(let i=0;i<6;i++){
 let a=game.guards[i],b=game.targets[i];bays[i].visible=localBay(i);const arch=departmentArches[i],pass=bayZ(i)-z;
@@ -2709,6 +3230,10 @@ arch.visible=localBay(i)&&pass<12;
 arch.position.y=5*T.MathUtils.smoothstep(pass,5.5,11.9);
 
 a.root.visible=localBay(i)&&abs(z-a.z)<31;pose(a,a.x,a.z,a.yaw,a.step,a.pace);
+if(a.mode==='bell'){
+ a.root.position.y=.48*sin(pi*a.warning/C.bellPause);
+ a.body.rotation.z+=.08*sin(t*3);
+}
 a.alert.visible=!a.exposure&&(a.mode==='lure'||a.mode==='chase'||a.warning>0)&&abs(z-a.z)<14;
 a.alert.scale.set(.73,.97,1).multiplyScalar(a.warning?1.18+.16*sin(t*16):1)}
 doc.root.visible=!game.fern||game.dive<.8;
@@ -2735,12 +3260,13 @@ for(let i=game.floor*2;i<game.floor*2+2;i++){
  if(distance<nearest){nearest=distance;focus=i}
 }
 if(game.cop>=0)focus=game.cop;lightPatrol(lamp,game.guards[focus],1);
-if(focus%2===0)lightPatrol(distant,game.guards[focus+1],.72);else distant.intensity=0;
-camera.lookAt(aim);camera.rotateZ(C.roll);camera.updateMatrixWorld();swingBrass(t,z);sky.position.copy(camera.position);swingNight(t,z);sun.position.set(x+7,17,z+3);sun.target.position.set(x,0,z-5);drawDrops();drawClack();if(game.phase==='playing'){marker();airGauge();drawSuspicion()}
-composer.render()}
+lightPatrol(distant,game.guards[focus^1],.72);
+camera.lookAt(aim);camera.rotateZ(C.roll);camera.updateMatrixWorld();swingBrass(t,z);sky.position.copy(camera.position);swingNight(t,z);sun.position.set(x+7,17,z+3);sun.target.position.set(x,0,z-5);drawDrops();drawRattle();drawClack();if(game.phase==='playing'){marker();airGauge();drawSuspicion()}
+// Skip the hidden scene while the brass doors cover the entire view.
+if(game.ride<C.rideTime*.25||game.ride>C.rideTime*.75)composer.render()}
 function frame(ms){let frozen=game.phase==='over',dt=min(.1,(ms-game.last)*.001);game.last=ms;game.lag+=dt;while(game.lag>=C.dt){tick();game.lag-=C.dt}
 if(frozen&&game.phase==='over'){requestAnimationFrame(frame);return}
-if(!game.low&&game.clock>1){game.slow=max(0,game.slow+(dt>.024?1:-1));if(game.slow>16){game.low=true;bloom.enabled=false;lamp.shadow.radius=1.3;resize()}}
+if(!game.low&&game.clock>1){game.slow=max(0,game.slow+(dt>.020?1:-1));if(game.slow>10){game.low=true;bloom.enabled=false;lamp.shadow.radius=.82;resize()}}
 draw(dt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script></body></html>
