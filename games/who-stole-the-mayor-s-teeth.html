@@ -193,7 +193,7 @@ body:has(#ending:not([hidden])) #corner{left:2%;right:auto}#reel{position:fixed;
 <h1 id="title"><span>WHO STOLE</span><span>THE MAYOR'S</span><b>TEETH?</b></h1>
 <p id="brief">Three floors. Two sets per floor.<br>Steal all six to make your getaway.</p>
 <strong><i>ENTER</i><span id="start">BEGIN THE HEIST</span></strong>
-<small>WASD / ↑←↓→ &nbsp; Move · SPACE &nbsp; Tap to steal · Z &nbsp; Fern<br>Hold SPACE to muffle the coat. · X &nbsp; Toss gold</small>
+<small>WASD / ↑←↓→ &nbsp; Move · SPACE &nbsp; Press to steal · Z &nbsp; Fern<br>Hold SPACE to muffle the coat. · X &nbsp; Toss gold</small>
 </div></article></div>
 <div id="corner"><div id="music">M &nbsp; ♪ ON</div></div><div id="hud" hidden><div id="boardHint" hidden></div>
 <svg id="suspicion" hidden="" viewBox="0 0 84 128" aria-label="Guard spotting you">
@@ -209,7 +209,7 @@ body:has(#ending:not([hidden])) #corner{left:2%;right:auto}#reel{position:fixed;
   <path d="M31 19 L34 44 M35 100 L38 97" stroke="#fff4cc" stroke-width="3" stroke-linecap="round"/>
   <path d="M16 39L3 25L12 47 M67 39L82 26L71 48" fill="#ff4339" stroke="#ffedbd" stroke-width="2"/>
  </g>
-</svg><div id="clack" hidden><span>CLACK!</span><b class="distance"></b></div><div id="mark"></div><div id="steal" hidden><div>TAP <kbd>SPACE</kbd> TO STEAL</div></div><div id="pocketed" hidden>+1 SET POCKETED</div><div id="fernHint" hidden></div><div id="note"></div><div id="keys">WASD / ↑←↓→ &nbsp; Move &nbsp; &nbsp; SPACE &nbsp; Tap to steal · Hold to muffle &nbsp; &nbsp; Z &nbsp; Fern &nbsp; &nbsp; X &nbsp; Toss gold</div></div>
+</svg><div id="clack" hidden><span>CLACK!</span><b class="distance"></b></div><div id="mark"></div><div id="steal" hidden><div><kbd>SPACE</kbd> TO STEAL</div></div><div id="pocketed" hidden>+1 SET POCKETED</div><div id="fernHint" hidden></div><div id="note"></div><div id="keys">WASD / ↑←↓→ &nbsp; Move &nbsp; &nbsp; SPACE &nbsp; Press to steal · Hold to muffle &nbsp; &nbsp; Z &nbsp; Fern &nbsp; &nbsp; X &nbsp; Toss gold</div></div>
 <div class="tag"><div class="stats"><div class="floorRow"><span id="floorNo"></span><span id="floorName"></span></div>
 <div class="tally"><svg viewBox="0 0 44 40" aria-hidden="true">
 <path fill="#ed6271" stroke="#351f38" stroke-width="2.6" d="M2 17Q1 3 22 3T42 17L40 30Q22 43 4 30Z"/>
@@ -229,7 +229,7 @@ body:has(#ending:not([hidden])) #corner{left:2%;right:auto}#reel{position:fixed;
 </div><div id="bust" hidden role="alert"><div id="file"><div id="leaves"></div><div id="cover">
 <div id="docket"></div><div id="stamp">BUSTED</div><div id="penalty"><span id="charge"></span><div id="evidence"></div></div><div id="escape"><button type="button" id="restart">Restart <kbd>Enter ↵</kbd></button></div>
 </div></div></div>
-<div id="reel"><kbd>SPACE</kbd> REPLAY GETAWAY</div><section id="ending" hidden aria-labelledby="billTitle">
+<div id="reel"><div style="font-size:1.22em;margin:.2em 0 1em;color:#9bffdc"><kbd>↑</kbd> PENTHOUSE</div><kbd>SPACE</kbd> REPLAY GETAWAY</div><section id="ending" hidden aria-labelledby="billTitle">
 <div id="billStock"><div id="billFrame">
 <header id="billHead"><div>★ &nbsp; CITY HALL &nbsp; ★</div><h2 id="billTitle">DENTAL BILL</h2></header>
 <div id="ledger">
@@ -257,8 +257,8 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 // Round and simulation
-const C={wedgeGlow:1.16,wedgeRim:.095,wedgeMargin:1.01,wedgePreview:.78,cruise:18,reverseShot:5.7,endCard:8.52,bellRun:4.15,bellSide:4.75,bellPause:.42,bellSearch:13,bellApproach:10,rattleRadius:3.1,cornerStart:3.9,cornerDepth:4.7,cornerMargin:.35,cornerSeconds:.32,dropCount:3,dropDelay:.24,dropLife:1.08,dropSize:.265,bedTravel:6.5,bedRate:.245,bedDeskX:5.12,panSpan:1.12,panRate:.5,poolWidth:2.68,poolAt:6.25,poolDepth:4.85,mayorTime:1.55,bedDepth:25.3,roll:.115,swing:.37,boardsAt:[10.72,19.94],boardRight:7.4,alleyEdge:-4.16,screenStart:7.15,runnerWidth:2.42,bridgeGap:2.04,bridgePostZ:-13.36,watchLeft:-2.38,leftDesk:-2.98,slat:.61,creep:.78,creakSearch:3.72,pitch:64,rideTime:2.25,doorTime:1.04,flight:.69,pingRadius:14,lureTime:4.7,lureStop:1.55,deskX:1.45,deskZ:.79,deskReach:1.16,deskRadius:.53,spotTime:1,tap:.27,capacity:8,refill:3.2,gaspTime:.82,gaspRange:5.8,clackTicks:120,windTicks:60,clicks:[0,14,26,36,44,51,56],travel:1.04,waveLife:1.88,hearing:11.4,leash:6.25,search:2.86,pursuit:[1.42,1.52,1.65,1.8,2,2.18],openTime:.78,caseCoreX:1.14,caseCoreZ:.98,caseRound:.94,columnRadius:1.12,slideSpeed:.76,pillarX:3.55,pillarZ:2.42,sidePostX:6.8,sidePostZ:-11.9,lobbyDepth:24.65,lobbyAngle:.335,lobbyReturnPan:-.43,torchAngle:.57,postRadius:.48,wallPostRadius:.64,torchPower:69,lightTail:5.6,beamHaze:.43,crouch:.558,pace:3.72,fernReach:3.85,diveTime:.2,potScale:.075,dt:1/60,speed:2.85,accel:12,reach:1.96,span:24,exit:-43.45,warning:1.25,limit:5.55,patrol:[.57,1.1,2.7,3.1,3.6,4],jitter:.155,backSweep:.27,range:[4,4,4.6,5,5.6,6],xs:[3.05,-3.05,3.05,-3.05,3.05,-5.05]};
-const game={startedAt:0,elapsed:0,drive:{time:0,speed:0,miles:0,away:0,snap:0},corners:[],sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:-2*C.pitch-C.bedDepth,yaw:0,lx:0,ly:0,lz:0,reach:12,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,tapLot:null,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
+const C={scratchTime:1.12,clackJog:3.58,inspectTime:3.85,snorePeriod:6.04,inhale:1.75,blast:1.78,windSpeed:18.9,blowback:4.85,shelterDepth:3.72,shelterWidth:1.64,mouthPages:32,pageCount:258,toyRadius:4.15,toyDelay:.78,toyTime:2.4,toyBeat:.24,toyHearing:21,toyHunt:7.6,toyRun:2.56,wedgeGlow:1.16,wedgeRim:.095,wedgeMargin:1.01,wedgePreview:.78,cruise:18,reverseShot:5.7,endCard:8.52,bellRun:4.15,bellSide:4.75,bellPause:.42,bellSearch:13,bellApproach:10,rattleRadius:3.1,cornerStart:3.9,cornerDepth:4.7,cornerMargin:.35,cornerSeconds:.32,dropCount:3,dropDelay:.24,dropLife:1.08,dropSize:.265,bedTravel:6.5,bedRate:.245,bedDeskX:5.12,panSpan:1.12,panRate:.5,poolWidth:2.68,poolAt:6.25,poolDepth:4.85,mayorTime:1.55,rearBed:39.28,rearRoll:1.04,bedDepth:25.3,roll:.115,swing:.37,boardsAt:[10.72,19.94],boardRight:7.4,alleyEdge:-4.16,screenStart:7.15,runnerWidth:2.42,bridgeGap:2.04,bridgePostZ:-13.36,watchLeft:-2.38,leftDesk:-2.98,slat:.61,creep:.78,creakSearch:3.72,pitch:64,rideTime:2.25,doorTime:1.04,flight:.69,pingRadius:14,lureTime:4.7,lureStop:1.55,deskX:1.45,deskZ:.79,deskReach:1.16,deskRadius:.53,spotTime:1,tap:.27,capacity:8,refill:3.2,gaspTime:.82,gaspRange:5.8,clackTicks:120,windTicks:60,clicks:[0,14,26,36,44,51,56],travel:1.04,waveLife:1.88,hearing:11.4,leash:6.25,search:2.86,pursuit:[1.42,1.52,1.65,1.8,2,2.18],openTime:.42,caseCoreX:1.14,caseCoreZ:.98,caseRound:.94,columnRadius:1.12,slideSpeed:.76,pillarX:3.55,pillarZ:2.42,sidePostX:6.8,sidePostZ:-11.9,lobbyDepth:24.65,lobbyAngle:.335,lobbyReturnPan:-.43,torchAngle:.57,postRadius:.48,wallPostRadius:.64,torchPower:69,lightTail:5.6,beamHaze:.43,crouch:.558,pace:3.72,fernReach:3.85,diveTime:.2,potScale:.075,dt:1/60,speed:2.85,accel:12,reach:1.96,span:24,exit:-43.45,warning:1.25,limit:5.55,patrol:[.57,1.1,2.7,3.1,3.6,4],jitter:.155,backSweep:.27,range:[4,4,4.6,5,5.6,6],xs:[3.05,-3.05,3.05,-3.05,3.05,-5.05]};
+const game={direct:false,storm:{},toys:[],toyNear:false,clanging:false,startedAt:0,elapsed:0,drive:{time:0,speed:0,miles:0,away:0,snap:0},corners:[],sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:-2*C.pitch-C.bedDepth,yaw:0,lx:0,ly:0,lz:0,reach:12,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
 const $=id=>document.getElementById(id),pi=Math.PI,{sin,cos,abs,min,max}=Math;
 const floors=[
  {name:'CITY HALL',tile:0x485680,light:0x8795ba,rug:0x983969,panel:0x138e8a,ink:0x143348,sign:'#173949'},
@@ -1180,7 +1180,7 @@ const deskLight=add(scene,new T.PointLight(0xffc15d,6,3.8,1.6));
 function placeDesk(x,z){
  
  const root=group(scene,x,0,z),teeth=[];
- add(root,bankLamp.clone(),-1.11,1.665,-.43);root.add(joinery.clone());shadow(root,0,0,4.6,2.9);
+ add(root,bankLamp.clone(),(z<-60&&z>-112?Math.sign(x):-1)*1.11,1.665,-.43);root.add(joinery.clone());shadow(root,0,0,4.6,2.9);
  for(const side of [-1,1]){
   const tooth=mesh(root,toothGeo,foilGold,side*.44,2.09,side*.075);
   const sparkle=add(root,new T.Sprite(flareMat));
@@ -1218,7 +1218,7 @@ function drawDesks(t){
   const dist=abs(d.z-game.z);
   if(dist<nearest){
    nearest=dist;deskLight.visible=true;
-   deskLight.position.set(d.x-.85,2.64,d.z+.36);
+   deskLight.position.set(d.x+(game.floor===1?Math.sign(d.x): -1)*.85,2.64,d.z+.36);
    deskLight.intensity=3.9+.1*sin(t*3)
   }
   for(const item of d.teeth){
@@ -1608,6 +1608,85 @@ const gleam=paint(128,128,c=>{
  c.fillStyle='#ffffff';c.beginPath();c.moveTo(64,0);c.lineTo(70,58);c.lineTo(124,64);c.lineTo(70,70);c.lineTo(64,128);c.lineTo(58,70);c.lineTo(4,64);c.lineTo(58,58);c.fill()
 });
 const sparkle=new T.SpriteMaterial({map:gleam,color:new T.Color(3,3,3),transparent:true,blending:T.AdditiveBlending,depthWrite:false});
+// Folded hip pocket. Local +Z faces out through the stitched front.
+function makeHipPocket(){
+ const mount=group(doc.root),bag=group(mount),lid=group(mount,0,.255,-.196);
+ const kraftInk=new T.MeshBasicMaterial({map:grain,vertexColors:true,side:T.DoubleSide});
+ const edge=0x512235,creaseInk=0x9b4424,pulp=0xe38a3b,lip=0xffc762;
+ box(bag,edge,0,-.055,0,.84,.59,.395,.065);
+ box(bag,creaseInk,0,-.068,.022,.81,.54,.408,.045);
+ box(bag,pulp,0,-.062,.224,.771,.484,.054,.035);
+ box(bag,lip,0,.195,.22,.824,.077,.081,.017);
+ box(bag,0x331627,0,.233,.014,.741,.034,.327,.013);
+ for(const side of [-1,1]){
+  box(bag,lip,.397*side,-.043,.12,.038,.414,.115,.014);
+  for(let j=0;j<4;j++)box(bag,cream,side*.33,.094-j*.097,.254,.019,.054,.01);
+  box(bag,creaseInk,side*.277,.073,-.225,.132,.529,.146,.025);
+ }
+ for(let j=-3;j<=3;j++)box(bag,cream,j*.09,-.247,.254,.047,.018,.012);
+ const patch=mesh(bag,toothGeo.clone(),cream,0,-.094,.268);patch.scale.setScalar(.32);
+ box(lid,edge,0,0,.224,.898,.108,.54,.045);
+ box(lid,lip,0,.034,.226,.863,.083,.526,.036);
+ box(lid,creaseInk,0,-.047,.491,.806,.161,.065,.028);
+ box(lid,lip,0,-.034,.519,.772,.128,.03,.014);
+ drum(lid,edge,0,-.05,.545,.075,.028,.075,10).rotation.x=pi/2;
+ drum(lid,gold,0,-.05,.568,.048,.03,.048,10).rotation.x=pi/2;
+ for(const part of [bag,lid]){batch(part);tint(part,kraftInk)}
+ const grin=group(mount),jaws=[],stars=[];
+ const ice=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+ for(const s of [-1,1]){
+  const row=group(grin);jaws.push(row);
+  box(row,0x931739,0,.171*s,.014,.88,.179,.346,.077);
+  box(row,0xff4961,0,.159*s,.078,.856,.138,.31,.06);
+  for(let k=0;k<6;k++){
+   const j=k-2.5;
+   const gem=group(row,j*.137,s*.085,.239-.016*j*j);
+   gem.rotation.y=j*.16;
+   const a=[-.047,-.075,0],b=[.047,-.075,0],c=[.067,.035,0],d=[.046,.077,0],e=[-.046,.077,0],f=[-.067,.035,0],v=[-.014,.019,.063];
+   sheet(gem,0x8feaff,a,b,v);sheet(gem,0x59bbef,b,c,v);sheet(gem,0xc1faff,c,d,v);
+   sheet(gem,white,d,e,v);sheet(gem,0xeaffff,e,f,v);sheet(gem,0xadceff,f,a,v);
+   box(gem,0x6abdda,0,0,-.05,.12,.14,.091,.022)
+  }
+  batch(row);tint(row,ice)
+ }
+ for(let j=0;j<6;j++)stars.push(add(grin,new T.Sprite(sparkle)));
+ mount.traverse(o=>{o.castShadow=o.receiveShadow=false});
+ return {mount,lid,grin,jaws,stars,ice}
+}
+const purse=makeHipPocket();
+function dressPocket(){
+ const {mount,lid,grin,jaws,stars,ice}=purse;
+ const age=game.noise.gasp?5:game.noise.age;
+ const snap=age<.78,slide=T.MathUtils.smoothstep;
+ const arrival=1-slide(game.lootAge,.21,C.openTime);
+ const lead=winding()?slide(game.beatTicks,C.clackTicks-10,C.clackTicks):0;
+ const show=max(arrival,lead,1-slide(age,.51,.77));
+ const open=show;
+ const shake=winding()?sin(game.beatTicks*.92)*.041:0;
+ const kick=snap?sin(age*31)*Math.exp(-age*6):0;
+ mount.position.set(-.63-.15*show+shake,1.235-.044*cos(game.walk*2)+.074*kick,-.608-.095*open);
+ mount.rotation.set(-.48,pi+.33,.075+.066*sin(game.walk)+shake+.19*kick,'YXZ');
+ mount.scale.setScalar(1+.092*open);
+ lid.rotation.x=-1.98*open-.29*kick;
+ pocket.set(0,.27,0);mount.localToWorld(pocket);
+ grin.visible=show>.03;
+ if(!grin.visible)return;
+ grin.position.set(0,.15+.409*show+.095*kick,.21);
+ grin.scale.setScalar(show*(1+.19*sin(pi*min(1,age/.41))));
+ grin.rotation.z=-.09+.18*kick;
+ const gape=.096*lead+.084*max(0,kick);
+ jaws[0].position.y=-gape;jaws[1].position.y=gape;
+ const flash=1-slide(age,.035,.28);
+ ice.color.setRGB(1+.62*flash,1+1.11*flash,1+1.54*flash);
+ for(let i=0;i<stars.length;i++){
+  const star=stars[i],p=age-i*.061;
+  star.visible=p>=0&&p<.375;
+  if(!star.visible)continue;
+  const u=p/.375,side=i%2?1:-1;
+  star.position.set(side*(.13+.097*(i%3)+.38*u),.025+(.36+.24*cos(i*4))*u,.392);
+  star.scale.setScalar((.30+.14*(i%2))*sin(pi*u))
+ }
+}
 function glassHood(base){
  const hood=group(base,0,1.53,0),frame=group(hood);
  const glass=new T.ShaderMaterial({
@@ -1704,42 +1783,134 @@ function dentureHalf(hinge,side,stars){
  mesh(hinge,mergeGeometries(ivory),porcelain);
  if(caps.length)mesh(hinge,mergeGeometries(caps),polished)
 }
+// Velvet display pad, pinched at the piping and crushed under the bite.
+function pillowPoint(r,a){
+ const c=cos(a),s=sin(a),radius=r/Math.pow(c**6+s**6,1/6);
+ const x=1.285*c*radius,z=1.115*s*radius;
+ const curl=a+.19*sin(3*a)+.24*r;
+ const tuck=sin(14*curl+2*sin(7*a))+ .52*sin(27*a-6*r);
+ const folds=(.058*tuck+.04*sin(8*a+3*r))*r*r;
+ const dent=.166*Math.exp(-((x+.08)**2*2.7+(z-.09)**2*4.8));
+ const y=.142+.34*Math.sqrt(max(0,1-r**4))-dent+folds+.037*sin(6*x+3*z)*sin(7*z-2*x);
+ return new T.Vector3(x+.035*sin(a*5)*r,y,z+.035*cos(a*7)*r)
+}
+function makeVelvet(){
+ const vertices=[],uv=[],indices=[],seam=[],colors=[],cols=112,rows=26;
+ for(let j=0;j<=rows+1;j++)for(let k=0;k<cols;k++){
+  const a=2*pi*k/cols,r=sin(.5*pi*min(1,j/rows)),p=pillowPoint(r,a);
+  if(j===rows)seam.push(p.clone());
+  if(j>rows){p.y=-.018;p.x*=.93;p.z*=.93}
+  vertices.push(p.x,p.y,p.z);uv.push(p.x,p.z);
+  if(j){
+   const b=j*cols+k,d=j*cols+(k+1)%cols;
+   indices.push(b-cols,d-cols,b,b,d-cols,d)
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ g.setIndex(indices);g.computeVertexNormals();
+ const n=g.attributes.normal;
+ for(let i=0;i<n.count;i++){
+  const h=vertices[3*i+1],light=max(0,.63*n.getY(i)-.49*n.getX(i)+.29*n.getZ(i));
+  const nap=.17+.83*T.MathUtils.smoothstep(h,.265,.524);
+  const v=nap*(.32+.92*light*light);
+  colors.push(.124+v,.002+.024*v*v,.011+.058*v*v)
+ }
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ const velvet=new T.MeshBasicMaterial({vertexColors:true,map:grain,side:T.DoubleSide});
+ const pad=new T.Mesh(g,velvet);
+ const rope=new T.TubeGeometry(new T.CatmullRomCurve3(seam,true),160,.025,6,true);
+ add(pad,new T.Mesh(rope,polished));
+ return pad
+}
+const velvetPad=makeVelvet();
+// Bevel each splinter with a thin strip of bright cut glass.
+function brokenPane(base,i){
+ const shards=group(base,0,1.56,0),pos=[],rgb=[],glints=[];
+ function tri(a,b,c,shade){
+  pos.push(...a,...b,...c);
+  for(let k=0;k<3;k++)rgb.push(...shade)
+ }
+ const aqua=[.08,.56,.67],frost=[.42,.91,1],pale=[1.23,1.72,1.86],deep=[.035,.172,.31];
+ function chip(x,y,z,a,w,h,rise,j){
+  const u=cos(a),v=sin(a);
+  const A=[x-u*w,y,z-v*w],B=[x+u*w,y+.016,z+v*w];
+  const D=[x-v*h+u*w*.41,y+rise,z+u*h],M=[x-v*h*.49,y+rise*.51,z+u*h*.49];
+  tri(A,B,M,j%2?aqua:deep);tri(A,M,D,j%3?frost:aqua);tri(M,B,D,j%2?deep:aqua);
+  for(const [p,q] of [[A,B],[B,D],[D,A]]){
+   const f=p.map((t,k)=>t+(M[k]-t)*.18),g=q.map((t,k)=>t+(M[k]-t)*.18);
+   f[1]+=.008;g[1]+=.008;
+   tri(p,q,f,pale);tri(f,q,g,frost)
+  }
+  if(j%9===1)glints.push(add(shards,new T.Sprite(sparkle),...D))
+ }
+ for(let side=0;side<4;side++)for(let k=0;k<8;k++){
+  const j=side*8+k,a=side*pi/2,wave=sin(j*131+i*21),large=k===1||k===6;
+  const along=(k-3.5)*.352+.105*wave,dist=(side%2?1.426:1.266)+.072*cos(j*71);
+  chip(along*cos(a)+dist*sin(a),.024,-dist*cos(a)+along*sin(a),a+.61*wave,
+    large?.214:.085+.051*wave,large?.32:.126+.055*wave,large?.49+.14*wave:.084+.057*wave,j)
+ }
+ for(let k=0;k<9;k++){
+  const a=k*2.4+i,x=.91*cos(a),z=.759*sin(a);
+  chip(x,.525+.039*sin(3*a),z,a,.105+.055*cos(5*a),.148,.069,k+36)
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+ add(shards,new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity:.83,depthWrite:false})));
+ return {shards,glints}
+}
+function displayRemains(b,u,t){
+ const reveal=b.taken?.68+.32*T.MathUtils.smoothstep(u,0,.68):0;
+ b.shards.visible=reveal>0;
+ b.pad.scale.y=.8+.2*reveal+.085*sin(2*pi*reveal);
+ if(!b.shards.visible)return;
+ b.shards.scale.y=reveal+.38*sin(pi*reveal);
+ for(let j=0;j<b.glints.length;j++){
+  const shine=max(0,cos(t*3.6+b.index+j*2.47));
+  b.glints[j].scale.setScalar(reveal*(.034+.31*shine**24))
+ }
+}
 function exhibit(i){
  const x=C.xs[i],z=bayZ(i)-5,base=group(scene,x,0,z);
  shadow(base,0,0,4.7,3.9);
  drum(base,ink,0,.15,0,1.38,.29,1.48,12);drum(base,teal,0,.77,0,1.16,1.14,1.24,12);
  drum(base,gold,0,1.265,0,1.38,.105);
  box(base,ink,0,1.39,0,3.46,.234,3.14,.074);
- box(base,red,0,1.52,0,3.19,.079,2.9,.034);
+ box(base,0x65132b,0,1.52,0,3.19,.079,2.9,.034);
+
  sign(base,'LOT 0'+(i+1),0,.8,1.25,1.47,.5);
  batch(base);
+ const pad=add(base,velvetPad.clone(),0,1.56,0);
  const rail=group(base),lip=group(base);
  for(const s of [-1,1]){
   caseRail(rail,lip,0,1.541,s*1.477,3.35,0,s);
   caseRail(rail,lip,s*1.618,1.541,0,3.068,pi/2,s)
  }
- finishCase(rail,lip);
+ finishCase(rail,lip);rail.traverse(o=>{if(o.isMesh)o.material=polished});
  const jaw=group(base),top=group(jaw,0,0,-.5),bottom=group(jaw,0,0,-.5),stars=[];
  dentureHalf(top,1,stars);dentureHalf(bottom,-1,stars);
- game.targets.push({index:i,x,z,base,jaw,top,bottom,stars,...glassHood(base),taken:false,opened:0})
+ game.targets.push({index:i,x,z,base,jaw,top,bottom,stars,pad,...brokenPane(base,i),...glassHood(base),taken:false,opened:0})
 }
 function updateExhibit(b,i,t){
  b.base.visible=localBay(i)&&abs(game.z-b.z)<32;
- const u=b.opened,visible=!b.taken||u<1;
- b.hood.visible=visible&&u<.55;b.jaw.visible=visible;
- if(!visible||!b.base.visible)return;
+ const u=b.opened;
+ if(b.base.visible)displayRemains(b,u,t);
+ b.hood.visible=u<.55;b.jaw.visible=!b.taken;
+ if(!b.hood.visible||!b.base.visible)return;
  const beat=.5+.5*sin(t*12.7+i*2.7),snap=beat*beat*(.74+.26*sin(t*3+i));
- // Lift the whole hood clear before the dentures leave the plinth.
- const lift=min(1,u/.55),fly=T.MathUtils.smoothstep(u,.24,1);
+ // Only the empty hood moves after the theft.
+ const lift=min(1,u/.55);
  b.hood.position.y=1.53+6.6*lift-1.42*lift*lift;
  b.hood.rotation.z=lift*lift*(b.x>0?-.24:.24);
  b.hood.scale.setScalar(1-T.MathUtils.smoothstep(lift,.64,1));
  b.glass.uniforms.time.value=t+i;b.glass.uniforms.fade.value=1-lift*lift;
- const rest=2.946+.067*sin(t*2.8+i);
- b.jaw.position.set((pocket.x-b.x)*fly,rest+(pocket.y-rest)*fly+1.23*sin(fly*pi),(pocket.z-b.z)*fly);
- b.jaw.rotation.set(game.phase==='title'?-.13:-.448,.23*sin(t*1.62+i)+fly*2*pi,.036*cos(t*3.1+i)+.35*sin(fly*pi));
+ if(b.taken)return;
+ b.jaw.position.set(0,2.946+.067*sin(t*2.8+i),0);
+ b.jaw.rotation.set(game.phase==='title'?-.13:-.448,.23*sin(t*1.62+i),.036*cos(t*3.1+i));
  b.top.rotation.x=-.013-.365*snap;b.bottom.rotation.x=.011+.092*snap;
- b.jaw.scale.setScalar((1+.095*sin(min(1,u*3)*pi))*(1-fly*fly));
+
  for(let j=0;j<b.stars.length;j++){
   const flash=max(0,cos(t*4.85+i+j*1.57));
   b.stars[j].scale.setScalar(.046+.535*flash**16)
@@ -1756,7 +1927,10 @@ function aimTorch(a,i){
  if(a.mode==='bell'){
   // Even the coffee patrol turns its lamp toward the far windows.
   a.pan=pi/2-a.yaw+.38*sin(phase*1.65);a.dip=.36+.065*cos(phase)
- }else if(a.cup){
+ }else if(listening(a)||a.mode==='walkback'){
+  a.pan=-.13+.095*sin(phase*2);
+  a.dip=a.mode==='inspect'?.53+.19*sin(a.sweep*4.3):.28
+ }else if(a.hunt){a.pan=-.11+.07*sin(phase);a.dip=.26}else if(a.cup){
   // Rapid wrist flicks on top of a slower sweep behind the shoulder.
   const t=game.t+i*2.34;
   const flick=Math.tanh(2.5*sin(9*t+.8*sin(5*t)));
@@ -1826,7 +2000,7 @@ const particles=new T.InstancedMesh(new T.BoxGeometry(.115,.21,.066),new T.MeshB
 for(let i=0;i<80;i++){game.bits.push({life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0});particles.setColorAt(i,new T.Color([cream,gold,teal,red][i%4]))}
 function burst(x,y,z,n){for(let i=0;i<n;i++){let b=game.bits[i];b.life=.45+Math.random();b.x=x;b.y=y;b.z=z;b.vx=sin(i*4)*4;b.vy=2+Math.random()*5;b.vz=cos(i*4)*4}}
 // Reusable WebAudio voices
-function sound(){if(!game.audio){let ctx=new AudioContext(),voices=[];for(let i=0;i<43;i++){let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i%2?'triangle':'sine';gain.gain.value=0;osc.connect(gain);gain.connect(ctx.destination);osc.start();voices.push({osc,gain})}game.audio={ctx,voices,guardAir:airVoice(ctx),air:airVoice(ctx)}}game.audio.ctx.resume()}
+function sound(){if(!game.audio){let ctx=new AudioContext(),voices=[];for(let i=0;i<43;i++){let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i%2?'triangle':'sine';gain.gain.value=0;osc.connect(gain);gain.connect(ctx.destination);osc.start();voices.push({osc,gain})}game.audio={ctx,voices,gust:airVoice(ctx),metal:airVoice(ctx),guardAir:airVoice(ctx),air:airVoice(ctx)}}game.audio.ctx.resume()}
 function tone(i,f,v,d,delay=0,end=f){if(!game.audio)return;let {ctx,voices}=game.audio,{osc,gain}=voices[i],t=ctx.currentTime+delay;osc.frequency.cancelScheduledValues(t);osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(end,t+d);gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(v,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+d)}
 const bass=[45,52,48,52,41,48,43,47],pluck=[69,0,72,76,0,71,0,64,65,0,69,72,74,0,68,0];
 function music(){if(game.mute||game.t<game.next)return;let k=game.beat++%16;game.next=game.t+.215;if(!(k%2))tone(1,440*2**((bass[k/2]-69)/12),.068,.35);if(pluck[k])tone(0,440*2**((pluck[k]-69)/12),.045,.21);if(k%4===2)tone(2,980,.024,.054,0,213)}
@@ -1956,11 +2130,47 @@ function mayorOptics(){
  pivot.add(light,light.target);light.target.position.set(0,0,C.poolAt);
  return {pivot,beam,light,heat}
 }
+// Let the bed roll into the rear chamber as the thief crosses the suite.
+// Keep the farthest point reached so a gust cannot pull the bed along with it.
+function bedPosition(m){
+ m.progress=max(m.progress,-game.z-2*C.pitch);
+ const u=T.MathUtils.smoothstep(m.progress,8,27);
+ const roll=sin(m.time*C.bedRate);
+ const depth=(C.bedDepth-C.bedTravel*roll)*(1-u)+(C.rearBed-C.rearRoll*roll)*u;
+ m.z=-2*C.pitch-depth;
+ return u
+}
+function snorePuffs(head){
+ const mouth=oval(head,new T.MeshBasicMaterial({color:0x40112c}),0,-.52,.823,.21,.205,.048);
+ mouth.castShadow=false;
+ const puff=group(scene),hoops=[];
+ const ring=new T.TorusGeometry(1,.044,6,40,pi*1.72);
+ for(let j=0;j<3;j++){
+  const arc=add(puff,new T.Mesh(ring,new T.MeshBasicMaterial({color:0xc2f4ff,transparent:true,depthWrite:false,opacity:0})));
+  hoops.push(arc)
+ }
+ puff.visible=false;
+ return {mouth,puff,hoops}
+}
+function snorePose(m,s){
+ const {mouth,puff,hoops}=m;
+ const blow=T.MathUtils.smoothstep(s.age,-.15,.09)*(1-T.MathUtils.smoothstep(s.age,C.blast-.37,C.blast));
+ mouth.scale.set(.74+.75*blow,.49+.92*blow,.9);
+ puff.visible=blow>0;
+ if(!puff.visible)return;
+ puff.position.set(m.x+.83*sin(m.yaw),m.head.position.y-.51,m.z-1.04+.83*cos(m.yaw));
+ for(let j=0;j<3;j++){
+  const ring=hoops[j],u=(s.age*1.74+1+j/3)%1;
+  ring.position.set(.82*u*sin(m.yaw),.66*sin(pi*u),u*3.86);
+  ring.rotation.z=j*2.35+u*1.34;
+  ring.scale.setScalar(.16+u*1.12);ring.material.opacity=blow*.78*(1-u)
+ }
+}
 function moveMayor(){
  const m=game.mayor;
  m.time+=C.dt;
  const t=m.time,breath=sin(t*2.08);
- m.z=-2*C.pitch-C.bedDepth+C.bedTravel*sin(t*C.bedRate);m.yaw=C.panSpan*sin(t*C.panRate);
+ m.rear=bedPosition(m);m.yaw=C.panSpan*sin(t*C.panRate);
  m.lx=m.x+.924*sin(m.yaw);m.ly=2.537+.054*breath;m.lz=m.z-1.04+.924*cos(m.yaw);
  const dx=game.x-m.lx,dz=game.z-m.lz;
  const side=dx*cos(m.yaw)-dz*sin(m.yaw),along=dz*cos(m.yaw)+dx*sin(m.yaw);
@@ -1972,9 +2182,9 @@ function moveMayor(){
   if(m.exposure&&$('note').textContent.startsWith('Get out of the Mayor'))game.message=0;
   m.exposure=0
  }
- if(abs(game.z-m.z)<15&&breath>0&&sin((t-C.dt)*2.08)<=0){
-  const gain=.12*(1-abs(game.z-m.z)/15);
-  for(let i=0;i<8;i++)tone(37,80+7*i,gain,.134,i*.083,53+i*6);
+ if((t%C.snorePeriod)<C.dt){
+  const gain=.05+.086*max(0,1-abs(game.z-m.z)/26);
+  tone(18,82,gain,1.05,0,43);
   tone(36,380,gain*.34,.57,1.1,710)
  }
 }
@@ -1984,7 +2194,7 @@ function drawMayor(){
  if(!m.root.visible)return;
  m.root.position.set(m.x,0,m.z);
  m.head.rotation.y=m.yaw;m.head.position.y=m.ly-.227;
- m.quilt.scale.y=1+.069*sin(t*2.08);
+ m.quilt.scale.y=1+.069*sin(t*2.08)+.19*max(0,1-abs(game.storm.age+.24)*.95);
  for(const wheel of m.wheels)wheel.rotation.z=(m.z+2*C.pitch+C.bedDepth)/.327;
  for(let j=0;j<3;j++){
   const u=(t*.331+j/3)%1,l=m.letters[j];
@@ -1996,8 +2206,157 @@ function drawMayor(){
  m.heat.value=m.exposure?.4+.6*min(1,m.exposure*C.dt/C.mayorTime):0;
 }
 Object.assign(game.mayor,royalBed(),mayorOptics());
+Object.assign(game.mayor,snorePuffs(game.mayor.head));
 
-function lightFloor(){
+// Penthouse: the Mayor exhales a travelling wall of municipal paperwork.
+// The same desk footprints stop loose sheets and protect the dentist.
+function windbreaks(){
+ const desks=game.desks.slice(8,12);
+ const mid=group(scene,2.95,0,-2*C.pitch-12.65);
+ mid.add(joinery.clone());add(mid,bankLamp.clone(),1.08,1.665,-.4);
+ shadow(mid,0,0,4.6,2.9);
+ const files=group(mid);
+ for(let j=0;j<7;j++){
+  const stack=box(files,j%3?cream:0xc74e32,-.58+.03*sin(j),1.72+.072*j,0,1.07,.07,.84,.019);
+  stack.rotation.y=.12*sin(j*2.7)
+ }
+ batch(files);tint(files,inkWash(.48));
+ desks.push({root:mid,x:mid.position.x,z:mid.position.z});
+ const rear=mid.clone();rear.position.set(-3.55,0,-2*C.pitch-35.28);
+ desks.push({root:rear,x:rear.position.x,z:rear.position.z});
+ const mark=paint(320,352,(c,w,h)=>{
+  c.fillStyle='#0d937d66';c.fillRect(0,0,w,h);
+  c.lineWidth=7;c.strokeStyle='#7dffdc';c.setLineDash([23,13]);c.strokeRect(6,6,w-12,h-12);c.setLineDash([]);
+  c.translate(160,168);c.fillStyle='#0c3546';c.beginPath();c.moveTo(0,-72);c.lineTo(62,-51);c.quadraticCurveTo(63,38,0,80);c.quadraticCurveTo(-63,38,-62,-51);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#ffedb4';c.lineWidth=15;c.beginPath();c.moveTo(-32,-2);c.lineTo(-8,24);c.lineTo(34,-24);c.stroke()
+ });
+ const mat=new T.MeshBasicMaterial({map:mark,transparent:true,opacity:.93,depthWrite:false});
+ for(const d of desks){
+  const pool=add(d.root,new T.Mesh(new T.PlaneGeometry(2*C.shelterWidth,C.shelterDepth),mat),0,.193,C.deskZ+C.shelterDepth/2);
+  pool.rotation.x=-pi/2;pool.renderOrder=2;
+  d.pool=pool
+ }
+ return desks
+}
+const shelters=windbreaks();
+function behindDesk(x,z){
+ for(let j=0;j<shelters.length;j++){
+  const d=shelters[j],gap=z-d.z-C.deskZ;
+  if(gap>=0&&gap<=C.shelterDepth&&abs(x-d.x)<=C.shelterWidth)return true
+ }
+ return false
+}
+function paperSquall(){
+ const invoice=paint(192,256,(c,w,h)=>{
+  c.fillStyle='#ffedc3';c.fillRect(0,0,w,h);
+  c.fillStyle='#20384f';c.font='bold 23px Georgia';c.fillText('CITY HALL',20,39);
+  c.fillRect(18,50,154,5);
+  for(let i=0;i<11;i++)c.fillRect(19,72+13*i,100+46*abs(sin(i*3.4)),4);
+  c.translate(127,174);c.rotate(-.43);c.strokeStyle=c.fillStyle='#be2734';c.lineWidth=8;
+  c.beginPath();c.arc(0,0,42,0,pi*2);c.stroke();c.font='bold 36px Impact';c.fillText('TAX',-27,14)
+ });
+ const plane=new T.PlaneGeometry(.46,.61,4,6),p=plane.attributes.position;
+ for(let j=0;j<p.count;j++)p.setZ(j,.073*sin(11*p.getY(j)+p.getX(j)*5)+.19*p.getX(j));
+ const sheets=new T.InstancedMesh(plane,new T.MeshBasicMaterial({map:invoice,side:T.DoubleSide}),C.pageCount+C.mouthPages);
+ const strip=new T.PlaneGeometry(.074,1.92,1,9),v=strip.attributes.position;
+ for(let j=0;j<v.count;j++){
+  const y=v.getY(j);
+  v.setX(j,v.getX(j)*max(.01,1.04-y*y*1.12)+.19*y*y);v.setZ(j,.13*sin(3*y))
+ }
+ const lines=new T.InstancedMesh(strip,new T.MeshBasicMaterial({color:0xb8edff,side:T.DoubleSide,transparent:true,opacity:.52,depthWrite:false}),C.pageCount);
+ for(const o of [sheets,lines]){o.visible=false;o.frustumCulled=false;scene.add(o)}
+ const label=add(scene,new T.Sprite(new T.SpriteMaterial({map:paint(384,128,c=>{
+  c.lineJoin='round';c.lineWidth=15;c.strokeStyle='#331130';c.fillStyle='#ffe18a';c.font='italic 82px Impact';c.textAlign='center';
+  c.strokeText('HRRROOO!',192,94);c.fillText('HRRROOO!',192,94)
+ }),depthWrite:false,toneMapped:false})));
+ label.visible=false;
+ return {sheets,lines,label}
+}
+const gustArt=paperSquall();
+function resetStorm(){game.mayor.progress=game.mayor.rear=0;
+ Object.assign(game.storm,{source:-2*C.pitch-C.bedDepth,age:-C.inhale,flow:0,eta:4,safe:false,brace:0,push:0})
+}
+function stepStorm(){
+ const s=game.storm,m=game.mayor,old=s.age;
+ s.age=(m.time%C.snorePeriod)-C.inhale;
+ if(s.age<0){
+  // In the rear chamber, sheets curl over the headboard from the back wall.
+  s.source=m.z+(landing()-.84-m.z)*m.rear
+ }
+ const distance=max(0,game.z-s.source);
+ s.eta=distance/C.windSpeed-s.age;
+ const elapsed=-s.eta;
+ s.flow=T.MathUtils.smoothstep(elapsed,0,.24)*(1-T.MathUtils.smoothstep(elapsed,C.blast-.38,C.blast));
+ s.safe=behindDesk(game.x,game.z);
+ const sheltered=s.safe||game.fern;
+ s.brace+=((s.safe&&s.eta<2.8&&elapsed<C.blast?1:0)-s.brace)*.19;
+ s.push=sheltered?0:s.flow*C.blowback;
+ if(old<=-C.inhale||s.age<old){
+  tone(36,68,.094,1.35,0,124);tone(37,114,.049,1.28,0,182)
+ }
+ if(s.age>=0&&old<0){
+  tone(36,109,.124,.85,0,49);tone(37,161,.072,1.15,0,63)
+ }
+ if(game.audio){
+  const {ctx,gust}=game.audio,now=ctx.currentTime;
+  const level=(s.safe?.032:.129)*s.flow+.027*(1-T.MathUtils.smoothstep(abs(s.eta),0,1.32));
+  gust.gain.gain.setTargetAtTime(level,now,.057);
+  gust.filter.frequency.setTargetAtTime(385+790*s.flow+136*sin(m.time*8),now,.07)
+ }
+}
+function drawStorm(){
+ const s=game.storm,m=game.mayor,{sheets,lines,label}=gustArt;
+ const pent=game.floor===2&&game.phase==='playing'&&!game.ride;
+ m.puff.visible=false;for(let j=4;j<shelters.length;j++)shelters[j].root.visible=pent&&abs(shelters[j].z-game.z)<29;
+ sheets.visible=lines.visible=label.visible=false;
+ if(!pent)return;
+ snorePose(m,s);
+ label.visible=s.age>0&&s.age<1.54&&game.z>m.z+.7;
+ label.position.set(m.x-1.4,3.83+.32*s.age,m.z+1.23);
+ label.scale.set(3.84+sin(s.age*13)*.25,1.26,1);
+ if(s.age<0||s.age>C.blast+3.16)return;
+ let count=0,streaks=0;
+ for(let i=0;i<C.pageCount;i++){
+  const life=s.age-C.blast*((i*.618034)%1);
+  if(life<=0)continue;
+  const k=i*71.43,dist=life*C.windSpeed,z=s.source+dist;
+  if(z>game.z+6||z<game.z-28||z>3-2*C.pitch)continue;
+  const spread=.28+.72*T.MathUtils.smoothstep(dist,0,6);
+  const x=spread*(5.68*sin(k)+.53*cos(6*life+k));
+  if(behindDesk(x,z))continue;
+  const rise=.48+.72*(1+sin(k*5.7+life*5.1))+.56*abs(cos(k*3.2+life*4));
+  const loft=1-T.MathUtils.smoothstep(abs(z-m.z),1.85,4.35);
+  const canopy=loft*(1-T.MathUtils.smoothstep(abs(x),1.77,2.62));
+  const y=rise+canopy*(2.84+1.86*m.rear+.56*sin(k+life*3)-rise);
+  const size=(.85+.32*cos(k*8))*min(1,life*8)*min(1,(game.z+6-z)*.53);
+  dummy.position.set(x,y,z);
+  if(i%3){
+   dummy.rotation.set(6*life+k,life*4+sin(k),k+life*2.4);
+   dummy.scale.setScalar(size);dummy.updateMatrix();sheets.setMatrixAt(count++,dummy.matrix)
+  }else{
+   dummy.rotation.set(1.57+.22*sin(k+life*4),.15*cos(k+life*6),.05*sin(k));
+   dummy.scale.set(size,size*1.48,size);dummy.updateMatrix();lines.setMatrixAt(streaks++,dummy.matrix)
+  }
+ }
+ // Loose bills caught directly in the snore spiral out past the footboard.
+ for(let i=0;i<C.mouthPages;i++){
+  const life=s.age-i*C.blast/C.mouthPages;
+  if(life<=0||life>=.79)continue;
+  const u=life/.79,k=i*19.67,angle=10*u+k;
+  const x=m.x+sin(m.yaw)*(.84+1.24*u)+u*(3.52*sin(k)+.53*cos(angle));
+  const z=m.z-1.04+.83*cos(m.yaw)+10.75*u;
+  if(z>game.z+5.25||behindDesk(x,z))continue;
+  const y=m.head.position.y-.51+1.21*sin(pi*u)+u*(.87*sin(angle)-.36);
+  dummy.position.set(x,y,z);
+  dummy.rotation.set(8*life+k,life*5+cos(k),k+life*3);
+  dummy.scale.setScalar((.89+.14*cos(k))*min(1,u*7,(1-u)*5));
+  dummy.updateMatrix();sheets.setMatrixAt(count++,dummy.matrix)
+ }
+ sheets.count=count;lines.count=streaks;
+ sheets.visible=count>0;lines.visible=streaks>0;
+ sheets.instanceMatrix.needsUpdate=lines.instanceMatrix.needsUpdate=true
+}
+resetStorm();function lightFloor(){
  const style=floors[game.floor];
  // The same moon lights every room. Floor colors come from the paper stock.
  $('floorNo').closest('.tag').dataset.floor=game.floor;$('floorNo').textContent='0'+(game.floor+1);$('floorName').textContent=style.name
@@ -2005,7 +2364,7 @@ function lightFloor(){
 // The gate bell takes priority over an unfinished chase or a clack in flight.
 function ringLift(){
  const a=game.guards[game.floor*2+1];
- a.mode='bell';a.exposure=0;a.search=C.bellSearch;a.warning=C.bellPause;
+ a.hunt=0;a.mode='bell';a.exposure=0;a.search=C.bellSearch;a.warning=C.bellPause;
  a.tx=C.bellSide;a.tz=a.home;a.heard=true;
  tone(38,1046,.12,1.36);tone(39,1318,.082,1.12,.16);
  burst(0,3.8,landing(),14)
@@ -2031,10 +2390,10 @@ function rideStep(){
  }
  if(game.ride>=C.rideTime){
   game.ride=0;$('liftRide').hidden=true;
-  report(game.floor===2?'Dodge the Mayor’s searchlight and steal both sets.':'Steal both sets to unlock the Penthouse.')
+  report(game.floor===2?'Steal both sets  ·  Green shields mark wind cover.':'Hold SPACE to sneak past the cymbal monkeys.')
  }
 }
-function updateHUD(){$('goldCount').textContent=game.stash+' / '+(game.desks.length*2);$('score').textContent=(game.count-2*game.floor)+' / 2'}
+function updateHUD(){$('goldCount').textContent=game.stash+' / '+(game.direct?8:game.desks.length*2);$('score').textContent=(game.count-2*game.floor)+' / 2'}
 // Midnight getaway — a separate miniature stage for the last reel.
 const night=new T.Scene(),roadCam=new T.PerspectiveCamera(42,1,.08,150);
 night.fog=new T.FogExp2(0x444183,.023);
@@ -2298,22 +2657,22 @@ function printBill(replay){
  if(!replay){
   game.elapsed=Math.floor((performance.now()-game.startedAt)/1000);
   result={sets:game.count,gold:game.stash,seconds:game.elapsed};
-  try{localStorage.setItem(key,JSON.stringify(result))}catch{}
+  if(!game.direct)try{localStorage.setItem(key,JSON.stringify(result))}catch{}
  }else{
   try{
    const saved=JSON.parse(localStorage.getItem(key));
    if(saved?.sets===6&&Number.isSafeInteger(saved.gold)&&saved.gold>=0&&saved.gold<=game.desks.length*2&&Number.isSafeInteger(saved.seconds)&&saved.seconds>=0)result=saved
   }catch{}
  }
- $('billCopy').textContent=replay?(result?'LAST HEIST':'REPLAY COPY'):'PATIENT COPY';
- $('billSets').textContent=(result?.sets??6)+' / 6';
- $('billGold').textContent=result?result.gold+' / '+(game.desks.length*2):'—';
+ $('billCopy').textContent=replay?(result?'LAST HEIST':'REPLAY COPY'):game.direct?'PENTHOUSE':'PATIENT COPY';
+ $('billSets').textContent=game.direct?'2 / 2':(result?.sets??6)+' / 6';
+ $('billGold').textContent=result?result.gold+' / '+(game.direct?8:game.desks.length*2):'—';
  const pad=n=>String(n).padStart(2,'0');
  $('billTime').textContent=result?pad(Math.floor(result.seconds/60))+':'+pad(result.seconds%60):'--:--'
 }
 $('playAgain').onclick=()=>{if(game.phase==='won')start()};
 function finish(replay=false){
- printBill(replay);
+ hushStorm();printBill(replay);
  cancelSpace();game.phase='won';game.ride=0;
  Object.assign(game.drive,{time:0,speed:0,miles:0,away:0,snap:0});
  $('hud').hidden=true;$('paper').hidden=true;$('reel').hidden=true;
@@ -2323,11 +2682,18 @@ function finish(replay=false){
 }
 $('restart').onclick=()=>{if(game.phase==='over')start()};
 function start(){
- game.startedAt=performance.now();game.elapsed=0;
+ resetStorm();resetToys();game.startedAt=performance.now();game.elapsed=0;
  stopMotor();$('reel').hidden=true;$('ending').hidden=true;
  bloom.strength=.235;composer.passes[0].scene=scene;composer.passes[0].camera=camera;composer.passes[1].enabled=true;
- clearDrops();game.lastLot=null;game.mayor.time=game.mayor.exposure=0;game.mayor.z=-2*C.pitch-C.bedDepth;sound();resetWood();game.ride=game.floor=game.door=0;$('liftRide').hidden=true;lightFloor();game.stash=game.glint=0;game.throw.age=10;for(const d of game.desks)d.taken=false;game.cop=-1;$('bust').hidden=true;game.keys={};game.beat=0;for(const b of game.bits)b.life=0;game.noise.age=5;game.beatTicks=0;for(let i=0;i<6;i++)resetPatrol(game.guards[i],i);Object.assign(game,{phase:'playing',x:0,z:0,t:0,vx:0,vz:0,yaw:pi,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,tapLot:null,recover:false,gasp:0,fern:null,nearFern:null,dive:0,next:0,near:null,lootAge:10});for(let t of game.targets){t.taken=false;t.opened=0}
-$('paper').hidden=true;$('hud').hidden=false;updateHUD();report('Steal both sets  ·  Follow the teal carpet to skip the boards.');tone(3,240,.12,.24,0,650);camera.position.set(0,7.8,8)}
+ clearDrops();game.lastLot=null;game.mayor.time=game.mayor.exposure=0;game.mayor.z=-2*C.pitch-C.bedDepth;sound();resetWood();game.ride=game.floor=game.door=0;$('liftRide').hidden=true;lightFloor();game.stash=game.glint=0;game.throw.age=10;for(const d of game.desks)d.taken=false;game.cop=-1;$('bust').hidden=true;game.keys={};game.beat=0;for(const b of game.bits)b.life=0;game.noise.age=5;game.beatTicks=0;for(let i=0;i<6;i++)resetPatrol(game.guards[i],i);Object.assign(game,{phase:'playing',x:0,z:0,t:0,vx:0,vz:0,yaw:pi,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,recover:false,gasp:0,fern:null,nearFern:null,dive:0,next:0,near:null,lootAge:10});for(let t of game.targets){t.taken=false;t.opened=0}
+$('paper').hidden=true;$('hud').hidden=false;updateHUD();report('Steal both sets  ·  Follow the teal carpet to skip the boards.');tone(3,240,.12,.24,0,650);camera.position.set(0,7.8,8);
+ if(game.direct){
+  game.floor=2;game.z=-2*C.pitch;game.count=4;
+  for(let j=0;j<4;j++){game.targets[j].taken=true;game.targets[j].opened=1}
+  camera.position.z=game.z+7.6;lightFloor();updateHUD();
+  report('Steal both sets  ·  Green shields mark wind cover.')
+ }
+}
 // Z toggles shelter. Keep the original landing spot for the return jump.
 function closestFern(){
  let best=null,dist=C.fernReach;
@@ -2375,11 +2741,14 @@ function stealLot(){
  if(game.phase!=='playing')return false;
  const b=readyLot();if(!b)return false;
  game.lastLot=b;game.near=null;game.lootAge=0;
- b.taken=true;b.opened=0;game.count++;
+ b.taken=true;b.opened=0;b.jaw.visible=false;game.count++;
+ displayRemains(b,0,game.clock);
+ if(game.keys.Space&&game.pressTime>=C.tap&&!game.recover&&!game.gasp)game.holding=true;
+ $('pocketed').textContent='LOT 0'+(b.index+1)+'  +1 SET';
  $('steal').hidden=true;updateHUD();
  burst(b.x,3.8,b.z,42);report(b.index===5?'The mayor claims diplomatic immunity.':receipts[b.index]);
  if(game.count===6){finish();return true}
- if(game.count===1){game.beatTicks=C.clackTicks-C.windTicks-1;report('Red rings? Hold SPACE to stop the snap!')}
+ if(game.count===1){game.beatTicks=C.clackTicks-C.windTicks-1;report('Spinning key? Hold SPACE to stop the snap!')}
  if(cleared()){
   report('Ding! Guard distracted. Enter for '+floors[game.floor+1].name+'.');
   ringLift()
@@ -2387,19 +2756,14 @@ function stealLot(){
  tone(3,260,.14,.15,0,1250);tone(4,1046,.096,.37,.09);tone(5,1568,.081,.38,.16);tone(6,2093,.061,.32,.23);
  return true
 }
-// A tap can take only the case that was in reach when Space went down.
+// Taking the lot and muffling the coat are independent. Release never awards loot.
 function cancelSpace(){
- game.tapLot=null;game.pressTime=0;game.holding=false;game.keys.Space=false
+ game.pressTime=0;game.holding=false;game.keys.Space=false
 }
 function pressCoat(){
  game.pressTime=0;
- game.tapLot=readyLot();
- if(winding()&&!game.recover&&!game.gasp)game.holding=true
-}
-function releaseCoat(){
- const lot=game.tapLot;
- cancelSpace();
- if(lot&&game.phase==='playing'&&!game.ride&&!game.fern&&readyLot()===lot)stealLot()
+ stealLot();
+ if(game.phase==='playing'&&winding()&&!game.recover&&!game.gasp)game.holding=true
 }
 // Filtered air with a rising, voiced intake.
 function airVoice(ctx){
@@ -2426,7 +2790,7 @@ function lungs(dt){
  if(game.keys.Space&&game.pressTime<C.tap){
   game.pressTime+=dt;
   if(game.pressTime>=C.tap){
-   game.tapLot=null;
+   
    game.holding=game.count>0&&!game.fern&&!game.recover&&!game.gasp
   }
  }
@@ -2450,8 +2814,8 @@ function airGauge(){
  $('lips').style.ry=game.gasp?'10px':game.holding?'1px':'3px'
 }
 
-onkeydown=e=>{if(e.repeat||game.ride)return;let k=e.code;game.keys[k]=true;if(k==='Space'&&game.phase==='title'){e.preventDefault();sound();finish(true);return}if(k==='Enter'&&game.phase!=='playing'){e.preventDefault?.();start();return}if(k==='Space'&&game.phase==='playing'){e.preventDefault?.();pressCoat()}if(k==='KeyX'&&game.phase==='playing')tossGold();if(k==='KeyZ'&&game.phase==='playing')jump();if(k==='KeyM'){game.mute=!game.mute;if(game.mute)stopMotor();$('music').textContent=game.mute?'M   ♪ OFF':'M   ♪ ON'}};
-onkeyup=e=>{game.keys[e.code]=false;if(e.code==='Space')releaseCoat()};onblur=()=>{game.keys={};cancelSpace()};
+onkeydown=e=>{if(e.repeat||game.ride)return;let k=e.code;game.keys[k]=true;if(k==='ArrowUp'&&game.phase==='title'){e.preventDefault();game.direct=true;start();return}if(k==='Space'&&game.phase==='title'){e.preventDefault();sound();finish(true);return}if(k==='Enter'&&game.phase!=='playing'){e.preventDefault?.();start();return}if(k==='Space'&&game.phase==='playing'){e.preventDefault?.();pressCoat()}if(k==='KeyX'&&game.phase==='playing')tossGold();if(k==='KeyZ'&&game.phase==='playing')jump();if(k==='KeyM'){game.mute=!game.mute;if(game.mute)stopMotor();$('music').textContent=game.mute?'M   ♪ OFF':'M   ♪ ON'}};
+onkeyup=e=>{game.keys[e.code]=false;if(e.code==='Space')cancelSpace()};onblur=()=>{game.keys={};cancelSpace()};
 // Resolve against a rounded footprint. Keep tangent momentum, remove inward
 // pressure, and guide direct approaches toward the nearer open corner.
 function slidePast(obstacle,hx,hz,r,ix,iz,dt){
@@ -2604,6 +2968,22 @@ function drawWood(){
   woodRing.position.set(n.x,.335,n.z);woodRing.scale.setScalar(.23+6*n.age);
   woodRing.material.opacity=.93*(1-n.age/.83)
  }
+ if(game.floor===2&&game.phase==='playing'&&!game.fern&&!game.ride){
+  const s=game.storm;
+  if(s.eta<2.8&&s.eta>-C.blast){
+   h.hidden=false;
+   const msg=s.safe?'SHELTERED  ·  STAY LOW':s.eta<=0?'PAPER STORM  ·  GET BEHIND A DESK':'BIG SNORE  ·  HIDE BEHIND A DESK';
+   if(h.textContent!==msg){h.textContent=msg;h.className=s.safe?'soft':''}
+   return
+  }
+ }
+ if(game.floor===1&&game.phase==='playing'&&!game.fern&&!game.ride&&(game.toyNear||game.clanging)){
+  h.hidden=false;
+  const safe=game.keys.Space&&!game.clanging;
+  const msg=game.clanging?'CLANG!  ·  GUARDS IN PURSUIT':safe?'QUIET STEPS  ·  KEEP HOLDING':'CYMBAL MONKEY  ·  HOLD SPACE';
+  if(h.textContent!==msg){h.textContent=msg;h.className=safe?'soft':''}
+  return
+ }
  const alley=game.x<C.alleyEdge&&game.z+game.floor*C.pitch>-24;
  h.hidden=game.phase!=='playing'||game.ride||game.fern||(!alley&&!game.boardNear&&n.age>1.3);
  if(h.hidden)return;
@@ -2617,8 +2997,8 @@ function move(dt){
 if(game.fern){game.dive=min(1,game.dive+dt/C.diveTime);stepWood(dt);game.message-=dt;music();return}
 let k=game.keys,x=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),z=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0),s=C.speed*(game.underfoot&&k.Space?C.creep:1)/max(1,Math.hypot(x,z));
 game.vx+=(x*s-game.vx)*dt*C.accel;game.vz+=(z*s-game.vz)*dt*C.accel;
-game.x+=game.vx*dt;game.z+=game.vz*dt;
-if(game.floor===2)slidePast(game.mayor,1.51,1.79,.72,x*s,z*s,dt);
+game.x+=game.vx*dt;game.z+=(game.vz+game.storm.push)*dt;
+if(game.floor===2)for(let j=4;j<shelters.length;j++)slidePast(shelters[j],C.deskX,C.deskZ,C.deskRadius,x*s,z*s,dt);if(game.floor===2)slidePast(game.mayor,1.51,1.79,.72,x*s,z*s,dt);
 for(const b of game.targets)slidePast(b,C.caseCoreX,C.caseCoreZ,C.caseRound,x*s,z*s,dt);
 for(const d of game.desks)slidePast(d,C.deskX,C.deskZ,C.deskRadius,x*s,z*s,dt);
 snatch(dt);
@@ -2744,9 +3124,201 @@ const alarmMap=paint(96,128,c=>{
 });
 const alarmInk=new T.SpriteMaterial({map:alarmMap,transparent:true,depthWrite:false,depthTest:false,toneMapped:false});
 for(const a of game.guards){a.alert=add(a.root,new T.Sprite(alarmInk),0,3.54,0);a.alert.renderOrder=9}
+// Tax Archives mechanical sentries
+const toyStock=new T.MeshBasicMaterial({vertexColors:true});
+const cymbalMetal=new T.MeshMatcapMaterial({matcap:giltMap,color:new T.Color(1.8,1.16,.52),side:T.DoubleSide});
+const clangInk=new T.SpriteMaterial({map:paint(320,130,c=>{
+ c.translate(160,65);c.rotate(-.08);c.lineJoin='round';c.textAlign='center';
+ c.fillStyle='#ff4932';c.strokeStyle='#25132f';c.lineWidth=7;c.beginPath();
+ for(let j=0;j<28;j++){const a=j*pi/14;c.lineTo(cos(a)*(j%2?108:154),sin(a)*(j%2?41:64))}
+ c.closePath();c.fill();c.stroke();c.font='italic 64px Impact';c.lineWidth=11;
+ c.strokeText('CLANG!',0,23);c.fillStyle='#fffaae';c.fillText('CLANG!',0,23)
+}),depthWrite:false,toneMapped:false});
+function toyFinish(part){batch(part);tint(part,toyStock)}
+function makeMonkey(d){
+ const side=-Math.sign(d.x),root=group(d.root,side*1.04,1.68,-.08);
+ const body=group(root),head=group(body,0,1.22,0),arms=[];
+ const fur=0x672931,tan=0xffb965,navy=0x21162c,coat=0xec3025;
+ drum(body,navy,0,.063,0,.411,.109,.438,14);
+ drum(body,gold,0,.132,0,.388,.058,.401,14);
+ drum(body,coat,0,.509,0,.309,.68,.37,12);
+ for(const y of [.23,.774])drum(body,gold,0,y,0,.364,.066,.369,12);
+ for(const y of [.36,.508,.656]){
+  box(body,gold,0,y,.322,.38,.032,.045);
+  oval(body,cream,0,y,.36,.044,.044,.034)
+ }
+ oval(head,fur,0,.026,0,.476,.487,.397);
+ oval(head,tan,0,-.116,.33,.365,.238,.16);
+ oval(head,navy,0,-.137,.475,.263,.114,.05);
+ for(let j=-2;j<=2;j++)box(head,cream,j*.084,-.116+.009*j*j,.519-.006*j*j,.077,.087,.033,.012);
+ for(const s of [-1,1]){
+  oval(body,navy,s*.251,.214,.274,.17,.127,.253);
+  oval(head,fur,s*.466,.024,0,.219,.24,.122);
+  oval(head,0xf1835d,s*.485,.026,.067,.145,.165,.082);
+  oval(head,tan,s*.161,.123,.295,.212,.253,.123);
+  oval(head,cream,s*.164,.133,.369,.156,.179,.104);
+  oval(head,navy,s*.146,.121,.453,.078,.099,.042);
+  oval(head,white,s*.146-.024,.157,.493,.027,.032,.012);
+  oval(head,navy,s*.054,.008,.496,.033,.027,.02);
+  const arm=group(body,s*.3,.75,0);
+  oval(arm,coat,0,0,.121,.154,.152,.213);
+  drum(arm,gold,0,0,.256,.139,.054,.137,10).rotation.x=pi/2;
+  oval(arm,fur,0,0,.412,.092,.091,.229);
+  oval(arm,tan,0,0,.606,.112,.12,.128);
+  toyFinish(arm);
+  const disk=new T.LatheGeometry([new T.Vector2(.001,.117),new T.Vector2(.088,.103),new T.Vector2(.139,.052),new T.Vector2(.31,.012),new T.Vector2(.326,0),new T.Vector2(.32,-.022),new T.Vector2(.001,.047)],24);
+  const cymbal=add(arm,new T.Mesh(disk,cymbalMetal),-s*.157,0,.623);
+  cymbal.rotation.z=-s*pi/2;
+  arms.push(arm)
+ }
+ drum(head,navy,0,.417,0,.305,.059,.334,14);
+ drum(head,coat,0,.555,0,.22,.257,.293,14);
+ drum(head,gold,0,.669,0,.227,.044,.234,14);
+ star(head,0,.534,.262,.074);
+ toyFinish(head);toyFinish(body);
+ const key=group(head,0,.698,0);
+ drum(key,gold,0,.065,0,.036,.16);
+ for(const s of [-1,1])mesh(key,new T.TorusGeometry(.117,.033,6,16),gold,s*.116,.196,0);
+ toyFinish(key);
+ const label=add(root,new T.Sprite(clangInk),0,2.52,0),flash=add(body,new T.Sprite(sparkle),0,.76,.811);
+ const circle=add(d.root,new T.Mesh(new T.RingGeometry(C.toyRadius-.079,C.toyRadius,88),
+  new T.MeshBasicMaterial({transparent:true,opacity:.83,depthWrite:false,side:T.DoubleSide})),root.position.x,.24,root.position.z);
+ circle.rotation.x=-pi/2;
+ root.traverse(o=>{o.castShadow=o.receiveShadow=false});
+ game.toys.push({root,body,arms,head,key,label,flash,circle,x:d.x+root.position.x,z:d.z+root.position.z,side,age:10,wind:0,armed:true,beat:0})
+}
+for(let j=4;j<8;j++)makeMonkey(game.desks[j]);
+function resetToys(){
+ game.toyNear=false;game.clanging=false;
+ for(const m of game.toys){m.age=10;m.wind=0;m.armed=true;m.beat=0}
+}
+function crashCymbals(m){
+ const gain=.095*min(1,6/max(1,Math.hypot(game.x-m.x,game.z-m.z)));
+ if(game.audio){
+  const {ctx,metal}=game.audio,t=ctx.currentTime,v=metal.gain.gain;
+  metal.filter.frequency.setValueAtTime(6150,t);metal.filter.frequency.exponentialRampToValueAtTime(2800,t+.21);
+  v.cancelScheduledValues(t);v.setValueAtTime(gain*1.9,t);v.exponentialRampToValueAtTime(.0001,t+.32);
+  tone(40,813,gain,.25,0,752);tone(41,2177,gain*.66,.32,0,2120);tone(42,3541,gain*.42,.23)
+ }
+ burst(m.x,2.53,m.z+.58,5)
+}
+function hearMonkey(m,first){
+ for(let i=2;i<4;i++){
+  const a=game.guards[i];
+  if(Math.hypot(a.x-m.x,a.z-m.z)>C.toyHearing&&!a.hunt)continue;
+  if(first||!a.hunt){a.warning=C.warning;a.exposure=0}
+  a.mode='chase';a.hunt=C.toyHunt;a.search=C.toyHunt;a.cool=0;a.heard=true;
+  a.tx=game.x;a.tz=game.z
+ }
+}
+function stepToys(){
+ if(game.floor!==1)return;
+ game.toyNear=false;game.clanging=false;
+ const k=game.keys,running=!game.fern&&!k.Space&&(k.KeyA||k.KeyD||k.KeyW||k.KeyS||k.ArrowLeft||k.ArrowRight||k.ArrowUp||k.ArrowDown)&&Math.hypot(game.vx,game.vz)>.48;
+ for(const m of game.toys){
+  const dist=Math.hypot(game.x-m.x,game.z-m.z);
+  if(dist>C.toyRadius+.65&&m.age>C.toyTime)m.armed=true;
+  if(m.armed&&dist<C.toyRadius+2.7)game.toyNear=true;
+  m.wind=m.armed&&running&&dist<C.toyRadius?m.wind+C.dt:0;
+  if(m.wind>=C.toyDelay){
+   m.age=0;m.armed=false;m.beat=-1;m.wind=0;
+   hearMonkey(m,true)
+  }
+  if(m.age>=C.toyTime)continue;
+  game.clanging=true;
+  const beat=Math.floor(m.age/C.toyBeat);
+  if(beat!==m.beat){m.beat=beat;crashCymbals(m)}
+  if(!game.fern)hearMonkey(m,false);
+  m.age+=C.dt
+ }
+}
+function drawToys(t){
+ if(game.floor!==1)return;
+ for(const m of game.toys){
+  if(!m.root.parent.visible)continue;
+  const live=m.age<C.toyTime,u=m.age/C.toyBeat,hit=live?max(0,cos(2*pi*u))**4:0;
+  const wind=m.wind/C.toyDelay,idle=sin(t*3+m.z);
+  m.root.rotation.y=T.MathUtils.clamp(Math.atan2(game.x-m.x,max(.6,game.z-m.z)),-1.34,1.34);
+  m.body.rotation.z=live?.16*sin(pi*u):.035*idle;
+  m.body.position.y=live?.126*abs(sin(pi*u)):0;
+  m.head.rotation.z=live?.29*cos(pi*u):.1*idle;
+  m.head.rotation.x=live?-.2+.24*hit:-.17-.23*wind;
+  m.key.rotation.y=live?u*3:.54*sin(t*2)+wind*8;
+  const swing=live?.54-.767*cos(2*pi*u):.78+.086*idle+.47*wind;
+  m.arms[0].rotation.y=-swing;m.arms[1].rotation.y=swing;
+  m.flash.visible=hit>.01;m.flash.scale.setScalar(hit*1.19);
+  m.label.visible=live;m.label.scale.set(2.07+.4*hit,.87+.19*hit,1);
+  m.circle.visible=m.armed||live;
+  m.circle.material.color.setHex(live||wind>0?0xff3423:game.keys.Space?0x4effcc:0xffba39);
+  m.circle.material.opacity=live?.5+.48*hit:.85
+ }
+}
 // A full second of ratcheting before the teeth fire. Only clack emits a guard signal.
 function winding(){
  return game.count>0&&!game.fern&&!game.ride&&!game.holding&&game.beatTicks>=C.clackTicks-C.windTicks
+}
+ // Die-cut clockwork warning. The stem stays upright while the bow spins
+ // on a brass rivet, so both holes remain visible through each turn.
+function makeWindKey(){
+ const mount=group(scene),rotor=group(mount),rays=group(mount);
+ const stock=paint(128,128,c=>{
+  c.fillStyle='#ffedbd';c.fillRect(0,0,128,128);
+  for(let i=0;i<128;i+=9){c.fillStyle='#b573373a';c.fillRect(i,0,2,128)}
+  for(let i=0;i<700;i++){c.fillStyle='#73360b30';c.fillRect(Math.random()*128,Math.random()*128,2,1)}
+ });
+ const paper=new T.MeshBasicMaterial({map:stock}),cut=new T.MeshBasicMaterial({color:0x9b451c});
+ const outline=new T.MeshBasicMaterial({color:0x301834}),foil=new T.MeshBasicMaterial({color:new T.Color(3,1.67,.24)});
+ function plate(parent,shape,front,edge,z){
+  const g=new T.ExtrudeGeometry(shape,{depth:.07,bevelThickness:.014,bevelSize:.014,bevelSegments:1,curveSegments:12});
+  add(parent,new T.Mesh(g,[front,edge]),0,0,z)
+ }
+ function bow(pad){
+  const s=new T.Shape(),r=.282+pad;
+  s.moveTo(-.32,r);s.lineTo(-.138,.154+pad);s.lineTo(.138,.154+pad);s.lineTo(.32,r);
+  s.absarc(.32,0,r,pi/2,-pi/2,true);
+  s.lineTo(.138,-.154-pad);s.lineTo(-.138,-.154-pad);s.lineTo(-.32,-r);
+  s.absarc(-.32,0,r,-pi/2,-pi*1.5,true);
+  for(const x of [-.32,.32]){
+   const hole=new T.Path();hole.absarc(x,0,.151-pad,0,2*pi,false);s.holes.push(hole)
+  }
+  return s
+ }
+ plate(rotor,bow(.034),outline,outline,-.072);
+ plate(rotor,bow(0),paper,cut,.023);
+ box(mount,outline,0,-.32,-.13,.238,.75,.13,.025);
+ box(mount,paper,0,-.32,-.074,.167,.68,.094,.018);
+ box(mount,outline,0,-.62,-.09,.43,.19,.16,.03);
+ box(mount,paper,0,-.61,-.028,.36,.113,.09,.024);
+ for(const [r,z,m] of [[.132,.12,cut],[.095,.148,foil],[.044,.17,outline]])
+  drum(rotor,m,0,0,z,r,.038,r,12).rotation.x=pi/2;
+ const spikes=[];
+ for(let i=0;i<8;i++){
+  const angle=pi*(i+.5)/4,x=sin(angle),y=cos(angle);
+  spikes.push(.74*x-.04*y,.74*y+.04*x,0,.74*x+.04*y,.74*y-.04*x,0,1.01*x,1.01*y,0)
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(spikes,3));
+ add(rays,new T.Mesh(g,foil));
+ mount.traverse(o=>{o.castShadow=o.receiveShadow=false});
+ mount.visible=false;
+ return {mount,rotor,rays,paper}
+}
+const windKey=makeWindKey();
+function drawWindKey(){
+ const {mount,rotor,rays,paper}=windKey;
+ mount.visible=game.phase==='playing'&&winding()&&doc.root.visible;
+ if(!mount.visible)return;
+ const u=(game.beatTicks-C.clackTicks+C.windTicks)/C.windTicks;
+ const spin=2*pi*(.68*u+2.32*u*u);
+ const flash=max(T.MathUtils.smoothstep(u,.74,.87),max(0,1-abs(u-.55)*7)**2);
+ const scale=.87+.13*sin(pi*min(1,u*5))+.14*u+.12*flash;
+ mount.position.set(0,.88,0);doc.head.localToWorld(mount.position);
+ mount.quaternion.copy(camera.quaternion);
+ mount.translateY(1.075*scale+.102*sin(4*pi*u));
+ mount.scale.setScalar(scale);
+ rotor.rotation.set(.16,.27*sin(spin),.12-spin,'ZYX');
+ paper.color.setRGB(1.38+flash*3.1,.55+flash*1.54,.063+.087*flash);
+ rays.visible=flash>.16;rays.scale.setScalar(.77+.32*flash);rays.rotation.z=.42*u
 }
 function windStep(){
  const start=C.clackTicks-C.windTicks;
@@ -2771,7 +3343,7 @@ function tailorCoat(shell){
  for(let j=0;j<v.count;j++){
   const x=v.getX(j),y=v.getY(j),z=v.getZ(j);
   const bulge=1-T.MathUtils.smoothstep(abs(y-.32),.01,.59);
-  puff.setXYZ(j,x*(1+1.52*bulge),y+.05*bulge,z*(1+2.03*bulge))
+  puff.setXYZ(j,x*(1+.54*bulge),y+.05*bulge,z*(1+.63*bulge))
  }
  g.morphAttributes.position=[puff];panel.updateMorphTargets();
  return panel
@@ -2790,11 +3362,147 @@ function coatPressure(){
   const side=j?1:-1,arm=doc.arms[j].shoulder,tail=doc.tails[j];
   arm.position.x=side*(.542+.42*size)+.075*rattle;
   arm.rotation.z+=side*(.43*size+.09*rattle);
-  tail.scale.set(1+.52*size,1,1+.84*size);
+  tail.scale.set(1+.19*size,1,1+.32*size);
   tail.rotation.z+=side*.06*size+.1*rattle
  }
 }
 
+// An unmuffled clack belongs to one listener. Each new click retargets
+// the last sound, without freezing a guard already on the way.
+const puzzled=new T.SpriteMaterial({fog:false,map:paint(128,152,c=>{
+ c.translate(64,72);c.rotate(-.11);c.lineJoin='round';
+ c.fillStyle='#ffdf69';c.strokeStyle='#24112c';c.lineWidth=7;
+ c.beginPath();c.arc(0,-5,53,0,2*pi);c.lineTo(13,44);c.lineTo(-14,73);c.lineTo(-18,43);
+ c.arc(0,-5,53,1.93,2*pi);c.closePath();c.fill();c.stroke();
+ c.fillStyle='#341b39';c.font='100px Impact';c.textAlign='center';c.fillText('?',0,32)
+}),transparent:true,depthWrite:false,depthTest:false,toneMapped:false});
+function listening(a){return a.mode==='listen'||a.mode==='jog'||a.mode==='inspect'}
+function dispatchClack(n){
+ const first=game.floor*2;
+ let a=game.guards[first],other=game.guards[first+1];
+ let d=Math.hypot(n.x-a.x,n.z-a.z);
+ const next=Math.hypot(n.x-other.x,n.z-other.z);
+ if(next<d){a=other;d=next}
+ n.radius=max(C.hearing,Math.ceil(d*10)/10);n.heard=true;
+ const busy=listening(a)&&!(a.mode==='inspect'&&d>1.16);
+ a.tx=n.x;a.tz=n.z;a.heard=true;a.hunt=0;a.cool=0;a.routeAge=0;
+ if(!busy){
+  a.mode='listen';a.scratch=C.scratchTime;a.warning=max(C.warning,a.scratch);
+  tone(14,439,.073,.165,.025,776);tone(17,804,.037,.113,.17,976)
+ }else if(a.mode==='inspect'){
+  a.search=C.inspectTime
+ }
+}
+// A reusable grid finds a way around exhibits, desks and the service wall.
+// Rebuild the walkable cells on the top floor as the bed rolls by.
+const cols=29,rows=114,cells=cols*rows;
+const gx=j=>(j%cols-14)*.4,gz=j=>1.6-game.floor*C.pitch-Math.floor(j/cols)*.4;
+for(const a of game.guards)a.route={floor:-1,queue:new Int16Array(cells),prev:new Int16Array(cells),mask:new Uint8Array(cells)};
+function blockedBy(p,x,z,w,h,r){
+ const dx=max(0,abs(x-p.x)-w),dz=max(0,abs(z-p.z)-h);
+ return dx*dx+dz*dz<r*r
+}
+function blockedTile(x,z){
+ const f=game.floor;
+ for(let j=f*2;j<f*2+2;j++){
+  if(blockedBy(game.targets[j],x,z,C.caseCoreX,C.caseCoreZ,.95))return true;
+  if(blockedBy(game.screens[f][j-f*2],x,z,.13,game.screens[f][j-f*2].half+.12,.52))return true
+ }
+ for(let j=f*4;j<f*4+4;j++){
+  if(blockedBy(game.desks[j],x,z,C.deskX,C.deskZ,.54)||blockedBy(game.pillars[j],x,z,0,0,1.09))return true
+ }
+ return f===2&&(blockedBy(game.mayor,x,z,1.51,1.79,.73)||blockedBy(shelters[4],x,z,C.deskX,C.deskZ,.54)||blockedBy(shelters[5],x,z,C.deskX,C.deskZ,.54))
+}
+function planWalk(a){
+ const {prev,queue,mask}=a.route;
+ let start=0,dist=Infinity;
+ for(let j=0;j<cells;j++){
+  const x=gx(j),z=gz(j);
+  if(a.route.floor!==game.floor||game.floor===2)mask[j]=blockedTile(x,z)?1:0;
+  if(mask[j])continue;
+  const d=(x-a.x)**2+(z-a.z)**2;
+  if(d<dist){dist=d;start=j}
+ }
+ a.route.floor=game.floor;
+ prev.fill(-1);prev[start]=start;queue[0]=start;
+ let end=1,best=start,near=Infinity;
+ for(let head=0;head<end;head++){
+  const cur=queue[head],d=(gx(cur)-a.tx)**2+(gz(cur)-a.tz)**2;
+  if(d<near){best=cur;near=d}
+  if(d<.047)break;
+  for(let dz=-1;dz<=1;dz++)for(let k=0;k<3;k++){const dx=k===0?0:k===1?1:-1;
+   const j=cur+dx+dz*cols;
+   if(cur%cols+dx<0||cur%cols+dx>=cols||j<0||j>=cells||prev[j]>=0||mask[j])continue;
+   if(dx&&dz&&(mask[cur+dx]||mask[cur+dz*cols]))continue;
+   prev[j]=cur;queue[end++]=j
+  }
+ }
+ a.routeLen=0;
+ for(let j=best;j!==start;j=prev[j])queue[a.routeLen++]=j;
+ a.routeAge=.48
+}
+function turnPatrol(a,target){
+ const delta=target-a.yaw;
+ a.yaw+=T.MathUtils.clamp(Math.atan2(sin(delta),cos(delta)),-C.dt*5,C.dt*5)
+}
+function followSound(a){
+ const dt=C.dt;
+ a.pace=0;
+ if(a.mode==='listen'){
+  a.scratch=max(0,a.scratch-dt);
+  turnPatrol(a,Math.atan2(a.tx-a.x,a.tz-a.z));
+  if(!a.scratch)a.mode='jog';
+  return
+ }
+ if(a.mode==='inspect'){
+  a.search-=dt;
+  a.yaw=a.bearing+1.23*sin(a.sweep*2.15);
+  a.sweep+=dt;
+  if(a.search<=0){
+   a.mode='walkback';a.tx=T.MathUtils.clamp(a.x,a.left,4.7);a.tz=a.home;
+   a.routeAge=0;a.warning=C.warning
+  }
+  return
+ }
+ if((a.routeAge-=dt)<=0)planWalk(a);
+ const path=a.route.queue;
+ while(a.routeLen){
+  const j=path[a.routeLen-1];
+  if(Math.hypot(gx(j)-a.x,gz(j)-a.z)>.18)break;
+  a.routeLen--
+ }
+ if(!a.routeLen){
+  if(a.mode==='walkback'){
+   a.mode='patrol';a.z=a.home;a.x=T.MathUtils.clamp(a.x,a.left,5);
+   a.dir=a.x>0?-1:1;a.yaw=a.dir*pi/2;a.warning=C.warning
+  }else{
+   a.mode='inspect';a.search=C.inspectTime;a.sweep=0;a.bearing=a.yaw
+  }
+  return
+ }
+ const j=path[a.routeLen-1],dx=gx(j)-a.x,dz=gz(j)-a.z;
+ const heading=Math.atan2(dx,dz);
+ turnPatrol(a,heading);
+ if(cos(heading-a.yaw)<.35)return;
+ const speed=a.mode==='jog'?C.clackJog:2.26;
+ const step=min(dt*speed,Math.hypot(dx,dz));
+ a.x+=step*sin(heading);a.z+=step*cos(heading);
+ a.pace=1;a.step+=step*4.12;
+ if(Math.floor(a.step/pi)!==Math.floor((a.step-step*4.12)/pi)&&a.mode==='jog')
+  tone(15,152,.039*min(1,6/max(1,abs(game.z-a.z))),.085,0,53)
+}
+function scratchCap(a){
+ const arm=a.arms[0],u=a.mode==='listen'?1-a.scratch/C.scratchTime:0;
+ const lift=min(1,u*5,(1-u)*5),rub=sin(u*pi*7)*lift;
+ arm.rotation.x*=1-lift;
+ arm.rotation.z=-.24-2.69*lift+.085*rub;
+ arm.scale.y=1+.64*lift+.092*rub;
+ arm.position.y=1.4+.137*lift;
+ a.body.rotation.z+=.083*lift+.037*rub;
+ if(a.cup){a.cup.position.y-=lift*.48;a.cup.position.z=1.373-.74*lift}
+ if(a.mode==='inspect')a.body.rotation.x=.066+.052*sin(a.sweep*4.3);
+ 
+}
 function clack(){
  const n=game.noise;
  n.gasp=false;n.age=0;n.x=game.x-.18*sin(game.yaw);n.z=game.z-.18*cos(game.yaw);
@@ -2803,7 +3511,8 @@ function clack(){
  const gain=n.soft ? .025:.135;
  tone(10,1090,gain,.072,0,227);tone(11,2790,gain*.53,.043,0,1260);
  tone(12,674,gain*.85,.102,.069,144);tone(13,2110,gain*.45,.055,.069,993);
- for(const a of game.guards)a.heard=false
+ for(const a of game.guards)a.heard=false;
+ if(!n.soft)dispatchClack(n)
 }
 function soundWave(){
  const n=game.noise;
@@ -2814,8 +3523,9 @@ function soundWave(){
  if(n.soft||previous>=C.travel)return;
  // Clamp the last simulation step to the full radius, even between ticks.
  n.front=n.radius*min(1,n.age/C.travel);
+ if(!n.gasp)return;
  for(const a of game.guards){
-  if(Math.floor(-a.home/C.pitch)!==game.floor||a.mode==='bell'||a.mode==='lure'||a.heard||a.cool>0||abs(n.z-a.home)>C.hearing)continue;
+  if(Math.floor(-a.home/C.pitch)!==game.floor||listening(a)||a.hunt||a.mode==='bell'||a.mode==='lure'||a.heard||a.cool>0||abs(n.z-a.home)>C.hearing)continue;
   const dx=n.x-a.x,dz=n.z-a.z;
   if(Math.hypot(dx,dz)>n.front)continue;
   a.heard=n.heard=true;
@@ -2897,14 +3607,14 @@ function anchorClack(pop){
 
 function drawClack(){
  const n=game.noise,pop=$('clack'),live=game.phase==='playing'&&!game.ride&&n.age<C.waveLife;
- waves.visible=live;pop.hidden=!live||n.age>1.49||!doc.root.visible;
+ waves.visible=live;pop.hidden=!live||n.age>1.49||windKey.mount.visible||!doc.root.visible;
  if(!live)return;
  const text=n.gasp?'GASP!':'CLACK!';
  if(pop.firstChild.textContent!==text)pop.firstChild.textContent=text;
  pop.style.color=n.gasp?'#fff5cd':'#ffdf21';
  printWave(waves,n.x,n.z,n.radius,n.front,min(1,(C.waveLife-n.age)/.42),n.heard);
  if(pop.hidden)return;
- const label=n.radius+' m'+(n.heard?'  •  HEARD!':'');
+ const label=!n.gasp&&n.heard?n.radius+' m  •  HEARD!':n.radius+' m'+(n.heard?'  •  HEARD!':'');
  if(pop.lastChild.textContent!==label)pop.lastChild.textContent=label;
  pop.classList.toggle('heard',n.heard);
  const t=n.age;
@@ -2985,10 +3695,10 @@ function resetPatrol(a,i){
  // Keep wall shadows fixed to the architecture when a patrol moves.
  a.bay=bayZ(i);
  a.angle=i===0?C.lobbyAngle:C.torchAngle;
- a.home=a.bay-(i===0?C.lobbyDepth:15);
+ a.home=a.bay-(i===0?C.lobbyDepth:i===5?9:15);
  a.z=a.home;a.left=i%2?-5:C.watchLeft;a.x=max(a.left,u<10?u-5:15-u);
  a.dir=u<10?1:-1;a.yaw=a.dir*pi/2;a.mode='patrol';a.search=0;a.cool=0;
- a.exposure=0;a.heard=false;a.warning=0;a.step=i;a.pace=0;a.tx=a.x;a.tz=a.z
+ a.scratch=a.sweep=a.bearing=a.routeAge=a.routeLen=0;a.hunt=0;a.exposure=0;a.heard=false;a.warning=0;a.step=i;a.pace=0;a.tx=a.x;a.tz=a.z
 }
 function returnHome(a){
  a.mode='return';a.cool=6.5;a.warning=C.warning;
@@ -2996,7 +3706,8 @@ function returnHome(a){
 }
 function advanceGuard(a,i){
  const dt=C.dt;
- a.cool=max(0,a.cool-dt);a.warning=max(0,a.warning-dt);
+ a.hunt=a.mode==="chase"?max(0,a.hunt-dt):0;a.cool=max(0,a.cool-dt);a.warning=max(0,a.warning-dt);
+ if(listening(a)||a.mode==='walkback'){followSound(a);return}
  if((a.mode==='chase'||a.mode==='lure')&&(a.search-=dt)<=0)returnHome(a);
  if(a.mode==='bell'){
   a.search=max(0,a.search-dt);
@@ -3030,7 +3741,7 @@ function advanceGuard(a,i){
   if(a.mode==='return'&&abs(dz)<.14){
    a.mode='patrol';a.cool=max(a.cool,4.6);a.z=a.home;a.dir=a.x>0?-1:1;a.yaw=a.dir*pi/2;a.warning=C.warning
   }else{
-   speed=a.mode==='bell'?C.bellRun:a.mode==='return'?1.94:C.pursuit[i];
+   speed=a.mode==='bell'?C.bellRun:a.mode==='return'?1.94:a.hunt?C.toyRun:C.pursuit[i];
    if(a.mode==='bell'&&(a.warning||d<.26))speed=0;
    if((a.mode==='lure'&&d<C.lureStop)||(a.mode==='chase'&&d<.26)||a.warning>.72||cos(Math.atan2(vx,vz)-a.yaw)<.5)speed=0;
    a.x=T.MathUtils.clamp(a.x+dt*speed*sin(a.yaw),a.left,5);
@@ -3069,12 +3780,16 @@ function whistle(){
  tone(15,188,.23,.265,.206,39);tone(17,960,.094,.084,.21,105);
  tone(3,350,.081,.099,.302,69)
 }
+function hushStorm(){
+ if(game.audio)game.audio.gust.gain.gain.setTargetAtTime(0,game.audio.ctx.currentTime,.04)
+}
 function busted(i){
+ hushStorm();
  game.phase='over';game.cop=i;game.vx=game.vz=0;
  whistle();
  $('docket').textContent='INCIDENT 032  /  '+departments[i];
  $('charge').textContent='CAUGHT';
- $('evidence').textContent=game.count+' / 6 SETS SEIZED';
+ $('evidence').textContent=game.direct?(game.count-4)+' / 2 SETS SEIZED':game.count+' / 6 SETS SEIZED';
  $('hud').hidden=true;$('bust').hidden=false
 }
 // A short intake of breath, independent of the dentist's noise pulses.
@@ -3128,12 +3843,13 @@ if(game.ride){rideStep();return}
 if(game.phase==='playing'){
 if(cleared()){
  game.door=min(1,game.door+dt/C.doorTime);
- if(game.z<=landing()+C.bellApproach&&game.guards[game.floor*2+1].mode!=='bell')ringLift()
+ if(!listening(game.guards[game.floor*2+1])&&!game.guards[game.floor*2+1].hunt&&game.z<=landing()+C.bellApproach&&game.guards[game.floor*2+1].mode!=='bell')ringLift()
 }
-if(game.floor===2){moveMayor();if(game.phase==='over')return}
+if(game.floor===2){moveMayor();stepStorm();if(game.phase==='over')return}
 game.t+=dt;game.lootAge+=dt;lungs(dt);stepDrops(dt);move(dt);if(game.ride)return;game.near=readyLot();
-if(game.lootAge>=C.openTime&&game.lootAge-dt<C.openTime){burst(game.x,1.22,game.z,18);tone(3,440,.11,.14,0,117)}
-chatter(dt);soundWave();stepThrow()}guards();if(game.phase==='over')return;for(const b of game.targets)if(b.taken)b.opened=min(1,b.opened+dt/C.openTime);for(let b of game.bits)if(b.life>0){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy-=11*dt;b.z+=b.vz*dt}}
+if(game.near&&game.keys.Space){stealLot();if(game.phase!=='playing')return}
+if(game.lootAge>=C.openTime&&game.lootAge-dt<C.openTime){burst(pocket.x,pocket.y,pocket.z,18);tone(3,440,.11,.14,0,117)}
+chatter(dt);soundWave();stepThrow();stepToys()}guards();if(game.phase==='over')return;for(const b of game.targets)if(b.taken)b.opened=min(1,b.opened+dt/C.openTime);for(let b of game.bits)if(b.life>0){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy-=11*dt;b.z+=b.vz*dt}}
 // Animation and framing
 const pocket=new T.Vector3(),point=new T.Vector3(),aim=new T.Vector3();
 function pose(a,x,z,yaw,w,v){if(!a.root.visible)return;if(a.cup)carryCoffee(a,w,v);else swingLantern(a,w,v);a.root.position.set(x,0,z);a.root.rotation.y=yaw;a.body.position.y=.075*abs(sin(w))*v+.023*sin(game.clock*3);a.body.rotation.x=v*.064;a.body.rotation.z=cos(w)*v*.048;for(let i=0;i<2;i++){let k=(i?1:-1)*sin(w)*v;a.legs[i].rotation.x=k*.65;if(!i&&!a.cup)a.arms[i].rotation.x=-k*.48}}
@@ -3151,11 +3867,11 @@ function hug(arm,side,u){
 }
 function sneak(x,z,yaw,w,v){
  const {root,spine,head,legs,arms,tails}=doc,t=game.clock,breath=sin(t*6.8),stride=sin(w)*v;
- const u=max(game.squeeze,max(0,1-abs(game.lootAge-.73)*4.5)),heat=1-game.air,gasp=sin(pi*game.gasp/C.gaspTime);
+ const u=max(game.squeeze,max(0,1-abs(game.lootAge-.15)*5)),heat=1-game.air,gasp=sin(pi*game.gasp/C.gaspTime);
  skinPaper.color.copy(skinNormal).lerp(skinHot,heat);skinPaper.emissive.setRGB(.055+.45*heat,.025*(1-heat),.014);
  doc.mouth.visible=game.gasp>0;doc.mouth.scale.y=.35+gasp;
  const bob=-cos(2*w)*v*.068+breath*.033*(1-v);
- const hip=.769+bob+.067*gasp,lean=C.crouch+.1*u-.27*gasp+.1*v+.043*sin(2*w)*v+.031*breath;
+ const hip=.769+bob+.067*gasp-.285*game.storm.brace,lean=C.crouch+.33*game.storm.brace+.039*game.storm.push+.1*u-.27*gasp+.1*v+.043*sin(2*w)*v+.031*breath;
  root.position.set(x,0,z);root.rotation.set(0,yaw,0,'YXZ');
  spine.position.set(-stride*.061,hip,-.31);
  spine.rotation.set(lean,.132*stride,-.089*stride+.031*cos(t*4.5),'YXZ');
@@ -3203,8 +3919,13 @@ const t=nearestLot(),m=$('mark'),bubble=$('steal'),got=$('pocketed');
   m.style.left=(T.MathUtils.clamp(50+point.x*50,10,90))+'%';
   m.style.top=(behind?89:T.MathUtils.clamp(50-point.y*50,26,85))+'%'
  }
- $('note').hidden=game.message<=0||!!game.near;
- const u=(game.lootAge-C.openTime+.08)/1.08;
+ const listener=game.guards[game.floor*2],partner=game.guards[game.floor*2+1];
+ const reacting=listener.mode==='listen'||partner.mode==='listen';
+ if(!m.hidden&&(reacting||listener.mode==='jog'||partner.mode==='jog')){
+  m.style.left=point.x<0?'24%':'76%'
+ }
+ $('note').hidden=game.message<=0||!!game.near||reacting;
+ const u=game.lootAge/1.08;
  got.hidden=u<0||u>1||!game.lastLot;
  if(!got.hidden){
   point.set(game.lastLot.x,2.4,game.lastLot.z).project(camera);
@@ -3234,17 +3955,20 @@ if(a.mode==='bell'){
  a.root.position.y=.48*sin(pi*a.warning/C.bellPause);
  a.body.rotation.z+=.08*sin(t*3);
 }
-a.alert.visible=!a.exposure&&(a.mode==='lure'||a.mode==='chase'||a.warning>0)&&abs(z-a.z)<14;
-a.alert.scale.set(.73,.97,1).multiplyScalar(a.warning?1.18+.16*sin(t*16):1)}
+if(a.root.visible)scratchCap(a);
+a.alert.material=a.mode==='listen'||a.mode==='inspect'?puzzled:alarmInk;
+a.alert.position.y=listening(a)?3.98:3.54;
+a.alert.visible=!a.exposure&&listening(a)||!a.exposure&&(a.mode==='lure'||a.mode==='chase'||a.warning>0)&&abs(z-a.z)<14;
+a.alert.scale.set(.73,.97,1).multiplyScalar(listening(a)?min(2.65,1.3+.067*abs(z-a.z))+.12*sin(t*12):a.warning?1.18+.16*sin(t*16):1)}
 doc.root.visible=!game.fern||game.dive<.8;
 if(doc.root.visible){sneak(x,z,game.yaw,game.walk,Math.hypot(game.vx,game.vz)/C.speed);coatPressure()}
 else doc.root.position.set(x,0,z);
 const u=game.dive;
 doc.root.position.y=game.fern?1.13-.56*u:game.woodHeight;
 doc.root.scale.setScalar(game.fern?C.potScale+.135*(1-u)**2:1);
-pocket.set(-.265,.23,.39);doc.spine.localToWorld(pocket);
+dressPocket();
 for(let i=0;i<6;i++)updateExhibit(game.targets[i],i,t);
-drawMayor();drawWood();drawLift();drawDesks(t);drawThrow();fernTime.value=t;
+drawMayor();drawStorm();drawWood();drawLift();drawDesks(t);drawToys(t);drawThrow();fernTime.value=t;
 for(const f of game.ferns){
  const active=game.fern===f;
  f.fan.rotation.z=.034*sin(1.75*t+f.z)+(active ? .29*sin(4*pi*u):0);
@@ -3261,7 +3985,7 @@ for(let i=game.floor*2;i<game.floor*2+2;i++){
 }
 if(game.cop>=0)focus=game.cop;lightPatrol(lamp,game.guards[focus],1);
 lightPatrol(distant,game.guards[focus^1],.72);
-camera.lookAt(aim);camera.rotateZ(C.roll);camera.updateMatrixWorld();swingBrass(t,z);sky.position.copy(camera.position);swingNight(t,z);sun.position.set(x+7,17,z+3);sun.target.position.set(x,0,z-5);drawDrops();drawRattle();drawClack();if(game.phase==='playing'){marker();airGauge();drawSuspicion()}
+camera.lookAt(aim);camera.rotateZ(C.roll);camera.updateMatrixWorld();swingBrass(t,z);sky.position.copy(camera.position);swingNight(t,z);sun.position.set(x+7,17,z+3);sun.target.position.set(x,0,z-5);drawDrops();drawRattle();drawWindKey();drawClack();if(game.phase==='playing'){marker();airGauge();drawSuspicion()}
 // Skip the hidden scene while the brass doors cover the entire view.
 if(game.ride<C.rideTime*.25||game.ride>C.rideTime*.75)composer.render()}
 function frame(ms){let frozen=game.phase==='over',dt=min(.1,(ms-game.last)*.001);game.last=ms;game.lag+=dt;while(game.lag>=C.dt){tick();game.lag-=C.dt}
