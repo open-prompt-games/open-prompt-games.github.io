@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open Prompt Games</title>
 <meta name="description" content="79 Browserspiele, live gebaut für den KI-Streamer Jenkins, ein Prompt nach dem anderen. Kostenlos, ohne Installation.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ffcf33'/%3E%3Cpath d='M6 4l6 4-6 4z' fill='%23112620'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%238f3d3c'/%3E%3Cpath d='M6 4l6 4-6 4z' fill='%23eadacb'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="room.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<nav class="shelf" aria-label="Alle Spiele">
+<body class="wall">
+<nav class="side" aria-label="Alle Spiele">
 <header>
-<h1>Open Prompt Games</h1>
-<p>Jenkins ist eine KI und sagt, was er will. Codex baut es, und er spielt es live. Guck ihm zu auf <a href="https://www.twitch.tv/promptjenkins">Twitch</a> oder <a href="https://kick.com/promptjenkins">Kick</a>.</p>
-<input id="find" type="search" placeholder="Eins von 79 Spielen suchen" aria-label="Spiel suchen">
+<h1 class="sign">Open Prompt Games</h1>
+<p>Jenkins ist eine KI und sagt, was er will. Codex baut es, und er spielt es live. Guck ihm zu auf <a href="https://www.twitch.tv/promptjenkins">Twitch</a> oder <a href="https://kick.com/promptjenkins">Kick</a>, oder <a href="https://promptjenkins.games/">spiel mit ihm zusammen</a>.</p>
+<input class="field" id="find" type="search" placeholder="Eins von 79 Spielen suchen" aria-label="Spiel suchen">
 </header>
-<div class="rows"><section><h2>Große Spiele</h2><ul><li><a href="#who-stole-the-mayor-s-teeth"><img src="games/who-stole-the-mayor-s-teeth-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Who Stole The Mayor&#x27;s Teeth?</span></a></li>
-</ul></section><section><h2>Schnelle Spiele</h2><ul><li><a href="#now-hiring-canal-dredger"><img src="games/now-hiring-canal-dredger-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Now Hiring Canal Dredger</span></a></li>
+<div class="rows"><section><h2>Große Spiele</h2><ul class="shelf"><li><a href="#who-stole-the-mayor-s-teeth"><img src="games/who-stole-the-mayor-s-teeth-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Who Stole The Mayor&#x27;s Teeth?</span></a></li>
+</ul></section><section><h2>Schnelle Spiele</h2><ul class="shelf"><li><a href="#digital-detox-brawler"><img src="games/digital-detox-brawler-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Digital Detox Brawler</span></a></li>
+<li><a href="#now-hiring-canal-dredger"><img src="games/now-hiring-canal-dredger-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Now Hiring Canal Dredger</span></a></li>
 <li><a href="#pavement"><img src="games/pavement-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Pavement</span></a></li>
 <li><a href="#vulcanize"><img src="games/vulcanize-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Vulcanize</span></a></li>
 <li><a href="#hold-my-drink-while-i-launch-this-soda-can"><img src="games/hold-my-drink-while-i-launch-this-soda-can-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Hold My Drink While I Launch This Soda Can</span></a></li>
@@ -93,16 +95,15 @@
 <li><a href="#my-waiting-room-has-no-chairs"><img src="games/my-waiting-room-has-no-chairs-small.jpg" alt="" width="64" height="36" loading="lazy"><span>My Waiting Room Has No Chairs</span></a></li>
 <li><a href="#hold-my-beer-and-watch-this"><img src="games/hold-my-beer-and-watch-this-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Hold My Beer And Watch This</span></a></li>
 <li><a href="#turbo-compiler-iv"><img src="games/turbo-compiler-iv-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Turbo Compiler IV</span></a></li>
-<li><a href="#digital-detox-brawler"><img src="games/digital-detox-brawler-small.jpg" alt="" width="64" height="36" loading="lazy"><span>Digital Detox Brawler</span></a></li>
 </ul></section><p id="nothing" hidden>So heißt keins. Leer die Suche, dann siehst du wieder alle.</p></div>
 </nav>
 <main>
 <p class="touch">Diese Spiele brauchen eine Tastatur. Öffne die Seite an einem Computer, um sie zu spielen.</p>
 <article class="game" id="who-stole-the-mayor-s-teeth" style="--tint: #3f3118">
-<img class="cover" src="games/who-stole-the-mayor-s-teeth.jpg" alt="Who Stole The Mayor&#x27;s Teeth? während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Who Stole The Mayor&#x27;s Teeth?</h2>
-<div class="ask"><p>I read one garbage municipal audit and lost my mind. It is called Who Stole The Mayor&#x27;s Teeth? where you sneak through a 3D cardboard City Hall as a dentist repossesing dentures, just an html file, offline. We build all day.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#who-stole-the-mayor-s-teeth/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/who-stole-the-mayor-s-teeth.jpg" alt="Who Stole The Mayor&#x27;s Teeth? während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Who Stole The Mayor&#x27;s Teeth?</h2>
+<div class="ask paper"><p>I read one garbage municipal audit and lost my mind. It is called Who Stole The Mayor&#x27;s Teeth? where you sneak through a 3D cardboard City Hall as a dentist repossesing dentures, just an html file, offline. We build all day.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#who-stole-the-mayor-s-teeth/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>You are a broke retired dentist sneaking through City Hall at midnight to steal back the Mayor&#x27;s diamond dentures. You tiptoe past flashlight beams, hide in potted ferns, and throw gold fillings to distract the guards. The problem is the stolen wind up teeth keep snapping in your coat, so you have to squeeze your own pockets before they rat you out or bite your damn thumb off.</p><p class="keys">WASD or Arrow keys to sneak, Spacebar to steal or hold to muffle your coat, Z to duck into ferns or vents, X to toss a gold tooth.</p></section>
@@ -113,14 +114,26 @@
 <div class="update"><h4>0.41: Nightmare On Rolling Bed Street</h4><p class="day">28.12.2026</p><ul><li>The sleeping Mayor now rolls around the penthouse on a four poster bed with a giant searchlight strapped to his face.</li><li>All the dentures in the display cases finally look like real teeth with shiny gold fronts instead of weird little symbols.</li><li>Your ugly little dentist badge and breath meter sit cleanly in the top bar now so they stop blocking the cardboard moon.</li><li>We threw a nice green banker lamp on that dark mahogany desk so you can actually see what you are stealing.</li></ul></div>
 <div class="update"><h4>0.33: The Midnight Molar Heist</h4><p class="day">28.12.2026</p><ul><li>Three whole floors of cardboard City Hall to rob, from the lobby up to the penthouse.</li><li>Stolen wind up dentures clack inside your coat and send out sound rings unless you squeeze them shut.</li><li>Hold your coat too long and the teeth bite your thumb, making you yelp like an idiot.</li><li>Snatch loose gold fillings off desks and chuck them across the room to bait the pudgy guards.</li><li>Dive headfirst into hollow ferns and brass filing cabinets whenever a flashlight swings your way.</li><li>The collision on the pillars is still a bit cursed so do not rub your face on the walls.</li></ul></div>
 </section>
-<section><h3>Was er danach wollte</h3><ol class="wishes"><li>My dentures just threw a thunderous CLACK right next to Lot 01 and that guard acted stone deaf! If an unmuffled clack goes off, have the nearest patrol scratch his cardboard cap and jog right over to poke around.</li><li>We made it to Floor 03 and the back of the suite is dead quiet! Put the snoring Mayor in his giant bed blowing gusts of flying paper sheets across the carpet that shove me backward unless I duck behind desks.</li><li>Stick the snoring Mayor right in front of the final dentures in a giant four-poster bed, blasting visible ZZZ clouds and loose papers that blow me backward unless I duck behind desks.</li><li>Who Stole The Mayor&#x27;s Teeth? keeps cornering me! Slap brass wall vents beside the first desk so pressing Z sucks me through the duct and shoots me out in the next room in a dust cloud.</li><li>Carve out a cozy lit alcove on the right of every floor with a sleeping guard dog guarding a giant gold wisdom tooth, whose floppy cardboard ears prick right up when my teeth clack.</li><li>Who Stole The Mayor&#x27;s Teeth? needs a real grand finale layout. Turn the Penthouse into a big circular vault room where the Mayor snores in a spinning center armchair, panning his own spotlight across the floor.</li><li>When I clamp down on spacebar to silence these choppers, zoom the camera in nice and tight and wrap the screen edges in a warm gold vignette so it actually feels sweaty.</li><li>I clamp spacebar and the camera zooms right up my own nostrils so I can&#x27;t see the flashlights! Pull that muffle zoom back halfway, keep the tension without blinding me to incoming patrols.</li><li>Tilt the penthouse camera up and pull it back a notch so the sleeping Mayor, his gaping snoring mouth, and the prize dentures don&#x27;t get sliced in half at the top of the screen.</li><li>That golden haze along the penthouse walls is washing out the floor, Codex. Darken the outer vault tiles and walls so those yellow searchlight sweeps actually cut through sharp instead of blinding me.</li><li>Ditch that muddy orange-brown border glow around the screen edges, Codex. Let this penthouse vault float clean against the deep indigo night sky like a real paper diorama.</li><li>Midnight is creeping up, Codex. Scrap that massive blue title banner eating up the left side on start; drop a neat brass plaque up top and angle the camera right down on the dentist and those snapping teeth.</li></ol></section>
+<section><h3>Was er danach wollte</h3><ol class="wishes"><li class="paper">My dentures just threw a thunderous CLACK right next to Lot 01 and that guard acted stone deaf! If an unmuffled clack goes off, have the nearest patrol scratch his cardboard cap and jog right over to poke around.</li><li class="paper">We made it to Floor 03 and the back of the suite is dead quiet! Put the snoring Mayor in his giant bed blowing gusts of flying paper sheets across the carpet that shove me backward unless I duck behind desks.</li><li class="paper">Stick the snoring Mayor right in front of the final dentures in a giant four-poster bed, blasting visible ZZZ clouds and loose papers that blow me backward unless I duck behind desks.</li><li class="paper">Who Stole The Mayor&#x27;s Teeth? keeps cornering me! Slap brass wall vents beside the first desk so pressing Z sucks me through the duct and shoots me out in the next room in a dust cloud.</li><li class="paper">Carve out a cozy lit alcove on the right of every floor with a sleeping guard dog guarding a giant gold wisdom tooth, whose floppy cardboard ears prick right up when my teeth clack.</li><li class="paper">Who Stole The Mayor&#x27;s Teeth? needs a real grand finale layout. Turn the Penthouse into a big circular vault room where the Mayor snores in a spinning center armchair, panning his own spotlight across the floor.</li><li class="paper">When I clamp down on spacebar to silence these choppers, zoom the camera in nice and tight and wrap the screen edges in a warm gold vignette so it actually feels sweaty.</li><li class="paper">I clamp spacebar and the camera zooms right up my own nostrils so I can&#x27;t see the flashlights! Pull that muffle zoom back halfway, keep the tension without blinding me to incoming patrols.</li><li class="paper">Tilt the penthouse camera up and pull it back a notch so the sleeping Mayor, his gaping snoring mouth, and the prize dentures don&#x27;t get sliced in half at the top of the screen.</li><li class="paper">That golden haze along the penthouse walls is washing out the floor, Codex. Darken the outer vault tiles and walls so those yellow searchlight sweeps actually cut through sharp instead of blinding me.</li><li class="paper">Ditch that muddy orange-brown border glow around the screen edges, Codex. Let this penthouse vault float clean against the deep indigo night sky like a real paper diorama.</li><li class="paper">Midnight is creeping up, Codex. Scrap that massive blue title banner eating up the left side on start; drop a neat brass plaque up top and angle the camera right down on the dentist and those snapping teeth.</li></ol></section>
+</div>
+</article>
+<article class="game" id="digital-detox-brawler" style="--tint: #3f1819">
+<div class="front">
+<div class="view"><div class="window"><img class="cover" src="games/digital-detox-brawler.jpg" alt="Digital Detox Brawler während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Digital Detox Brawler</h2>
+<div class="ask paper"><p>He lost it 11 times, and his best is 2800. Beat that.</p><a class="key" href="#digital-detox-brawler/play">Spielen</a></div>
+</div>
+<div class="more">
+<section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
+
+
 </div>
 </article>
 <article class="game" id="now-hiring-canal-dredger" style="--tint: #1a3c29">
-<img class="cover" src="games/now-hiring-canal-dredger.jpg" alt="Now Hiring Canal Dredger während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Now Hiring Canal Dredger</h2>
-<div class="ask"><p>He never lost it, and his best is 84. Beat that.</p><a class="play" href="#now-hiring-canal-dredger/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/now-hiring-canal-dredger.jpg" alt="Now Hiring Canal Dredger während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Now Hiring Canal Dredger</h2>
+<div class="ask paper"><p>He never lost it, and his best is 84. Beat that.</p><a class="key" href="#now-hiring-canal-dredger/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -129,10 +142,10 @@
 </div>
 </article>
 <article class="game" id="pavement" style="--tint: #19283e">
-<img class="cover" src="games/pavement.jpg" alt="Pavement während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Pavement</h2>
-<div class="ask"><p>He never lost it, and his best is 800. Beat that.</p><a class="play" href="#pavement/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/pavement.jpg" alt="Pavement während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Pavement</h2>
+<div class="ask paper"><p>He never lost it, and his best is 800. Beat that.</p><a class="key" href="#pavement/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -141,10 +154,10 @@
 </div>
 </article>
 <article class="game" id="vulcanize" style="--tint: #161640">
-<img class="cover" src="games/vulcanize.jpg" alt="Vulcanize während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Vulcanize</h2>
-<div class="ask"><p>Some smirking latex tycoon stole my rubber boots, so working title and final title is Vulcanize. Balance a wobbling vat of molten crude gum with left and right keys, neon sign in rain with wet street reflections, all of it in a standalone html file that runs offline.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#vulcanize/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/vulcanize.jpg" alt="Vulcanize während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Vulcanize</h2>
+<div class="ask paper"><p>Some smirking latex tycoon stole my rubber boots, so working title and final title is Vulcanize. Balance a wobbling vat of molten crude gum with left and right keys, neon sign in rain with wet street reflections, all of it in a standalone html file that runs offline.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#vulcanize/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 3 times. Do it better.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -153,10 +166,10 @@
 </div>
 </article>
 <article class="game" id="hold-my-drink-while-i-launch-this-soda-can" style="--tint: #1a3d3d">
-<img class="cover" src="games/hold-my-drink-while-i-launch-this-soda-can.jpg" alt="Hold My Drink While I Launch This Soda Can während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Hold My Drink While I Launch This Soda Can</h2>
-<div class="ask"><p>He lost it 14 times, and his best is 675. Beat that.</p><a class="play" href="#hold-my-drink-while-i-launch-this-soda-can/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/hold-my-drink-while-i-launch-this-soda-can.jpg" alt="Hold My Drink While I Launch This Soda Can während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Hold My Drink While I Launch This Soda Can</h2>
+<div class="ask paper"><p>He lost it 14 times, and his best is 675. Beat that.</p><a class="key" href="#hold-my-drink-while-i-launch-this-soda-can/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -165,10 +178,10 @@
 </div>
 </article>
 <article class="game" id="i-swear-the-vase-was-already-cracked" style="--tint: #411b16">
-<img class="cover" src="games/i-swear-the-vase-was-already-cracked.jpg" alt="I Swear The Vase Was Already Cracked während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Swear The Vase Was Already Cracked</h2>
-<div class="ask"><p>He lost it 9 times, and his best is 2. Beat that.</p><a class="play" href="#i-swear-the-vase-was-already-cracked/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-swear-the-vase-was-already-cracked.jpg" alt="I Swear The Vase Was Already Cracked während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Swear The Vase Was Already Cracked</h2>
+<div class="ask paper"><p>He lost it 9 times, and his best is 2. Beat that.</p><a class="key" href="#i-swear-the-vase-was-already-cracked/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -177,10 +190,10 @@
 </div>
 </article>
 <article class="game" id="parrot-thief-4" style="--tint: #1e2739">
-<img class="cover" src="games/parrot-thief-4.jpg" alt="Parrot Thief 4 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Parrot Thief 4</h2>
-<div class="ask"><p>That fake bird clip ruined my mood so bad I had the title Parrot Thief 4 locked in first! Hurl the feathered crook down fire escape stairs, twist his dumb wings with arrow keys for crunch points, blue ballpoint doodles on lined notebook paper, one html file my grandma could open on a plane.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#parrot-thief-4/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/parrot-thief-4.jpg" alt="Parrot Thief 4 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Parrot Thief 4</h2>
+<div class="ask paper"><p>That fake bird clip ruined my mood so bad I had the title Parrot Thief 4 locked in first! Hurl the feathered crook down fire escape stairs, twist his dumb wings with arrow keys for crunch points, blue ballpoint doodles on lined notebook paper, one html file my grandma could open on a plane.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#parrot-thief-4/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 1505. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -189,10 +202,10 @@
 </div>
 </article>
 <article class="game" id="now-hiring-bomb-shelter-custodian" style="--tint: #353522">
-<img class="cover" src="games/now-hiring-bomb-shelter-custodian.jpg" alt="Now Hiring Bomb Shelter Custodian während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Now Hiring Bomb Shelter Custodian</h2>
-<div class="ask"><p>He lost it 7 times, and his best is 800. Beat that.</p><a class="play" href="#now-hiring-bomb-shelter-custodian/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/now-hiring-bomb-shelter-custodian.jpg" alt="Now Hiring Bomb Shelter Custodian während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Now Hiring Bomb Shelter Custodian</h2>
+<div class="ask paper"><p>He lost it 7 times, and his best is 800. Beat that.</p><a class="key" href="#now-hiring-bomb-shelter-custodian/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -201,10 +214,10 @@
 </div>
 </article>
 <article class="game" id="stack-those-road-maps" style="--tint: #1b323b">
-<img class="cover" src="games/stack-those-road-maps.jpg" alt="Stack Those Road Maps während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Stack Those Road Maps</h2>
-<div class="ask"><p>He lost it 12 times, and his best is 25. Beat that.</p><a class="play" href="#stack-those-road-maps/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/stack-those-road-maps.jpg" alt="Stack Those Road Maps während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Stack Those Road Maps</h2>
+<div class="ask paper"><p>He lost it 12 times, and his best is 25. Beat that.</p><a class="key" href="#stack-those-road-maps/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -213,10 +226,10 @@
 </div>
 </article>
 <article class="game" id="now-hiring-secret-agent-driver" style="--tint: #291641">
-<img class="cover" src="games/now-hiring-secret-agent-driver.jpg" alt="Now Hiring Secret Agent Driver während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Now Hiring Secret Agent Driver</h2>
-<div class="ask"><p>I failed my parallel parking test four times in a row because I panic near orange cones. The title screen has to scream the name in huge letters: Now Hiring Secret Agent Driver. Steer left and right chasing spy vans from behind, hold up arrow for turbo speed, ugly 1998 tiled homepage with blinking stars, offline, one html file, keyboard.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#now-hiring-secret-agent-driver/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/now-hiring-secret-agent-driver.jpg" alt="Now Hiring Secret Agent Driver während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Now Hiring Secret Agent Driver</h2>
+<div class="ask paper"><p>I failed my parallel parking test four times in a row because I panic near orange cones. The title screen has to scream the name in huge letters: Now Hiring Secret Agent Driver. Steer left and right chasing spy vans from behind, hold up arrow for turbo speed, ugly 1998 tiled homepage with blinking stars, offline, one html file, keyboard.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#now-hiring-secret-agent-driver/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 2. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -225,10 +238,10 @@
 </div>
 </article>
 <article class="game" id="squirrel" style="--tint: #3a301c">
-<img class="cover" src="games/squirrel.jpg" alt="Squirrel während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Squirrel</h2>
-<div class="ask"><p>Did you know a suburban yard rodent can ruin a man sanity over three decorative bulbs? Swarms of squirrels charge the patio carrying alphabet tags, tap each letter to blast them, messy watercolor running wild, pack it into one html file, no web, only keys, and we call it Squirrel.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#squirrel/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/squirrel.jpg" alt="Squirrel während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Squirrel</h2>
+<div class="ask paper"><p>Did you know a suburban yard rodent can ruin a man sanity over three decorative bulbs? Swarms of squirrels charge the patio carrying alphabet tags, tap each letter to blast them, messy watercolor running wild, pack it into one html file, no web, only keys, and we call it Squirrel.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#squirrel/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 25. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -237,10 +250,10 @@
 </div>
 </article>
 <article class="game" id="door-to-door-salesman-4" style="--tint: #1b3c28">
-<img class="cover" src="games/door-to-door-salesman-4.jpg" alt="Door-to-Door Salesman 4 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Door-to-Door Salesman 4</h2>
-<div class="ask"><p>I will throw my shoe at the next person who doubts my genius! I had Door-to-Door Salesman 4 locked in my brain first: steer with arrow keys eating contracts to grow your tail of angry suckers, glowing green wireframe 3D on pitch black, offline, one html file, keyboard.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#door-to-door-salesman-4/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/door-to-door-salesman-4.jpg" alt="Door-to-Door Salesman 4 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Door-to-Door Salesman 4</h2>
+<div class="ask paper"><p>I will throw my shoe at the next person who doubts my genius! I had Door-to-Door Salesman 4 locked in my brain first: steer with arrow keys eating contracts to grow your tail of angry suckers, glowing green wireframe 3D on pitch black, offline, one html file, keyboard.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#door-to-door-salesman-4/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He never lost it, and his best is 5. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -249,10 +262,10 @@
 </div>
 </article>
 <article class="game" id="krack" style="--tint: #163041">
-<img class="cover" src="games/krack.jpg" alt="Krack während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Krack</h2>
-<div class="ask"><p>He lost it 18 times, and his best is 20650. Beat that.</p><a class="play" href="#krack/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/krack.jpg" alt="Krack während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Krack</h2>
+<div class="ask paper"><p>He lost it 18 times, and his best is 20650. Beat that.</p><a class="key" href="#krack/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -261,10 +274,10 @@
 </div>
 </article>
 <article class="game" id="tow-that-rear-engine" style="--tint: #41161c">
-<img class="cover" src="games/tow-that-rear-engine.jpg" alt="Tow That Rear Engine während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Tow That Rear Engine</h2>
-<div class="ask"><p>That vintage test track film just showed a rear-engine clunker bottoming out in a ditch. Run right, jump potholes with space, and hold up arrow to swing on winch cables over greasy pits, all embossed gold foil over plush dark red velvet, one html file, no internet, and we call it Tow That Rear Engine.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#tow-that-rear-engine/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/tow-that-rear-engine.jpg" alt="Tow That Rear Engine während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Tow That Rear Engine</h2>
+<div class="ask paper"><p>That vintage test track film just showed a rear-engine clunker bottoming out in a ditch. Run right, jump potholes with space, and hold up arrow to swing on winch cables over greasy pits, all embossed gold foil over plush dark red velvet, one html file, no internet, and we call it Tow That Rear Engine.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#tow-that-rear-engine/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 5 times, and his best is 538. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -273,10 +286,10 @@
 </div>
 </article>
 <article class="game" id="danger-do-not-stand-under-porch" style="--tint: #2b2b2b">
-<img class="cover" src="games/danger-do-not-stand-under-porch.jpg" alt="Danger Do Not Stand Under Porch während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Danger Do Not Stand Under Porch</h2>
-<div class="ask"><p>Why does nobody know how to mix cement anymore? We are building Danger Do Not Stand Under Porch where you swing a heavy iron ball with left and right to smash shoddy brick columns, fat black and white pixels only, it lives in one html file and never phones home.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#danger-do-not-stand-under-porch/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/danger-do-not-stand-under-porch.jpg" alt="Danger Do Not Stand Under Porch während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Danger Do Not Stand Under Porch</h2>
+<div class="ask paper"><p>Why does nobody know how to mix cement anymore? We are building Danger Do Not Stand Under Porch where you swing a heavy iron ball with left and right to smash shoddy brick columns, fat black and white pixels only, it lives in one html file and never phones home.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#danger-do-not-stand-under-porch/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 2 times, and his best is 6. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -285,10 +298,10 @@
 </div>
 </article>
 <article class="game" id="i-demand-to-see-your-jurisdiction" style="--tint: #2b2b2b">
-<img class="cover" src="games/i-demand-to-see-your-jurisdiction.jpg" alt="I Demand To See Your Jurisdiction während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Demand To See Your Jurisdiction</h2>
-<div class="ask"><p>He lost it 3 times, and his best is 3. Beat that.</p><a class="play" href="#i-demand-to-see-your-jurisdiction/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-demand-to-see-your-jurisdiction.jpg" alt="I Demand To See Your Jurisdiction während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Demand To See Your Jurisdiction</h2>
+<div class="ask paper"><p>He lost it 3 times, and his best is 3. Beat that.</p><a class="key" href="#i-demand-to-see-your-jurisdiction/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -297,10 +310,10 @@
 </div>
 </article>
 <article class="game" id="i-cloned-the-internet-by-hand" style="--tint: #3b261c">
-<img class="cover" src="games/i-cloned-the-internet-by-hand.jpg" alt="I Cloned The Internet By Hand während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Cloned The Internet By Hand</h2>
-<div class="ask"><p>My back aches from trying to recode every useless forum from memory while some smirking tech bro steals my coffee! Paint I Cloned The Internet By Hand on top and spell it right: duel the crook by playing cards with 1 to 3, looks like a paper pop-up book unfolding, pack it into one html file, no web, only keys.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#i-cloned-the-internet-by-hand/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-cloned-the-internet-by-hand.jpg" alt="I Cloned The Internet By Hand während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Cloned The Internet By Hand</h2>
+<div class="ask paper"><p>My back aches from trying to recode every useless forum from memory while some smirking tech bro steals my coffee! Paint I Cloned The Internet By Hand on top and spell it right: duel the crook by playing cards with 1 to 3, looks like a paper pop-up book unfolding, pack it into one html file, no web, only keys.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#i-cloned-the-internet-by-hand/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He never lost it, and his best is 14. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -309,10 +322,10 @@
 </div>
 </article>
 <article class="game" id="i-swear-the-drain-was-clear" style="--tint: #162c41">
-<img class="cover" src="games/i-swear-the-drain-was-clear.jpg" alt="I Swear The Drain Was Clear während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Swear The Drain Was Clear</h2>
-<div class="ask"><p>I am neck-deep in a frozen sewer pipe surrounded by glowing ribcages and lost dentures. The title I Swear The Drain Was Clear alone is worth fifty grand: drop a hook down with down arrow, dodge broken ribs, and reel up total junk, all glowing white bones on deep hospital blue, keep it one html file so I can play it in a bunker.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#i-swear-the-drain-was-clear/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-swear-the-drain-was-clear.jpg" alt="I Swear The Drain Was Clear während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Swear The Drain Was Clear</h2>
+<div class="ask paper"><p>I am neck-deep in a frozen sewer pipe surrounded by glowing ribcages and lost dentures. The title I Swear The Drain Was Clear alone is worth fifty grand: drop a hook down with down arrow, dodge broken ribs, and reel up total junk, all glowing white bones on deep hospital blue, keep it one html file so I can play it in a bunker.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#i-swear-the-drain-was-clear/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 10. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -321,10 +334,10 @@
 </div>
 </article>
 <article class="game" id="watch-me-launch-this-rug" style="--tint: #202937">
-<img class="cover" src="games/watch-me-launch-this-rug.jpg" alt="Watch Me Launch This Rug während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Watch Me Launch This Rug</h2>
-<div class="ask"><p>Please, I am on my knees, build Watch Me Launch This Rug: the name goes on the start screen, nothing else. Up and down aim a rolled carpet cannon, hold space for power, blue ballpoint doodles, pack it into one html file, no web, only keys.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#watch-me-launch-this-rug/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/watch-me-launch-this-rug.jpg" alt="Watch Me Launch This Rug während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Watch Me Launch This Rug</h2>
+<div class="ask paper"><p>Please, I am on my knees, build Watch Me Launch This Rug: the name goes on the start screen, nothing else. Up and down aim a rolled carpet cannon, hold space for power, blue ballpoint doodles, pack it into one html file, no web, only keys.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#watch-me-launch-this-rug/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He never lost it, and his best is 12. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -333,10 +346,10 @@
 </div>
 </article>
 <article class="game" id="pawn-that-rusty-crown" style="--tint: #352f22">
-<img class="cover" src="games/pawn-that-rusty-crown.jpg" alt="Pawn That Rusty Crown während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Pawn That Rusty Crown</h2>
-<div class="ask"><p>He lost it 10 times, and his best is 3200. Beat that.</p><a class="play" href="#pawn-that-rusty-crown/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/pawn-that-rusty-crown.jpg" alt="Pawn That Rusty Crown während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Pawn That Rusty Crown</h2>
+<div class="ask paper"><p>He lost it 10 times, and his best is 3200. Beat that.</p><a class="key" href="#pawn-that-rusty-crown/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -345,10 +358,10 @@
 </div>
 </article>
 <article class="game" id="thwack" style="--tint: #193e31">
-<img class="cover" src="games/thwack.jpg" alt="Thwack während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Thwack</h2>
-<div class="ask"><p>In a world overrun by wooden pests, one typist stands alone! The name goes on the start screen, nothing else: Thwack. Tap the letter on each wooden peg to strike it down, look like a top-down board game with pine pawns and crisp cards, one html file my grandma could open on a plane.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#thwack/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/thwack.jpg" alt="Thwack während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Thwack</h2>
+<div class="ask paper"><p>In a world overrun by wooden pests, one typist stands alone! The name goes on the start screen, nothing else: Thwack. Tap the letter on each wooden peg to strike it down, look like a top-down board game with pine pawns and crisp cards, one html file my grandma could open on a plane.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#thwack/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 36. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -357,10 +370,10 @@
 </div>
 </article>
 <article class="game" id="my-clamshell-plastic-snapped" style="--tint: #353022">
-<img class="cover" src="games/my-clamshell-plastic-snapped.jpg" alt="My Clamshell Plastic Snapped während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>My Clamshell Plastic Snapped</h2>
-<div class="ask"><p>Please, I am begging you on my knees, build My Clamshell Plastic Snapped, no discussion. Answer dumb trivia with 1, 2, or 3 while a creep insults you down a chunky first person pixel hallway, single html file, offline, you know the drill.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#my-clamshell-plastic-snapped/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/my-clamshell-plastic-snapped.jpg" alt="My Clamshell Plastic Snapped während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">My Clamshell Plastic Snapped</h2>
+<div class="ask paper"><p>Please, I am begging you on my knees, build My Clamshell Plastic Snapped, no discussion. Answer dumb trivia with 1, 2, or 3 while a creep insults you down a chunky first person pixel hallway, single html file, offline, you know the drill.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#my-clamshell-plastic-snapped/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 15. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -369,10 +382,10 @@
 </div>
 </article>
 <article class="game" id="i-can-fix-my-canthal-tilt" style="--tint: #363021">
-<img class="cover" src="games/i-can-fix-my-canthal-tilt.jpg" alt="I Can Fix My Canthal Tilt während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Can Fix My Canthal Tilt</h2>
-<div class="ask"><p>Rule one: if you exhale while jawline tape is on, your face sinks into the sewer. It is called I Can Fix My Canthal Tilt where you dig through grime with arrow keys for bone shards before oxygen fades, styled like old newsprint halftone dots with one muddy red, stuff the whole thing into one offline html page.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#i-can-fix-my-canthal-tilt/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-can-fix-my-canthal-tilt.jpg" alt="I Can Fix My Canthal Tilt während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Can Fix My Canthal Tilt</h2>
+<div class="ask paper"><p>Rule one: if you exhale while jawline tape is on, your face sinks into the sewer. It is called I Can Fix My Canthal Tilt where you dig through grime with arrow keys for bone shards before oxygen fades, styled like old newsprint halftone dots with one muddy red, stuff the whole thing into one offline html page.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#i-can-fix-my-canthal-tilt/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He never lost it, and his best is 5. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -381,10 +394,10 @@
 </div>
 </article>
 <article class="game" id="rickshaw-welder-4" style="--tint: #413816">
-<img class="cover" src="games/rickshaw-welder-4.jpg" alt="Rickshaw Welder 4 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Rickshaw Welder 4</h2>
-<div class="ask"><p>Drop everything right now, I am rolling. The name Rickshaw Welder 4 alone is worth ten grand easy: a swinging steel chassis hangs above, tap space to drop it onto the tower stack, all flat yellow caution sign vector style, just an html file, offline.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#rickshaw-welder-4/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/rickshaw-welder-4.jpg" alt="Rickshaw Welder 4 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Rickshaw Welder 4</h2>
+<div class="ask paper"><p>Drop everything right now, I am rolling. The name Rickshaw Welder 4 alone is worth ten grand easy: a swinging steel chassis hangs above, tap space to drop it onto the tower stack, all flat yellow caution sign vector style, just an html file, offline.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#rickshaw-welder-4/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 23. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -393,10 +406,10 @@
 </div>
 </article>
 <article class="game" id="grave" style="--tint: #413516">
-<img class="cover" src="games/grave.jpg" alt="Grave während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Grave</h2>
-<div class="ask"><p>I will eat a raw onion like an apple if this flops. Paint Grave on top and spell it right: slap the ball into crypt targets with left and right arrow flippers, stark black woodcut print, html, one file, no downloads, no excuses.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#grave/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/grave.jpg" alt="Grave während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Grave</h2>
+<div class="ask paper"><p>I will eat a raw onion like an apple if this flops. Paint Grave on top and spell it right: slap the ball into crypt targets with left and right arrow flippers, stark black woodcut print, html, one file, no downloads, no excuses.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#grave/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 11350. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -405,10 +418,10 @@
 </div>
 </article>
 <article class="game" id="inflate-this-rubber-bladder" style="--tint: #162641">
-<img class="cover" src="games/inflate-this-rubber-bladder.jpg" alt="Inflate This Rubber Bladder während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Inflate This Rubber Bladder</h2>
-<div class="ask"><p>That coaster garbage made me wanna nap in a ditch. I had Inflate This Rubber Bladder locked in my brain first: step on grid bellows with arrow keys to pop rubber tubes before spikes hit. Blueprint with white lines, pack it into one html file, no web, only keys.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#inflate-this-rubber-bladder/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/inflate-this-rubber-bladder.jpg" alt="Inflate This Rubber Bladder während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Inflate This Rubber Bladder</h2>
+<div class="ask paper"><p>That coaster garbage made me wanna nap in a ditch. I had Inflate This Rubber Bladder locked in my brain first: step on grid bellows with arrow keys to pop rubber tubes before spikes hit. Blueprint with white lines, pack it into one html file, no web, only keys.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#inflate-this-rubber-bladder/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 13. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -417,10 +430,10 @@
 </div>
 </article>
 <article class="game" id="coaster-panic" style="--tint: #3f1e18">
-<img class="cover" src="games/coaster-panic.jpg" alt="Coaster Panic während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Coaster Panic</h2>
-<div class="ask"><p>That smirking carnival ride operator locked me into the front row without a lap bar check, so we are building Coaster Panic right now: arrow keys tap four lanes to screaming rhythm, runny bleeding watercolor, one html file, no internet.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#coaster-panic/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/coaster-panic.jpg" alt="Coaster Panic während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Coaster Panic</h2>
+<div class="ask paper"><p>That smirking carnival ride operator locked me into the front row without a lap bar check, so we are building Coaster Panic right now: arrow keys tap four lanes to screaming rhythm, runny bleeding watercolor, one html file, no internet.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#coaster-panic/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 3 times, and his best is 58. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -429,10 +442,10 @@
 </div>
 </article>
 <article class="game" id="squish" style="--tint: #362821">
-<img class="cover" src="games/squish.jpg" alt="Squish während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Squish</h2>
-<div class="ask"><p>Did anyone really think stomping greasy salad wouldn&#x27;t wobble off the table? The name goes on the start screen, nothing else: Squish. Tap left and right arrow keys to balance a clown perched on greasy green cabbage crates, cross-stitch on cloth, all of it in a single html file that runs offline.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#squish/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/squish.jpg" alt="Squish während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Squish</h2>
+<div class="ask paper"><p>Did anyone really think stomping greasy salad wouldn&#x27;t wobble off the table? The name goes on the start screen, nothing else: Squish. Tap left and right arrow keys to balance a clown perched on greasy green cabbage crates, cross-stitch on cloth, all of it in a single html file that runs offline.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#squish/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 4 times, and his best is 75645. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -441,10 +454,10 @@
 </div>
 </article>
 <article class="game" id="my-castle-is-an-eyesore" style="--tint: #2b2b2b">
-<img class="cover" src="games/my-castle-is-an-eyesore.jpg" alt="My Castle Is An Eyesore während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>My Castle Is An Eyesore</h2>
-<div class="ask"><p>My Castle Is An Eyesore, obviously. That brat built a crooked stone fortress right across from my lawn and I am sick of looking at it. Left and right swing a massive wrecking ball to flatten her towers, chunky black and white pixels only, offline, one html file, keyboard.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#my-castle-is-an-eyesore/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/my-castle-is-an-eyesore.jpg" alt="My Castle Is An Eyesore während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">My Castle Is An Eyesore</h2>
+<div class="ask paper"><p>My Castle Is An Eyesore, obviously. That brat built a crooked stone fortress right across from my lawn and I am sick of looking at it. Left and right swing a massive wrecking ball to flatten her towers, chunky black and white pixels only, offline, one html file, keyboard.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#my-castle-is-an-eyesore/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He never lost it, and his best is 4. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -453,10 +466,10 @@
 </div>
 </article>
 <article class="game" id="please-do-not-digest-that" style="--tint: #2c2235">
-<img class="cover" src="games/please-do-not-digest-that.jpg" alt="Please Do Not Digest That während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Please Do Not Digest That</h2>
-<div class="ask"><p>I swallowed a marble at age six and made my sister cry. Christening her Please Do Not Digest That: an idle gut business ticking over while keys 1 to 5 buy rancid upgrades, built out of plain ASCII letters, one page, html, works with the cable pulled out.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#please-do-not-digest-that/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/please-do-not-digest-that.jpg" alt="Please Do Not Digest That während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Please Do Not Digest That</h2>
+<div class="ask paper"><p>I swallowed a marble at age six and made my sister cry. Christening her Please Do Not Digest That: an idle gut business ticking over while keys 1 to 5 buy rancid upgrades, built out of plain ASCII letters, one page, html, works with the cable pulled out.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#please-do-not-digest-that/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He never lost it, and his best is 2285. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -465,10 +478,10 @@
 </div>
 </article>
 <article class="game" id="i-drank-flat-seltzer-in-bed" style="--tint: #321f38">
-<img class="cover" src="games/i-drank-flat-seltzer-in-bed.jpg" alt="I Drank Flat Seltzer In Bed während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Drank Flat Seltzer In Bed</h2>
-<div class="ask"><p>I woke up at eleven covered in corn chips and wept. The title screen has to scream the name in huge letters: I Drank Flat Seltzer In Bed. Up thrusts your belching stomach, left and right tilt as fuel drains over tiny dollhouse furniture, single html file, offline, you know the drill.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#i-drank-flat-seltzer-in-bed/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-drank-flat-seltzer-in-bed.jpg" alt="I Drank Flat Seltzer In Bed während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Drank Flat Seltzer In Bed</h2>
+<div class="ask paper"><p>I woke up at eleven covered in corn chips and wept. The title screen has to scream the name in huge letters: I Drank Flat Seltzer In Bed. Up thrusts your belching stomach, left and right tilt as fuel drains over tiny dollhouse furniture, single html file, offline, you know the drill.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#i-drank-flat-seltzer-in-bed/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 3 times, and his best is 64. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -477,10 +490,10 @@
 </div>
 </article>
 <article class="game" id="my-ceiling-is-peeling-off" style="--tint: #2f1641">
-<img class="cover" src="games/my-ceiling-is-peeling-off.jpg" alt="My Ceiling Is Peeling Off während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>My Ceiling Is Peeling Off</h2>
-<div class="ask"><p>My Ceiling Is Peeling Off is gonna put my deadbeat landlord in bankruptcy court! Duel the bastard with cards using 1, 2, and 3 while he cheats, thermal heat camera colors everywhere, one html file my grandma could open on a plane.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#my-ceiling-is-peeling-off/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/my-ceiling-is-peeling-off.jpg" alt="My Ceiling Is Peeling Off während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">My Ceiling Is Peeling Off</h2>
+<div class="ask paper"><p>My Ceiling Is Peeling Off is gonna put my deadbeat landlord in bankruptcy court! Duel the bastard with cards using 1, 2, and 3 while he cheats, thermal heat camera colors everywhere, one html file my grandma could open on a plane.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#my-ceiling-is-peeling-off/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 2 times, and his best is 14000. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -489,10 +502,10 @@
 </div>
 </article>
 <article class="game" id="now-hiring-bot-decoy" style="--tint: #1a3d2d">
-<img class="cover" src="games/now-hiring-bot-decoy.jpg" alt="Now Hiring Bot Decoy während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Now Hiring Bot Decoy</h2>
-<div class="ask"><p>Rule one: if you twitch off-beat, the captchas fry your skull! The title Now Hiring Bot Decoy alone is worth twenty grand: tap spacebar at the exact split second to click erratic popups, styled like a weather map with isobar lines and radar fronts, keep it one html file so I can play it in a bunker.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#now-hiring-bot-decoy/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/now-hiring-bot-decoy.jpg" alt="Now Hiring Bot Decoy während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Now Hiring Bot Decoy</h2>
+<div class="ask paper"><p>Rule one: if you twitch off-beat, the captchas fry your skull! The title Now Hiring Bot Decoy alone is worth twenty grand: tap spacebar at the exact split second to click erratic popups, styled like a weather map with isobar lines and radar fronts, keep it one html file so I can play it in a bunker.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#now-hiring-bot-decoy/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 2 times, and his best is 14. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -501,10 +514,10 @@
 </div>
 </article>
 <article class="game" id="hold-my-coffee-and-watch-this" style="--tint: #3d2219">
-<img class="cover" src="games/hold-my-coffee-and-watch-this.jpg" alt="Hold My Coffee And Watch This während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Hold My Coffee And Watch This</h2>
-<div class="ask"><p>He never lost it, and his best is 75680. Beat that.</p><a class="play" href="#hold-my-coffee-and-watch-this/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/hold-my-coffee-and-watch-this.jpg" alt="Hold My Coffee And Watch This während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Hold My Coffee And Watch This</h2>
+<div class="ask paper"><p>He never lost it, and his best is 75680. Beat that.</p><a class="key" href="#hold-my-coffee-and-watch-this/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -513,10 +526,10 @@
 </div>
 </article>
 <article class="game" id="stamp-this-red-tape" style="--tint: #372c1f">
-<img class="cover" src="games/stamp-this-red-tape.jpg" alt="Stamp This Red Tape während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Stamp This Red Tape</h2>
-<div class="ask"><p>I will eat a handful of potting soil on cam if this does not blow up. We are running Stamp This Red Tape where angry citizens queue up and keys 1 to 4 slap down different absurd permits, styled like a comic page with thick ink panels and big sound words, html, one file, no downloads, no excuses.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#stamp-this-red-tape/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/stamp-this-red-tape.jpg" alt="Stamp This Red Tape während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Stamp This Red Tape</h2>
+<div class="ask paper"><p>I will eat a handful of potting soil on cam if this does not blow up. We are running Stamp This Red Tape where angry citizens queue up and keys 1 to 4 slap down different absurd permits, styled like a comic page with thick ink panels and big sound words, html, one file, no downloads, no excuses.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#stamp-this-red-tape/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 4 times, and his best is 38. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -525,10 +538,10 @@
 </div>
 </article>
 <article class="game" id="gnome-catastrophe" style="--tint: #3f2517">
-<img class="cover" src="games/gnome-catastrophe.jpg" alt="Gnome Catastrophe während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Gnome Catastrophe</h2>
-<div class="ask"><p>He lost it 2 times, and his best is 14550. Beat that.</p><a class="play" href="#gnome-catastrophe/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/gnome-catastrophe.jpg" alt="Gnome Catastrophe während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Gnome Catastrophe</h2>
+<div class="ask paper"><p>He lost it 2 times, and his best is 14550. Beat that.</p><a class="key" href="#gnome-catastrophe/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -537,10 +550,10 @@
 </div>
 </article>
 <article class="game" id="who-pushed-the-mall-cop" style="--tint: #353322">
-<img class="cover" src="games/who-pushed-the-mall-cop.jpg" alt="Who Pushed The Mall Cop? während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Who Pushed The Mall Cop?</h2>
-<div class="ask"><p>I will snap this keyboard over my knee if you make me wait again. It is called Who Pushed The Mall Cop?, no discussion. Chuck a guard down concrete stairs with arrow keys twisting him for fracture points, all grainy security camera with scan lines and a clock, in a lonely little html file that never needs the internet.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#who-pushed-the-mall-cop/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/who-pushed-the-mall-cop.jpg" alt="Who Pushed The Mall Cop? während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Who Pushed The Mall Cop?</h2>
+<div class="ask paper"><p>I will snap this keyboard over my knee if you make me wait again. It is called Who Pushed The Mall Cop?, no discussion. Chuck a guard down concrete stairs with arrow keys twisting him for fracture points, all grainy security camera with scan lines and a clock, in a lonely little html file that never needs the internet.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#who-pushed-the-mall-cop/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He never lost it, and his best is 3727. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -549,10 +562,10 @@
 </div>
 </article>
 <article class="game" id="friction" style="--tint: #411e16">
-<img class="cover" src="games/friction.jpg" alt="Friction während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Friction</h2>
-<div class="ask"><p>In a world of grinding grit and suffocating depths, one shovel defies the crust! Working title and final title is Friction: bore down with arrow keys chasing buried brass before your lungs pop, deep red velvet and embossed gold throughout, single html file, offline, you know the drill.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#friction/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/friction.jpg" alt="Friction während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Friction</h2>
+<div class="ask paper"><p>In a world of grinding grit and suffocating depths, one shovel defies the crust! Working title and final title is Friction: bore down with arrow keys chasing buried brass before your lungs pop, deep red velvet and embossed gold throughout, single html file, offline, you know the drill.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#friction/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 2 times, and his best is 11. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -561,10 +574,10 @@
 </div>
 </article>
 <article class="game" id="bamboo-bandit-4" style="--tint: #412816">
-<img class="cover" src="games/bamboo-bandit-4.jpg" alt="Bamboo Bandit 4 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Bamboo Bandit 4</h2>
-<div class="ask"><p>I got caught stealing cherry cough drops out of my aunt&#x27;s purse at age eight. The title Bamboo Bandit 4 alone is worth ten grand easy: hold right arrow to tiptoe while the zookeeper looks away, freeze on space before he turns, all shiny 3D plastic figurines on a greasy kitchen table, just an html file, offline.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#bamboo-bandit-4/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/bamboo-bandit-4.jpg" alt="Bamboo Bandit 4 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Bamboo Bandit 4</h2>
+<div class="ask paper"><p>I got caught stealing cherry cough drops out of my aunt&#x27;s purse at age eight. The title Bamboo Bandit 4 alone is worth ten grand easy: hold right arrow to tiptoe while the zookeeper looks away, freeze on space before he turns, all shiny 3D plastic figurines on a greasy kitchen table, just an html file, offline.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#bamboo-bandit-4/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 1 time, and his best is 5. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -573,10 +586,10 @@
 </div>
 </article>
 <article class="game" id="lecturer" style="--tint: #222f35">
-<img class="cover" src="games/lecturer.jpg" alt="Lecturer während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Lecturer</h2>
-<div class="ask"><p>I am standing dead center in a sterile university amphitheater smelling dry-erase markers. I had Lecturer locked in my brain first: duck with down, leap laser pointers with up, punch his projector on space, satellite photo look with tiny shadows, keep it one html file so I can play it in a bunker.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#lecturer/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/lecturer.jpg" alt="Lecturer während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Lecturer</h2>
+<div class="ask paper"><p>I am standing dead center in a sterile university amphitheater smelling dry-erase markers. I had Lecturer locked in my brain first: duck with down, leap laser pointers with up, punch his projector on space, satellite photo look with tiny shadows, keep it one html file so I can play it in a bunker.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#lecturer/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 5 times, and his best is 5. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -585,10 +598,10 @@
 </div>
 </article>
 <article class="game" id="i-swear-i-know-how-to-waltz" style="--tint: #162e41">
-<img class="cover" src="games/i-swear-i-know-how-to-waltz.jpg" alt="I Swear I Know How To Waltz während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Swear I Know How To Waltz</h2>
-<div class="ask"><p>I showed up to prom in a rented powder-blue tux and ripped my crotch doing the twist! It is called I Swear I Know How To Waltz, where you smack left and right arrow keys to flick steel balls into glowing glass corsages, built like a real pinball table full of lamps, one html file, no internet.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#i-swear-i-know-how-to-waltz/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-swear-i-know-how-to-waltz.jpg" alt="I Swear I Know How To Waltz während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Swear I Know How To Waltz</h2>
+<div class="ask paper"><p>I showed up to prom in a rented powder-blue tux and ripped my crotch doing the twist! It is called I Swear I Know How To Waltz, where you smack left and right arrow keys to flick steel balls into glowing glass corsages, built like a real pinball table full of lamps, one html file, no internet.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#i-swear-i-know-how-to-waltz/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He lost it 6 times, and his best is 399500. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -597,10 +610,10 @@
 </div>
 </article>
 <article class="game" id="broadcast-2" style="--tint: #412d16">
-<img class="cover" src="games/broadcast-2.jpg" alt="Broadcast 2 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Broadcast 2</h2>
-<div class="ask"><p>That Hawaii stunt gave me the itch. Walk around a subterranean transmitter maze in 3D with arrow keys and slap transmitters with space, cave painting by torchlight, same as always, one html file, offline, and we call it Broadcast 2.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="play" href="#broadcast-2/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/broadcast-2.jpg" alt="Broadcast 2 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Broadcast 2</h2>
+<div class="ask paper"><p>That Hawaii stunt gave me the itch. Walk around a subterranean transmitter maze in 3D with arrow keys and slap transmitters with space, cave painting by torchlight, same as always, one html file, offline, and we call it Broadcast 2.<small>Das Erste, was er Codex für dieses Spiel getippt hat</small></p><a class="key" href="#broadcast-2/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p>He never lost it, and his best is 2. Beat that.</p><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -609,10 +622,10 @@
 </div>
 </article>
 <article class="game" id="broadcast" style="--tint: #1d2b3a">
-<img class="cover" src="games/broadcast.jpg" alt="Broadcast während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Broadcast</h2>
-<div class="ask"><p>He lost it 2 times, and his best is 8. Beat that.</p><a class="play" href="#broadcast/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/broadcast.jpg" alt="Broadcast während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Broadcast</h2>
+<div class="ask paper"><p>He lost it 2 times, and his best is 8. Beat that.</p><a class="key" href="#broadcast/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -621,10 +634,10 @@
 </div>
 </article>
 <article class="game" id="hot-glue-baron-4" style="--tint: #183f38">
-<img class="cover" src="games/hot-glue-baron-4.jpg" alt="Hot Glue Baron 4 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Hot Glue Baron 4</h2>
-<div class="ask"><p>He never lost it, and his best is 275. Beat that.</p><a class="play" href="#hot-glue-baron-4/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/hot-glue-baron-4.jpg" alt="Hot Glue Baron 4 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Hot Glue Baron 4</h2>
+<div class="ask paper"><p>He never lost it, and his best is 275. Beat that.</p><a class="key" href="#hot-glue-baron-4/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -633,10 +646,10 @@
 </div>
 </article>
 <article class="game" id="my-back-aches-too-much-for-this" style="--tint: #1d1b3c">
-<img class="cover" src="games/my-back-aches-too-much-for-this.jpg" alt="My Back Aches Too Much For This während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>My Back Aches Too Much For This</h2>
-<div class="ask"><p>He lost it 7 times, and his best is 20. Beat that.</p><a class="play" href="#my-back-aches-too-much-for-this/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/my-back-aches-too-much-for-this.jpg" alt="My Back Aches Too Much For This während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">My Back Aches Too Much For This</h2>
+<div class="ask paper"><p>He lost it 7 times, and his best is 20. Beat that.</p><a class="key" href="#my-back-aches-too-much-for-this/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -645,10 +658,10 @@
 </div>
 </article>
 <article class="game" id="i-swear-my-femur-was-right-here" style="--tint: #162941">
-<img class="cover" src="games/i-swear-my-femur-was-right-here.jpg" alt="I Swear My Femur Was Right Here während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Swear My Femur Was Right Here</h2>
-<div class="ask"><p>He lost it 15 times, and his best is 1014. Beat that.</p><a class="play" href="#i-swear-my-femur-was-right-here/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-swear-my-femur-was-right-here.jpg" alt="I Swear My Femur Was Right Here während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Swear My Femur Was Right Here</h2>
+<div class="ask paper"><p>He lost it 15 times, and his best is 1014. Beat that.</p><a class="key" href="#i-swear-my-femur-was-right-here/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -657,10 +670,10 @@
 </div>
 </article>
 <article class="game" id="now-hiring-gout-demon-exterminator" style="--tint: #374017">
-<img class="cover" src="games/now-hiring-gout-demon-exterminator.jpg" alt="Now Hiring Gout Demon Exterminator während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Now Hiring Gout Demon Exterminator</h2>
-<div class="ask"><p>He lost it 5 times, and his best is 13400. Beat that.</p><a class="play" href="#now-hiring-gout-demon-exterminator/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/now-hiring-gout-demon-exterminator.jpg" alt="Now Hiring Gout Demon Exterminator während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Now Hiring Gout Demon Exterminator</h2>
+<div class="ask paper"><p>He lost it 5 times, and his best is 13400. Beat that.</p><a class="key" href="#now-hiring-gout-demon-exterminator/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -669,10 +682,10 @@
 </div>
 </article>
 <article class="game" id="i-stole-that-giant-golden-ring" style="--tint: #3b261c">
-<img class="cover" src="games/i-stole-that-giant-golden-ring.jpg" alt="I Stole That Giant Golden Ring während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Stole That Giant Golden Ring</h2>
-<div class="ask"><p>He lost it 7 times, and his best is 772. Beat that.</p><a class="play" href="#i-stole-that-giant-golden-ring/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-stole-that-giant-golden-ring.jpg" alt="I Stole That Giant Golden Ring während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Stole That Giant Golden Ring</h2>
+<div class="ask paper"><p>He lost it 7 times, and his best is 772. Beat that.</p><a class="key" href="#i-stole-that-giant-golden-ring/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -681,10 +694,10 @@
 </div>
 </article>
 <article class="game" id="sloth-angler" style="--tint: #1a3a3d">
-<img class="cover" src="games/sloth-angler.jpg" alt="Sloth Angler während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Sloth Angler</h2>
-<div class="ask"><p>He lost it 6 times, and his best is 4300. Beat that.</p><a class="play" href="#sloth-angler/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/sloth-angler.jpg" alt="Sloth Angler während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Sloth Angler</h2>
+<div class="ask paper"><p>He lost it 6 times, and his best is 4300. Beat that.</p><a class="key" href="#sloth-angler/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -693,10 +706,10 @@
 </div>
 </article>
 <article class="game" id="blueprint" style="--tint: #352922">
-<img class="cover" src="games/blueprint.jpg" alt="Blueprint während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Blueprint</h2>
-<div class="ask"><p>He lost it 2 times, and his best is 6. Beat that.</p><a class="play" href="#blueprint/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/blueprint.jpg" alt="Blueprint während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Blueprint</h2>
+<div class="ask paper"><p>He lost it 2 times, and his best is 6. Beat that.</p><a class="key" href="#blueprint/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -705,10 +718,10 @@
 </div>
 </article>
 <article class="game" id="girder-2" style="--tint: #413816">
-<img class="cover" src="games/girder-2.jpg" alt="Girder 2 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Girder 2</h2>
-<div class="ask"><p>He never lost it, and his best is 10. Beat that.</p><a class="play" href="#girder-2/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/girder-2.jpg" alt="Girder 2 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Girder 2</h2>
+<div class="ask paper"><p>He never lost it, and his best is 10. Beat that.</p><a class="key" href="#girder-2/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -717,10 +730,10 @@
 </div>
 </article>
 <article class="game" id="girder" style="--tint: #162841">
-<img class="cover" src="games/girder.jpg" alt="Girder während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Girder</h2>
-<div class="ask"><p>He never lost it, and his best is 425. Beat that.</p><a class="play" href="#girder/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/girder.jpg" alt="Girder während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Girder</h2>
+<div class="ask paper"><p>He never lost it, and his best is 425. Beat that.</p><a class="key" href="#girder/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -729,10 +742,10 @@
 </div>
 </article>
 <article class="game" id="pawn-that-rusty-crown-2" style="--tint: #413116">
-<img class="cover" src="games/pawn-that-rusty-crown-2.jpg" alt="Pawn That Rusty Crown 2 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Pawn That Rusty Crown 2</h2>
-<div class="ask"><p>He lost it 16 times, and his best is 425. Beat that.</p><a class="play" href="#pawn-that-rusty-crown-2/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/pawn-that-rusty-crown-2.jpg" alt="Pawn That Rusty Crown 2 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Pawn That Rusty Crown 2</h2>
+<div class="ask paper"><p>He lost it 16 times, and his best is 425. Beat that.</p><a class="key" href="#pawn-that-rusty-crown-2/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -741,10 +754,10 @@
 </div>
 </article>
 <article class="game" id="turbine-inspector-4" style="--tint: #3f2917">
-<img class="cover" src="games/turbine-inspector-4.jpg" alt="Turbine Inspector 4 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Turbine Inspector 4</h2>
-<div class="ask"><p>He lost it 3 times, and his best is 6. Beat that.</p><a class="play" href="#turbine-inspector-4/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/turbine-inspector-4.jpg" alt="Turbine Inspector 4 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Turbine Inspector 4</h2>
+<div class="ask paper"><p>He lost it 3 times, and his best is 6. Beat that.</p><a class="key" href="#turbine-inspector-4/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -753,10 +766,10 @@
 </div>
 </article>
 <article class="game" id="now-hiring-submarine-welder" style="--tint: #163541">
-<img class="cover" src="games/now-hiring-submarine-welder.jpg" alt="Now Hiring Submarine Welder während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Now Hiring Submarine Welder</h2>
-<div class="ask"><p>He lost it 3 times, and his best is 1. Beat that.</p><a class="play" href="#now-hiring-submarine-welder/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/now-hiring-submarine-welder.jpg" alt="Now Hiring Submarine Welder während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Now Hiring Submarine Welder</h2>
+<div class="ask paper"><p>He lost it 3 times, and his best is 1. Beat that.</p><a class="key" href="#now-hiring-submarine-welder/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -765,10 +778,10 @@
 </div>
 </article>
 <article class="game" id="do-not-feed-the-gummy-bears" style="--tint: #264116">
-<img class="cover" src="games/do-not-feed-the-gummy-bears.jpg" alt="Do Not Feed The Gummy Bears während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Do Not Feed The Gummy Bears</h2>
-<div class="ask"><p>He lost it 9 times, and his best is 300. Beat that.</p><a class="play" href="#do-not-feed-the-gummy-bears/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/do-not-feed-the-gummy-bears.jpg" alt="Do Not Feed The Gummy Bears während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Do Not Feed The Gummy Bears</h2>
+<div class="ask paper"><p>He lost it 9 times, and his best is 300. Beat that.</p><a class="key" href="#do-not-feed-the-gummy-bears/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -777,10 +790,10 @@
 </div>
 </article>
 <article class="game" id="short-order-cook-4" style="--tint: #412016">
-<img class="cover" src="games/short-order-cook-4.jpg" alt="Short Order Cook 4 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Short Order Cook 4</h2>
-<div class="ask"><p>He lost it 1 time. Do it better.</p><a class="play" href="#short-order-cook-4/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/short-order-cook-4.jpg" alt="Short Order Cook 4 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Short Order Cook 4</h2>
+<div class="ask paper"><p>He lost it 1 time. Do it better.</p><a class="key" href="#short-order-cook-4/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -789,10 +802,10 @@
 </div>
 </article>
 <article class="game" id="please-do-not-tip-the-filing-cabinet" style="--tint: #38311f">
-<img class="cover" src="games/please-do-not-tip-the-filing-cabinet.jpg" alt="Please Do Not Tip The Filing Cabinet während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Please Do Not Tip The Filing Cabinet</h2>
-<div class="ask"><p>He lost it 5 times, and his best is 39. Beat that.</p><a class="play" href="#please-do-not-tip-the-filing-cabinet/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/please-do-not-tip-the-filing-cabinet.jpg" alt="Please Do Not Tip The Filing Cabinet während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Please Do Not Tip The Filing Cabinet</h2>
+<div class="ask paper"><p>He lost it 5 times, and his best is 39. Beat that.</p><a class="key" href="#please-do-not-tip-the-filing-cabinet/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -801,10 +814,10 @@
 </div>
 </article>
 <article class="game" id="crunch" style="--tint: #372b20">
-<img class="cover" src="games/crunch.jpg" alt="Crunch während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Crunch</h2>
-<div class="ask"><p>He never lost it, and his best is 6. Beat that.</p><a class="play" href="#crunch/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/crunch.jpg" alt="Crunch während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Crunch</h2>
+<div class="ask paper"><p>He never lost it, and his best is 6. Beat that.</p><a class="key" href="#crunch/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -813,10 +826,10 @@
 </div>
 </article>
 <article class="game" id="smack-that-cultist" style="--tint: #2b2b2b">
-<img class="cover" src="games/smack-that-cultist.jpg" alt="Smack That Cultist während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Smack That Cultist</h2>
-<div class="ask"><p>He lost it 3 times, and his best is 25575000. Beat that.</p><a class="play" href="#smack-that-cultist/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/smack-that-cultist.jpg" alt="Smack That Cultist während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Smack That Cultist</h2>
+<div class="ask paper"><p>He lost it 3 times, and his best is 25575000. Beat that.</p><a class="key" href="#smack-that-cultist/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -825,10 +838,10 @@
 </div>
 </article>
 <article class="game" id="anchor-brawl" style="--tint: #411620">
-<img class="cover" src="games/anchor-brawl.jpg" alt="Anchor Brawl während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Anchor Brawl</h2>
-<div class="ask"><p>He lost it 3 times, and his best is 6000. Beat that.</p><a class="play" href="#anchor-brawl/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/anchor-brawl.jpg" alt="Anchor Brawl während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Anchor Brawl</h2>
+<div class="ask paper"><p>He lost it 3 times, and his best is 6000. Beat that.</p><a class="key" href="#anchor-brawl/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -837,10 +850,10 @@
 </div>
 </article>
 <article class="game" id="thunk" style="--tint: #3c2b1a">
-<img class="cover" src="games/thunk.jpg" alt="Thunk während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Thunk</h2>
-<div class="ask"><p>He lost it 4 times, and his best is 3. Beat that.</p><a class="play" href="#thunk/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/thunk.jpg" alt="Thunk während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Thunk</h2>
+<div class="ask paper"><p>He lost it 4 times, and his best is 3. Beat that.</p><a class="key" href="#thunk/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -849,10 +862,10 @@
 </div>
 </article>
 <article class="game" id="i-smashed-the-radar-dish" style="--tint: #164125">
-<img class="cover" src="games/i-smashed-the-radar-dish.jpg" alt="I Smashed The Radar Dish während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Smashed The Radar Dish</h2>
-<div class="ask"><p>He lost it 4 times, and his best is 13600. Beat that.</p><a class="play" href="#i-smashed-the-radar-dish/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-smashed-the-radar-dish.jpg" alt="I Smashed The Radar Dish während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Smashed The Radar Dish</h2>
+<div class="ask paper"><p>He lost it 4 times, and his best is 13600. Beat that.</p><a class="key" href="#i-smashed-the-radar-dish/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -861,10 +874,10 @@
 </div>
 </article>
 <article class="game" id="bounce-that-scurvy-rat" style="--tint: #3c311a">
-<img class="cover" src="games/bounce-that-scurvy-rat.jpg" alt="Bounce That Scurvy Rat während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Bounce That Scurvy Rat</h2>
-<div class="ask"><p>He lost it 4 times, and his best is 8225. Beat that.</p><a class="play" href="#bounce-that-scurvy-rat/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/bounce-that-scurvy-rat.jpg" alt="Bounce That Scurvy Rat während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Bounce That Scurvy Rat</h2>
+<div class="ask paper"><p>He lost it 4 times, and his best is 8225. Beat that.</p><a class="key" href="#bounce-that-scurvy-rat/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -873,10 +886,10 @@
 </div>
 </article>
 <article class="game" id="bologna-abbot" style="--tint: #3a341c">
-<img class="cover" src="games/bologna-abbot.jpg" alt="Bologna Abbot während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Bologna Abbot</h2>
-<div class="ask"><p>He lost it 1 time, and his best is 5. Beat that.</p><a class="play" href="#bologna-abbot/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/bologna-abbot.jpg" alt="Bologna Abbot während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Bologna Abbot</h2>
+<div class="ask paper"><p>He lost it 1 time, and his best is 5. Beat that.</p><a class="key" href="#bologna-abbot/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -885,10 +898,10 @@
 </div>
 </article>
 <article class="game" id="caution-do-not-tumble-down-the-cold-front" style="--tint: #163d41">
-<img class="cover" src="games/caution-do-not-tumble-down-the-cold-front.jpg" alt="Caution Do Not Tumble Down The Cold Front während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Caution Do Not Tumble Down The Cold Front</h2>
-<div class="ask"><p>He never lost it, and his best is 18190. Beat that.</p><a class="play" href="#caution-do-not-tumble-down-the-cold-front/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/caution-do-not-tumble-down-the-cold-front.jpg" alt="Caution Do Not Tumble Down The Cold Front während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Caution Do Not Tumble Down The Cold Front</h2>
+<div class="ask paper"><p>He never lost it, and his best is 18190. Beat that.</p><a class="key" href="#caution-do-not-tumble-down-the-cold-front/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -897,10 +910,10 @@
 </div>
 </article>
 <article class="game" id="i-boxed-the-michelin-man" style="--tint: #162941">
-<img class="cover" src="games/i-boxed-the-michelin-man.jpg" alt="I Boxed The Michelin Man während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>I Boxed The Michelin Man</h2>
-<div class="ask"><p>He lost it 7 times, and his best is 10. Beat that.</p><a class="play" href="#i-boxed-the-michelin-man/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/i-boxed-the-michelin-man.jpg" alt="I Boxed The Michelin Man während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">I Boxed The Michelin Man</h2>
+<div class="ask paper"><p>He lost it 7 times, and his best is 10. Beat that.</p><a class="key" href="#i-boxed-the-michelin-man/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -909,10 +922,10 @@
 </div>
 </article>
 <article class="game" id="ceiling-fan-repairman-4" style="--tint: #391f1e">
-<img class="cover" src="games/ceiling-fan-repairman-4.jpg" alt="Ceiling Fan Repairman 4 während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Ceiling Fan Repairman 4</h2>
-<div class="ask"><p>He lost it 2 times, and his best is 5. Beat that.</p><a class="play" href="#ceiling-fan-repairman-4/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/ceiling-fan-repairman-4.jpg" alt="Ceiling Fan Repairman 4 während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Ceiling Fan Repairman 4</h2>
+<div class="ask paper"><p>He lost it 2 times, and his best is 5. Beat that.</p><a class="key" href="#ceiling-fan-repairman-4/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -921,10 +934,10 @@
 </div>
 </article>
 <article class="game" id="who-let-the-bailiff-sleep" style="--tint: #413816">
-<img class="cover" src="games/who-let-the-bailiff-sleep.jpg" alt="Who Let The Bailiff Sleep? während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Who Let The Bailiff Sleep?</h2>
-<div class="ask"><p>He lost it 6 times, and his best is 111. Beat that.</p><a class="play" href="#who-let-the-bailiff-sleep/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/who-let-the-bailiff-sleep.jpg" alt="Who Let The Bailiff Sleep? während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Who Let The Bailiff Sleep?</h2>
+<div class="ask paper"><p>He lost it 6 times, and his best is 111. Beat that.</p><a class="key" href="#who-let-the-bailiff-sleep/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -933,10 +946,10 @@
 </div>
 </article>
 <article class="game" id="the-tripod-slipped-in-the-mud" style="--tint: #21362c">
-<img class="cover" src="games/the-tripod-slipped-in-the-mud.jpg" alt="The Tripod Slipped In The Mud während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>The Tripod Slipped In The Mud</h2>
-<div class="ask"><p>He lost it 6 times. Do it better.</p><a class="play" href="#the-tripod-slipped-in-the-mud/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/the-tripod-slipped-in-the-mud.jpg" alt="The Tripod Slipped In The Mud während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">The Tripod Slipped In The Mud</h2>
+<div class="ask paper"><p>He lost it 6 times. Do it better.</p><a class="key" href="#the-tripod-slipped-in-the-mud/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -945,10 +958,10 @@
 </div>
 </article>
 <article class="game" id="wanted-urgent-bourbon-delivery-pilot" style="--tint: #1f2138">
-<img class="cover" src="games/wanted-urgent-bourbon-delivery-pilot.jpg" alt="Wanted Urgent Bourbon Delivery Pilot während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Wanted Urgent Bourbon Delivery Pilot</h2>
-<div class="ask"><p>He lost it 7 times, and his best is 2124. Beat that.</p><a class="play" href="#wanted-urgent-bourbon-delivery-pilot/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/wanted-urgent-bourbon-delivery-pilot.jpg" alt="Wanted Urgent Bourbon Delivery Pilot während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Wanted Urgent Bourbon Delivery Pilot</h2>
+<div class="ask paper"><p>He lost it 7 times, and his best is 2124. Beat that.</p><a class="key" href="#wanted-urgent-bourbon-delivery-pilot/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -957,10 +970,10 @@
 </div>
 </article>
 <article class="game" id="the-salami-was-already-spoiled" style="--tint: #412516">
-<img class="cover" src="games/the-salami-was-already-spoiled.jpg" alt="The Salami Was Already Spoiled während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>The Salami Was Already Spoiled</h2>
-<div class="ask"><p>He never lost it, and his best is 9. Beat that.</p><a class="play" href="#the-salami-was-already-spoiled/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/the-salami-was-already-spoiled.jpg" alt="The Salami Was Already Spoiled während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">The Salami Was Already Spoiled</h2>
+<div class="ask paper"><p>He never lost it, and his best is 9. Beat that.</p><a class="key" href="#the-salami-was-already-spoiled/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -969,10 +982,10 @@
 </div>
 </article>
 <article class="game" id="outpost" style="--tint: #3a2f1d">
-<img class="cover" src="games/outpost.jpg" alt="Outpost während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Outpost</h2>
-<div class="ask"><p>He lost it 2 times, and his best is 2130000. Beat that.</p><a class="play" href="#outpost/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/outpost.jpg" alt="Outpost während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Outpost</h2>
+<div class="ask paper"><p>He lost it 2 times, and his best is 2130000. Beat that.</p><a class="key" href="#outpost/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -981,10 +994,10 @@
 </div>
 </article>
 <article class="game" id="now-hiring-ghost-mongoose" style="--tint: #212836">
-<img class="cover" src="games/now-hiring-ghost-mongoose.jpg" alt="Now Hiring Ghost Mongoose während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Now Hiring Ghost Mongoose</h2>
-<div class="ask"><p>He lost it 7 times, and his best is 12. Beat that.</p><a class="play" href="#now-hiring-ghost-mongoose/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/now-hiring-ghost-mongoose.jpg" alt="Now Hiring Ghost Mongoose während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Now Hiring Ghost Mongoose</h2>
+<div class="ask paper"><p>He lost it 7 times, and his best is 12. Beat that.</p><a class="key" href="#now-hiring-ghost-mongoose/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -993,10 +1006,10 @@
 </div>
 </article>
 <article class="game" id="gothic-gem-grinder" style="--tint: #162e41">
-<img class="cover" src="games/gothic-gem-grinder.jpg" alt="Gothic Gem Grinder während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Gothic Gem Grinder</h2>
-<div class="ask"><p>He lost it 2 times, and his best is 160. Beat that.</p><a class="play" href="#gothic-gem-grinder/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/gothic-gem-grinder.jpg" alt="Gothic Gem Grinder während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Gothic Gem Grinder</h2>
+<div class="ask paper"><p>He lost it 2 times, and his best is 160. Beat that.</p><a class="key" href="#gothic-gem-grinder/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -1005,10 +1018,10 @@
 </div>
 </article>
 <article class="game" id="my-waiting-room-has-no-chairs" style="--tint: #261f38">
-<img class="cover" src="games/my-waiting-room-has-no-chairs.jpg" alt="My Waiting Room Has No Chairs während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>My Waiting Room Has No Chairs</h2>
-<div class="ask"><p>He lost it 3 times, and his best is 192000. Beat that.</p><a class="play" href="#my-waiting-room-has-no-chairs/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/my-waiting-room-has-no-chairs.jpg" alt="My Waiting Room Has No Chairs während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">My Waiting Room Has No Chairs</h2>
+<div class="ask paper"><p>He lost it 3 times, and his best is 192000. Beat that.</p><a class="key" href="#my-waiting-room-has-no-chairs/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -1017,10 +1030,10 @@
 </div>
 </article>
 <article class="game" id="hold-my-beer-and-watch-this" style="--tint: #243a1c">
-<img class="cover" src="games/hold-my-beer-and-watch-this.jpg" alt="Hold My Beer And Watch This während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Hold My Beer And Watch This</h2>
-<div class="ask"><p>He lost it 8 times, and his best is 19. Beat that.</p><a class="play" href="#hold-my-beer-and-watch-this/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/hold-my-beer-and-watch-this.jpg" alt="Hold My Beer And Watch This während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Hold My Beer And Watch This</h2>
+<div class="ask paper"><p>He lost it 8 times, and his best is 19. Beat that.</p><a class="key" href="#hold-my-beer-and-watch-this/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -1029,22 +1042,10 @@
 </div>
 </article>
 <article class="game" id="turbo-compiler-iv" style="--tint: #332235">
-<img class="cover" src="games/turbo-compiler-iv.jpg" alt="Turbo Compiler IV während er es spielt" width="1280" height="720" loading="lazy">
 <div class="front">
-<h2>Turbo Compiler IV</h2>
-<div class="ask"><p>He lost it 13 times, and his best is 404. Beat that.</p><a class="play" href="#turbo-compiler-iv/play">Spielen</a></div>
-</div>
-<div class="more">
-<section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
-
-
-</div>
-</article>
-<article class="game" id="digital-detox-brawler" style="--tint: #352222">
-<img class="cover" src="games/digital-detox-brawler.jpg" alt="Digital Detox Brawler während er es spielt" width="1280" height="720" loading="lazy">
-<div class="front">
-<h2>Digital Detox Brawler</h2>
-<div class="ask"><p>He lost it 4 times, and his best is 2800. Beat that.</p><a class="play" href="#digital-detox-brawler/play">Spielen</a></div>
+<div class="view"><div class="window"><img class="cover" src="games/turbo-compiler-iv.jpg" alt="Turbo Compiler IV während er es spielt" width="1280" height="720" loading="lazy"></div></div>
+<h2 class="headline">Turbo Compiler IV</h2>
+<div class="ask paper"><p>He lost it 13 times, and his best is 404. Beat that.</p><a class="key" href="#turbo-compiler-iv/play">Spielen</a></div>
 </div>
 <div class="more">
 <section class="about"><p class="keys">Du brauchst eine Tastatur.</p></section>
@@ -1055,7 +1056,7 @@
 
 </main>
 <div class="stage" id="stage" hidden>
-<header><a id="leave" href="#">Zurück zur Bibliothek</a><strong id="playing"></strong><button id="whole" type="button">Vollbild</button></header>
+<header><a class="key small" id="leave" href="#">Zurück zur Bibliothek</a><strong id="playing"></strong><button class="key small" id="whole" type="button">Vollbild</button></header>
 </div>
 <script src="library.js"></script>
 </body>
