@@ -46,12 +46,13 @@ main { min-width: 0; overflow-y: auto; }
 	body { display: block; height: auto; }
 	.front, .more { padding-left: 18px; padding-right: 18px; }
 	.view::before { width: 62px; right: -10px; }
-	.ask { flex-direction: column; align-items: stretch; text-align: center; }
+	.ask { flex-direction: column; align-items: stretch; }
 	.ask p { font-size: 17px; }
 	main { overflow: visible; }
 	.rows, .rows section, .rows ul { display: flex; gap: 10px; }
 	.rows { padding-bottom: 14px; overflow-x: auto; }
 	.rows h2 { display: none; }
+	.rows li { display: flex; }
 	.rows a { flex-direction: column; align-items: flex-start; gap: 6px; width: 128px; font-size: 14px; }
 	.rows img { width: 112px; height: 63px; }
 }
