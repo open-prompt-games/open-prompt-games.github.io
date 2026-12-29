@@ -246,13 +246,15 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
 #hud[data-floor="2"] #note{top:1.6%;bottom:auto}
 #hud[data-floor="2"] #boardHint{bottom:6.7%}
 #hud[data-floor="2"] #keys{bottom:1%}
-.tag[data-floor="2"]{scale:.85;transform-origin:top left}
+.tag[data-floor="2"]{scale:.80;transform-origin:top left}
 @media(max-aspect-ratio:5/3){.tag[data-floor="2"]{scale:.77}}
 #note.archive{top:auto;bottom:17%}
 #note.hallTip{top:auto;bottom:11%}
 #hud:has(#boardHint:not([hidden])) #note.hallTip{bottom:17%}
+
 </style>
-<body><div id="liftRide" hidden><i></i><i></i><section><span id="liftNumber"></span><b id="liftName"></b></section></div><div id="paper">
+<body>
+<div id="liftRide" hidden><i></i><i></i><section><span id="liftNumber"></span><b id="liftName"></b></section></div><div id="paper">
 <h1 id="title"><span>WER STAHL DEM BÜRGERMEISTER DIE ZÄHNE?</span></h1>
 <div id="intro"><p id="brief">Stiehl alle sechs Gebisse auf drei Etagen und flieh aus dem Rathaus.</p>
 <strong><kbd>EINGABE</kbd> BUCH ÖFFNEN</strong>
@@ -551,14 +553,17 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 // Round and simulation
 const C={
+ archiveVault:{x:8.09,z:-5.60,yaw:-.79},
  balcony:{rear:-8.35,front:6.65,start:-2.65,speed:2.72,aisle:6.06,backX:9.66,frontX:8.16,pan:.28,sweep:.19,repeatRange:2.4},
  prologue:{turn:1.55,raise:1.17,full:2.59,end:4.96},
  rattleStroke:0.46,rattleOpacity:0.45,
- penthouseView:{height:14.8,back:24,target:4.35,fit:1.62,fov:45.5,clampZoom:1.025,chairFade:13.5},
+
+ skyMoon:{x:-11.95,y:9.42,z:-10.9,radius:2.42,drop:5.7,tilt:.275,arc:.175,period:5.6},
+ terraceView:{height:5.12,shoulder:1.75,drop:2.63},
  hallView:{height:10.4,back:10.3,aim:15.05,clampZoom:1.26},
- pointsPerSet:1000,pointsPerGold:100,pendantHeight:7.95,eyeClose:.158,eyeOpen:.125,eyeSpeed:29,benchLook:5.96,benchDepth:1.65,benchFront:5.55,benchRear:-48.1,stoneAlpha:.105,sightIn:.105,sightOut:.24,sightHold:.15,vaultBloom:.055,vaultBeam:48,vaultSpill:.48,vaultHaze:.30,sleepTilt:.49,followHeight:14.8,followBack:12.6,followAim:18.25,followFov:51,followRate:9,clampZoom:1.375,clampIn:.39,clampOut:.48,ringRadius:4.92,ringAxis:2.14,ringArc:.71,ringStart:[.56,-.17],matHalf:2.24,matFront:11.1,matBack:13.45,vaultZ:-11.9,vaultR:14.4,vaultLimit:13.33,caseWing:9.1,chairTurn:.335,chairScale:1.41,dogX:6.65,dogZ:-4.23,prizeX:6.69,prizeZ:-6.53,prizeReach:2.08,listenTime:1.68,wisdomGold:3,ventX:-6.42,ventZ:-4.12,ventReach:3.98,suck:.46,ductTime:1.04,launch:.5,scratchTime:1.12,clackJog:3.58,inspectTime:3.85,snorePeriod:7.85,inhale:1.75,blast:1.78,windSpeed:18.9,blowback:4.85,shelterDepth:3.72,shelterWidth:1.64,rearPages:124,mouthPages:38,pageCount:258,toyRun:2.56,tileReach:1.19,tileFlare:.072,tilePreview:.38,wedgeGlow:1.16,wedgeRim:.095,wedgeMargin:1.01,wedgePreview:.78,cruise:18,reverseShot:5.7,endCard:8.52,clipDelay:2,bellRun:4.15,bellSide:4.75,bellPause:.42,bellSearch:13,bellApproach:10,rattleRadius:3.1,cornerStart:3.9,cornerDepth:4.7,cornerMargin:.35,cornerSeconds:.32,dropCount:3,dropDelay:.24,dropLife:1.08,dropSize:.265,poolWidth:2.65,poolAt:5.1,poolDepth:3.88,mayorTime:2.05,roll:.115,swing:.37,boardsAt:[10.72,19.94],boardRight:7.4,alleyEdge:-4.16,screenStart:7.15,runnerWidth:2.42,bridgeGap:2.04,bridgePostZ:-13.36,watchLeft:-2.38,leftDesk:-2.98,slat:.61,woodWarn:.45,woodAlarm:1.6,creep:.78,creakSearch:3.72,pitch:64,rideTime:2.25,doorTime:1.04,flight:.69,pingRadius:14,lureTime:4.7,lureStop:1.55,deskX:1.45,deskZ:.79,deskReach:1.16,deskRadius:.53,spotTime:1,tap:.27,capacity:8,refill:3.2,gaspTime:.82,gaspRange:5.8,clackTicks:120,windTicks:60,clicks:[0,14,26,36,44,51,56],travel:1.04,waveLife:1.88,hearing:11.4,leash:6.25,search:2.86,pursuit:[1.42,1.52,1.65,1.8,2,2.18],openTime:.42,caseCoreX:1.14,caseCoreZ:.98,caseRound:.94,columnRadius:1.12,slideSpeed:.76,pillarX:3.55,pillarZ:2.42,sidePostX:6.8,sidePostZ:-11.9,lobbyDepth:24.65,lobbyAngle:.335,lobbyReturnPan:-.43,torchAngle:.57,postRadius:.48,wallPostRadius:.64,torchPower:69,lightTail:5.6,beamHaze:.43,crouch:.558,pace:3.72,fernReach:3.85,diveTime:.2,potScale:.075,dt:1/60,speed:2.85,accel:12,reach:1.96,span:24,exit:-43.45,warning:1.25,limit:5.55,patrol:[.57,1.1,2.7,3.1,3.6,4],jitter:.155,backSweep:.27,range:[4,4,4.6,5,5.6,6],xs:[3.05,-3.05,3.05,-3.05,3.05,-3.35]};
+ pointsPerSet:1000,pointsPerGold:100,pendantHeight:7.95,eyeClose:.158,eyeOpen:.125,eyeSpeed:29,benchLook:5.96,benchDepth:1.65,benchFront:5.55,benchRear:-48.1,stoneAlpha:.105,sightIn:.105,sightOut:.24,sightHold:.15,vaultBloom:.055,vaultBeam:48,vaultSpill:.74,sleepTilt:.49,followHeight:14.8,followBack:12.6,followAim:18.25,followFov:51,followRate:9,clampZoom:1.375,clampIn:.39,clampOut:.48,ringRadius:4.92,ringAxis:2.14,ringArc:.71,ringStart:[.56,-.17],matHalf:2.24,matFront:11.1,matBack:13.45,vaultZ:-11.9,vaultR:14.4,vaultLimit:13.33,caseWing:9.1,chairTurn:.335,chairScale:1.41,dogX:6.65,dogZ:-4.23,prizeX:6.69,prizeZ:-6.53,prizeReach:2.08,listenTime:1.68,wisdomGold:3,ventX:-6.42,ventZ:-4.12,ventReach:3.98,suck:.46,ductTime:1.04,launch:.5,scratchTime:1.12,clackJog:3.58,inspectTime:3.85,snorePeriod:7.85,inhale:1.75,blast:1.78,windSpeed:18.9,blowback:4.85,shelterDepth:3.72,shelterWidth:1.64,rearPages:124,mouthPages:38,pageCount:258,toyRun:2.56,torchColor:0xffdcaa,torchSoftness:.47,torchPreview:.78,torchClearance:.86,cruise:18,reverseShot:5.7,endCard:8.52,clipDelay:2,bellRun:4.15,bellSide:4.75,bellPause:.42,bellSearch:13,bellApproach:10,rattleRadius:3.1,cornerStart:3.9,cornerDepth:4.7,cornerMargin:.35,cornerSeconds:.32,dropCount:3,dropDelay:.24,dropLife:1.08,dropSize:.265,poolWidth:2.65,poolAt:5.1,poolDepth:3.88,mayorTime:2.05,roll:.115,swing:.37,boardsAt:[10.72,19.94],boardRight:7.4,alleyEdge:-4.16,screenStart:7.15,runnerWidth:2.42,bridgeGap:2.04,bridgePostZ:-13.36,watchLeft:-2.38,leftDesk:-2.98,slat:.61,woodWarn:.45,woodAlarm:1.6,creep:.78,creakSearch:3.72,pitch:64,rideTime:2.25,doorTime:1.04,flight:.69,pingRadius:14,lureTime:4.7,lureStop:1.55,deskX:1.45,deskZ:.79,deskReach:1.16,deskRadius:.53,spotTime:1,tap:.27,capacity:8,refill:3.2,gaspTime:.82,gaspRange:5.8,clackTicks:120,windTicks:60,clicks:[0,14,26,36,44,51,56],travel:1.04,waveLife:1.88,hearing:11.4,leash:6.25,search:2.86,pursuit:[1.42,1.52,1.65,1.8,2,2.18],openTime:.42,caseCoreX:1.14,caseCoreZ:.98,caseRound:.94,columnRadius:1.12,slideSpeed:.76,pillarX:3.55,pillarZ:2.42,sidePostX:6.8,sidePostZ:-11.9,lobbyDepth:24.65,lobbyAngle:.335,lobbyReturnPan:-.43,torchAngle:.57,postRadius:.48,wallPostRadius:.64,torchPower:46,lightTail:5.6,beamHaze:.65,crouch:.558,pace:3.72,fernReach:3.85,diveTime:.2,potScale:.075,dt:1/60,speed:2.85,accel:12,reach:1.96,span:24,exit:-43.45,warning:1.25,limit:5.55,patrol:[.57,1.1,2.7,3.1,3.6,4],jitter:.155,backSweep:.27,range:[4,4,4.6,5,5.6,6],xs:[3.05,-3.05,3.05,-3.05,3.05,-3.35]};
 const center=C.vaultZ-2*C.pitch;
-const game={prelude:null,watchTime:0,watchIndex:-1,foreground:[],cutaways:[],closeup:0,pulse:0,dogs:[],prizes:[],duct:{active:false,time:0,port:0,x:0,z:0,puff:5,safe:0},storm:{},startedAt:0,elapsed:0,drive:{time:0,speed:0,miles:0,away:0,snap:0},corners:[],sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:0,yaw:0,lx:0,ly:0,lz:0,reach:C.poolAt+C.poolDepth,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
+const game={shelterPose:0,prelude:null,watchTime:0,watchIndex:-1,foreground:[],cutaways:[],closeup:0,pulse:0,dogs:[],prizes:[],duct:{active:false,time:0,port:0,x:0,z:0,puff:5,safe:0},storm:{},startedAt:0,elapsed:0,drive:{time:0,speed:0,miles:0,away:0,snap:0},corners:[],sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:0,yaw:0,lx:0,ly:0,lz:0,reach:C.poolAt+C.poolDepth,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
 const $=id=>document.getElementById(id),pi=Math.PI,{sin,cos,abs,min,max}=Math;
 const floors=[
  {name:'RATHAUS',tile:0x485680,light:0x8795ba,rug:0x983969,panel:0x138e8a,ink:0x143348,sign:'#173949'},
@@ -645,258 +650,249 @@ function makeTorchBlocks(floor){
  return list
 }
 const torchLayouts=[0,1,2].map(makeTorchBlocks);
-const torchCapacity=Math.max(...torchLayouts.map(a=>a.length));
 function torchBlocks(floor){return torchLayouts[floor]}
-// Upload only the silhouettes in reach of each lamp. Negative width
-// encodes a round wall column. The four freestanding posts use posts[].
-function packTorchBlocks(packed,offset,guard,floor){
- let count=0;
- const reach=guard.reach+(floor===2?C.wedgeMargin:C.lightTail);
- for(const b of torchBlocks(floor)){
-  const dx=b.x-guard.lx,dz=b.z-guard.lz;
-  const x=Math.abs(dx)-b.hx,z=Math.abs(dz)-b.hz;
-  if(x>reach||z>reach)continue;
-  if(b.r?dx*dx+dz*dz<=b.r*b.r:x<=0&&z<=0)continue;
-  if(dx*guard.ax+dz*guard.az < -b.hx*Math.abs(guard.ax)-b.hz*Math.abs(guard.az))continue;
-  packed[offset+count++].set(b.x,b.z,b.r?-b.r:b.hx,b.hz)
- }
- return count
+// Dust only becomes visible where the lamp reaches it. The two depth maps
+// also cut the shafts in the air between the camera and the nearest surface.
+
+// Match the direction printed in the window light on the archive tiles.
+// Use the animated joints to cast the cap, torch, sleeves and boots onto
+// the nearest floor pixel without another shadow-map pass.
+const windowSlope=new T.Vector2(-1.54,.59);
+function windowJoint(out,o,x,y,z,second){
+ const e=o.matrixWorld.elements,h=e[1]*x+e[5]*y+e[9]*z+e[13];
+ const px=e[0]*x+e[4]*y+e[8]*z+e[12]+windowSlope.x*h;
+ const pz=e[2]*x+e[6]*y+e[10]*z+e[14]+windowSlope.y*h;
+ if(second){out.z=px;out.w=pz}else{out.x=px;out.y=pz}
 }
+function windowShadows(u){
+ const shape=u.windowFigure.value;
+ for(let i=0;i<2;i++){
+  const a=game.guards[game.floor*2+i],b=i*8;
+  shape[b].set(a.root.visible?a.x:999,a.z,0,0);
+  windowJoint(shape[b],a.body,0,2,.0,true);
+  windowJoint(shape[b+1],a.body,0,.9,0,false);
+  windowJoint(shape[b+1],a.body,0,1.36,0,true);
+  windowJoint(shape[b+2],a.body,0,2.56,-.04,false);
+  windowJoint(shape[b+2],a.body,0,2.34,.26,true);
+  for(let j=0;j<2;j++){
+   const leg=a.legs[j],arm=a.arms[j],k=b+3+2*j;
+   windowJoint(shape[k],leg,0,0,0,false);
+   windowJoint(shape[k],leg,0,-.55,.08,true);
+   windowJoint(shape[k+1],arm,0,-.03,0,false);
+   windowJoint(shape[k+1],arm,0,-.65,0,true);
+  }
+  windowJoint(shape[b+7],a.arms[1],0,-.64,0,false);
+  windowJoint(shape[b+7],a.arms[1],0,-1.34,0,true)
+ }
+ for(let i=0;i<4;i++){
+  const desk=game.desks[4*game.floor+i];
+  const side=game.floor===1?Math.sign(desk.x):-1;
+  u.windowDesk.value[i].set(desk.root.visible?desk.x:999,desk.z,side*1.11,-.22)
+ }
+}
+const patrolShadowsGLSL=`
+   uniform vec4 windowFigure[16],windowDesk[4];
+   uniform vec2 windowSlope;
+   float shadowLimb(vec2 p,vec4 span,float r){
+    vec2 ab=span.zw-span.xy,ap=p-span.xy;
+    float u=clamp(dot(ab,ap)/max(.0001,dot(ab,ab)),0.,1.);
+    return length(ap-u*ab)-r;
+   }
+   float shadowBox(vec2 p,vec2 size){
+    vec2 d=abs(p)-size;
+    return max(d.x,d.y);
+   }
+   void shadeMoon(vec3 world){
+    if(world.y<-.08||world.y>.27)return;
+    vec2 p=world.xz+windowSlope*world.y;
+    float d=100.;
+    for(int k=0;k<16;k+=8){
+     vec4 body=windowFigure[k];
+     if(any(greaterThan(abs(p-body.xy+vec2(2.,-.8)),vec2(4.,3.))))continue;
+     vec4 crown=windowFigure[k+2];
+     d=min(d,shadowLimb(p,windowFigure[k+1],.54));
+     // Keep the brim distinct from the face even at a grazing angle.
+     vec2 axis=normalize(windowSlope),side=vec2(-axis.y,axis.x);
+     mat2 local=mat2(axis.x,side.x,axis.y,side.y);
+     vec2 face=local*(p-body.zw),cap=local*(p-crown.xy);
+     d=min(d,(length(face/vec2(.95,.604))-1.)*.604);
+     d=min(d,length(vec2(face.x,abs(face.y)-.61))-.138);
+     d=min(d,(length(cap/vec2(.88,.77))-1.)*.77);
+     vec2 brim=local*(p-crown.zw);
+     d=min(d,shadowBox(brim,vec2(.12,.87))-.05);
+     d=min(d,length(brim-vec2(.09,.0))-.66);
+     for(int j=3;j<=5;j+=2){
+      vec4 leg=windowFigure[k+j];
+      d=min(d,shadowLimb(p,leg,.195));
+      d=min(d,length(p-leg.zw)-.30);
+      vec4 arm=windowFigure[k+j+1];
+      d=min(d,shadowLimb(p,arm,.223));
+      d=min(d,length(p-arm.xy)-.255);
+      d=min(d,length(p-arm.zw)-.24);
+     }
+     vec4 torch=windowFigure[k+7];
+     d=min(d,shadowLimb(p,torch,.16));
+     d=min(d,length(p-torch.zw)-.31);
+    }
+    for(int i=0;i<4;i++){
+     vec4 desk=windowDesk[i];
+     vec2 delta=p-desk.xy;
+     if(any(greaterThan(abs(delta+vec2(2.6,-.64)),vec2(4.5,2.4))))continue;
+     vec2 top=delta-windowSlope*1.64;
+     d=min(d,shadowBox(top,vec2(1.52,.84)));
+     for(int k=-1;k<=1;k+=2){
+      vec2 r=delta-vec2(float(k)*.99,0.);
+      vec2 h=(r+vec2(.4,-.7))/windowSlope;
+      vec2 g=(r-vec2(.4,-.7))/windowSlope;
+      d=min(d,max(.22,max(h.x,h.y))-min(1.54,min(g.x,g.y)));
+     }
+     vec2 base=desk.zw+windowSlope*1.64,hood=desk.zw+windowSlope*2.9;
+     d=min(d,shadowLimb(delta,vec4(base,hood),.065));
+     d=min(d,shadowBox(delta-hood,vec2(.61,.35)));
+    }
+    float visibility=(1.-smoothstep(-.032,.032,d))*(1.-smoothstep(.15,.27,world.y));
+    gl_FragColor.rgb*=mix(vec3(1.),vec3(.20,.24,.38),visibility);
+   }
+   // Coverage, rim and centre of the brightest patrol footprint.
+   // Keep the longer shadow throw independent of the visible search area.
+   vec3 footprint=vec3(0.);
+   float ground=0.,paperValue=0.;
+   void readFloor(vec3 world){
+    // Include the raised, flexing planks. Reject upright faces and shoes.
+    vec3 n=cross(dFdx(world),dFdy(world));
+    if(world.y<-.06||world.y>.32||n.y*n.y<.76*dot(n,n))return;
+    ground=1.-smoothstep(.306,.32,world.y);
+    paperValue=dot(gl_FragColor.rgb,vec3(.31,.53,.16));
+   }
+   void floorLight(float t,float d2,float aperture,float radius,float lit){
+    if(ground<=0.||lit<=0.)return;
+    float width=aperture*t;
+    float lateral=sqrt(max(0.,d2-t*t));
+    float limit=radius-${C.lightTail};
+    float inside=min(width-lateral,limit-sqrt(d2));
+    float cover=smoothstep(0.,.035,inside)*lit*ground;
+    if(cover<=footprint.x)return;
+    float border=1.-smoothstep(.055,.105,inside);
+    float core=1.-smoothstep(0.,1.,lateral/width);
+    footprint=vec3(cover,border,core);
+   }
+   void printFloorLight(){
+    if(footprint.x<=0.)return;
+    // Compress highlights in linear space so ACES preserves the yellow
+    // on bright boards and where two beams overlap. Keep the floor grain.
+    vec3 base=gl_FragColor.rgb;
+    float grain=paperValue/(.075+paperValue);
+    float glow=base.r/(.85+base.r);
+    vec3 yellow=vec3(1.49,.78,.012)*(.43+.25*footprint.z+.46*grain+.23*glow);
+    vec3 butter=mix(yellow,vec3(2.18,1.48,.28),footprint.y);
+    gl_FragColor.rgb=mix(base,butter+.064*base/(1.+base),footprint.x);
+   }
+   // Match both projected lights on the unlit paper and on PBR receivers.
+   // Bias the depth compare towards the lens in perspective units.
+   void shadePatrol(vec3 world,vec3 lens,vec3 aim,float aperture,float radius,
+                    float strength,mat4 projection,highp sampler2DShadow depths){
+    if(strength<=0.)return;
+    vec3 delta=world-lens;
+    float t=dot(delta,aim),d2=dot(delta,delta);
+    if(t<.09||d2>=radius*radius)return;
+    float r2=max(0.,d2-t*t)/(aperture*aperture*t*t);
+    if(r2>=1.)return;
+    vec4 clip=projection*vec4(world,1.);
+    vec3 uvz=clip.xyz/clip.w;
+    uvz.z-=.00005+.0012/(t*t);
+    float visible=texture(depths,uvz);
+    floorLight(t,d2,aperture,radius,visible*strength);
+    float envelope=(1.-smoothstep(.35,1.,r2))*(1.-smoothstep(.23,1.,d2/(radius*radius)));
+    float shade=(1.-visible)*envelope*min(1.,strength*1.9);
+    vec3 base=gl_FragColor.rgb;
+    float highlight=smoothstep(.33,1.7,max(base.r,base.g));
+    gl_FragColor.rgb*=mix(vec3(1.),vec3(.105,.14,.29),shade*(1.-highlight));
+    float incident=envelope*visible*strength*(.32+.68*exp2(-3.2*r2));
+    float floorBounce=1.-smoothstep(.13,.5,abs(world.y));
+    gl_FragColor.rgb+=tintMist*incident*(.19+.57*floorBounce)/(1.+d2*.025);
+   }
+`;
 class TorchMist extends ShaderPass{
  constructor(){
+  const optics=`
+   uniform sampler2D sceneZ;
+   uniform highp sampler2DShadow lightZ,otherZ;
+   uniform mat4 toLamp,toOther;
+   uniform vec3 eye,source,axis,otherSource,otherAxis;
+   uniform float cone,reach,power,otherCone,otherReach,otherPower;
+   uniform float dustTime,haze;
+   uniform vec3 tintMist;
+  `;
   super({uniforms:{
-   headPool:{value:new T.Vector4()},
-   cone:{value:Math.tan(C.torchAngle)},
-   // Two live lenses, each with its own heading, cutoff and warning state.
-   lenses:{value:[new T.Vector4(),new T.Vector4()]},
-   limits:{value:[new T.Vector4(),new T.Vector4()]},
-   solids:{value:Array.from({length:2*torchCapacity},()=>new T.Vector4())},
-   counts:{value:new T.Vector2()},archiveLens:{value:new T.Vector2()},
-   posts:{value:Array.from({length:4},()=>new T.Vector2())},
-   screens:{value:[new T.Vector2(),new T.Vector2()]},
-   margin:{value:C.wedgeMargin},trim:{value:new T.Vector4(C.alleyEdge,C.postRadius,C.wallPostRadius,C.wedgeRim)},
-   tDiffuse:{value:null},sceneZ:{value:null},lightZ:{value:null},fromClip:{value:new T.Matrix4()},toLamp:{value:new T.Matrix4()},eye:{value:new T.Vector3()},source:{value:new T.Vector3()},axis:{value:new T.Vector3()},reach:{value:0},power:{value:0},steps:{value:24}},
+   tDiffuse:{value:null},sceneZ:{value:null},lightZ:{value:null},otherZ:{value:null},
+   fromClip:{value:new T.Matrix4()},toLamp:{value:new T.Matrix4()},toOther:{value:new T.Matrix4()},
+   headPool:{value:new T.Vector4()},eye:{value:new T.Vector3()},
+   source:{value:new T.Vector3()},axis:{value:new T.Vector3()},
+   otherSource:{value:new T.Vector3()},otherAxis:{value:new T.Vector3()},
+   cone:{value:0},reach:{value:0},power:{value:0},otherCone:{value:0},otherReach:{value:0},otherPower:{value:0},
+   steps:{value:20},dustTime:{value:0},haze:{value:0},tintMist:{value:new T.Vector3(1.,.715,.376)}
+  },
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`
    varying vec2 v;
-   uniform sampler2D tDiffuse,sceneZ;
-   uniform highp sampler2DShadow lightZ;
-   uniform mat4 fromClip,toLamp;
-   uniform vec3 eye,source,axis;
-   uniform float reach,power;
-   uniform int steps;
-   uniform float cone,margin;
-   uniform vec4 lenses[2],limits[2],trim;
+   uniform sampler2D tDiffuse;
+   uniform mat4 fromClip;
    uniform vec4 headPool;
-   uniform vec2 posts[4],screens[2],counts,archiveLens;
-   uniform vec4 solids[${2*torchCapacity}];
-   ${deskGLSL}
-   // Project the patrol's horizontal field of view onto the real floor depth.
-   // Test the same line segments as inPillarShadow, including the alley gaps.
-   bool postCuts(vec2 p,vec2 origin,vec2 delta,float d2,float radius){
-    vec2 gap=p-origin;
-    if(dot(gap,gap)<=radius*radius)return false;
-    gap-=delta*clamp(dot(gap,delta)/d2,0.,1.);
-    return dot(gap,gap)<radius*radius;
-   }
-   bool furnitureCuts(vec2 origin,vec2 delta,float d2,int base,int count){
-    for(int j=0;j<4;j++)if(postCuts(posts[j],origin,delta,d2,trim.y))return true;
-    // Segment/rectangle separating axes: X, Z and the ray normal.
-    // No division, including for rays parallel to a cabinet side.
-    vec2 halfRay=.5*delta,span=abs(halfRay);
-    for(int j=0;j<count;j++){
-     vec4 b=solids[base+j];
-     if(b.z<0.){
-      if(postCuts(b.xy,origin,delta,d2,b.w))return true;
-     }else{
-      vec2 gap=b.xy-origin;
-      if(any(greaterThan(abs(gap-halfRay),b.zw+span)))continue;
-      if(abs(gap.x*delta.y-gap.y*delta.x)<=dot(b.zw,abs(delta.yx)))return true;
-     }
-    }
-    return false;
-   }
-      // In the archive the lamp swings behind the shoulder. Project the first
-   // fold of the same amber wedge from the actual lens down to the floor.
-   // Intersect the eye ray with that inclined sheet, then use the usual
-   // furniture masks and floor colour for both the sheet and its continuation.
-   vec2 archivePool(vec2 tile,float height,vec4 lens,float h){
-    vec2 ray=(eye.xz-tile)/eye.y;
-    float run=dot(tile-lens.xy,lens.zw);
-    float slope=h/2.85;
-    float lift=max(0.,(h-run*slope)/max(.15,1.+slope*dot(ray,lens.zw)));
-    if(height>max(.52,lift+.035))return lens.xy;
-    return tile+ray*lift;
-   }
-   vec3 floorWedge(vec2 tile,vec4 lens,vec4 stop,float pixel,int base,int count,inout float occlusion){
-    vec2 delta=tile-lens.xy;
-    float d2=dot(delta,delta),along=dot(delta,lens.zw);
-    // Include the coat's horizontal sweep. Round the two outside corners
-    // around the finite beam instead of stretching the light to the wall.
-    bool hall=stop.z>=-120.;
-    float radius=stop.x+margin;
-    float lengthLimit=stop.z< -120.?radius:stop.x+${C.lightTail.toFixed(3)};
-    // Broaden only the painted pool, within the existing spill and shadow bounds.
-    if(hall){
-     stop.x*=${C.tileReach.toFixed(3)};
-     stop.y+=${C.tileFlare.toFixed(3)};
-     radius=stop.x+margin;
-    }
-    if(stop.w<=0.||along<=0.||d2>lengthLimit*lengthLimit)return vec3(0.);
-    float across=abs(dot(delta,vec2(-lens.w,lens.z)));
-    vec2 flank=normalize(vec2(1.,stop.y));
-    float foot=dot(vec2(along,across),flank);
-    float side=along*flank.y-across*flank.x;
-    float d=sqrt(d2);
-    float edge=margin+min(side,stop.x-d);
-    if(side<0.&&foot>stop.x)edge=margin-length(vec2(foot-stop.x,side));
-    // Keep a pointed, legible origin directly under the torch.
-    edge=min(edge,along*.91-across*(hall ? .87 : .42));
-    // The true spotlight extends past the painted outline. Stop its
-    // weaker spill too, tapering only at the end of the light's range.
-    float spill=1.;
-    if(edge<=0.){
-     if(d<=radius||side<=0.||stop.w<${C.wedgeGlow.toFixed(3)})return vec3(0.);
-     spill=smoothstep(0.,.24,side)*(1.-smoothstep(radius,lengthLimit,d));
-    }
-    float cut=(trim.x-lens.x)/(abs(delta.x)>.00001?delta.x:.00001);
-    if(cut>=0.&&cut<=1.){
-     float wallZ=lens.y+cut*delta.y;
-     for(int i=0;i<2;i++)if(abs(wallZ-screens[i].x)<=screens[i].y)return vec3(0.);
-    }
-    if(furnitureCuts(lens.xy,delta,d2,base,count)){
-     occlusion=max(occlusion,spill);
-     return vec3(0.);
-    }
-    if(edge<=0.)return vec3(0.);
-    float line=max(trim.w,pixel*1.95)*(hall ? 1.28 : 1.);
-    float rim=1.-smoothstep(line-.45*pixel,line+.55*pixel,edge);
-    float focus=1.-smoothstep(.0,1.,across/(along*stop.y+margin));
-    float t=d/radius;
-    vec3 fill=mix(vec3(1.38,.54,.014),vec3(.95,.265,.003),t)*(.81+.19*focus);
-    if(stop.z< -120.)return stop.w*smoothstep(0.,pixel*.78,edge)*(fill*vec3(.37,.57,.45)+rim*vec3(.98,.80,.095));
-    // Offset the cool floor ink before ACES. Keep a narrow yellow foil edge.
-    vec3 amber=mix(vec3(1.72,.615,-.076),vec3(1.29,.294,-.057),t)*(.84+.16*focus);
-    return stop.w*smoothstep(0.,pixel*.78,edge)*(amber+rim*vec3(1.25,1.32,.102));
-   }
-   void patrolLight(vec3 world){
-    // Use the floor plane at the pixel's ray so raised planks don't
-    // break the straight boundary into little steps.
-    vec3 sight=world-eye;
-    vec2 tile=eye.xz-sight.xz*(eye.y/min(-.001,sight.y));
-    float pixel=clamp(length(fwidth(tile))*.48,.012,.16);
-    bool archive=archiveLens.x>0.;
-    if(world.y>-.06&&world.y<(archive?1.32:.34)&&(world.z< -120.?length(world.xz-vec2(0.,${center.toFixed(3)}))<14.4:abs(world.x)<7.46)){
-     float occlusion=0.;
-     vec2 a=tile,b=tile;
-     if(archive){
-      a=archivePool(tile,world.y,lenses[0],archiveLens.x);
-      b=archivePool(tile,world.y,lenses[1],archiveLens.y);
-     }
-     vec3 leftBeam=floorWedge(a,lenses[0],limits[0],pixel,0,int(counts.x),occlusion);
-     vec3 rightBeam=floorWedge(b,lenses[1],limits[1],pixel,${torchCapacity},int(counts.y),occlusion);
-     if(world.z< -120.){
-      // Keep beams off the open aisle between the two carriages.
-      for(int j=0;j<6;j++){
-       vec2 gap=world.xz-desks[j];
-       if(abs(gap.x)<=${C.shelterWidth*.85}&&abs(gap.y-sign(desks[j].y-(${center.toFixed(3)}))*${C.deskZ+1.35})<=${C.shelterDepth*.35})return;
-      }
-      bool shade=occlusion>0.||deskCuts(mayorXZ,tile);
-      if(leftBeam.r>0.&&deskCuts(lenses[0].xy,tile)){leftBeam=vec3(0.);shade=true;}
-      if(rightBeam.r>0.&&deskCuts(lenses[1].xy,tile)){rightBeam=vec3(0.);shade=true;}
-      if(shade){
-       gl_FragColor.rgb=vec3(.001,.0015,.005)+min(gl_FragColor.rgb*vec3(.16,.18,.27),vec3(.008,.009,.021))+leftBeam+rightBeam;
-       return;
-      }
-     }
-     vec3 pool=leftBeam+rightBeam;
-     if(archive&&world.y>.52)occlusion=0.;
-     // Keep the checkerboard's cool ink under the shadow. Stop here so
-     // neither the halo nor the shaft can paint over a blocked floor pixel.
-     if(occlusion>0.){
-      vec3 ink=vec3(.001,.0015,.005)+min(gl_FragColor.rgb*vec3(.14,.19,.31),vec3(.009,.013,.032));
-      gl_FragColor.rgb=mix(gl_FragColor.rgb,ink,occlusion)+pool;
-      return;
-     }
-     // Keep the spotlight hotspot from bleaching out the amber ink.
-     vec3 base=gl_FragColor.rgb;
-     if(world.z>=-120.&&pool.r>0.){
-      // Keep tile detail but prevent the hotspot and volumetric light bleaching the print.
-      gl_FragColor.rgb=pool+base/(1.+base*5.)*vec3(.92,.84,.21);
-      return;
-     }
-     gl_FragColor.rgb=mix(base,base/(1.+base*2.8),min(1.,pool.r*1.4))+pool;
-    }
-    if(power<=0.)return;
-    vec3 ray=world-eye;
-    float surface=length(ray);
-    ray/=max(surface,.0001);
-    vec3 origin=eye-source;
+   uniform int steps;
+   ${optics}
+   ${patrolShadowsGLSL}
+   float shaft(vec3 ray,float surface,vec3 lens,vec3 aim,float aperture,float radius,
+               float strength,mat4 projection,highp sampler2DShadow depths,float jitter){
+    if(strength<=0.)return 0.;
+    vec3 origin=eye-lens;
     float mid=-dot(origin,ray);
-    float disc=mid*mid-dot(origin,origin)+reach*reach;
-    if(disc<=0.)return;
-    float first=max(0.,mid-sqrt(disc)),last=min(surface,mid+sqrt(disc));
+    float disc=mid*mid-dot(origin,origin)+radius*radius;
+    if(disc<=0.)return 0.;
+    float root=sqrt(disc);
+    float first=max(0.,mid-root),last=min(surface,mid+root);
+    if(first>=last)return 0.;
     // Clip the view ray against the square shadow frustum before sampling.
-    vec4 q=toLamp*vec4(eye,1.),r=toLamp*vec4(ray,0.);
+    vec4 q=projection*vec4(eye,1.),r=projection*vec4(ray,0.);
     vec4 offset=vec4(q.xy,q.ww-q.xy),slope=vec4(r.xy,r.ww-r.xy);
     for(int k=0;k<4;k++){
      float hit=-offset[k]/(abs(slope[k])>.000001?slope[k]:.000001);
      if(slope[k]>0.)first=max(first,hit);else last=min(last,hit);
     }
-    if(first>=last)return;
-    // Deepen the cool ambient light behind real silhouettes. Bias the
-    // receiver toward the lens to protect the cut-paper surface itself.
-    vec3 receiver=world-source;
-    float forward=dot(receiver,axis);
-    float dist=length(receiver);
-    if(forward>.10&&dist<reach){
-     float edge=length(receiver-forward*axis)/(forward*cone);
-     if(edge<1.){
-      vec4 clip=q+surface*r;
-      vec3 uvz=clip.xyz/clip.w;
-      float bias=.00009+.0014/(forward*forward);
-      float blocked=0.;
-      for(int k=0;k<8;k++){
-       float phi=float(k)*2.39996;
-       vec2 tap=vec2(cos(phi),sin(phi))*sqrt(float(k)+.5)*.00055;
-       blocked+=1.-texture(lightZ,vec3(uvz.xy+tap,uvz.z-bias));
-      }
-      float footprint=(1.-smoothstep(.933,1.,edge))*(1.-smoothstep(.53,1.,dist/reach));
-      float shade=blocked*.125*footprint;
-      // The same depth taps cut both the amber bounce and the ink silhouette.
-      float openCone=(1.-blocked*.125)*footprint;
-      float bounce=1.-smoothstep(.12,.55,abs(world.y));
-      gl_FragColor.rgb+=vec3(1.,.415,.046)*openCone*bounce*power*.16;
-      gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.14,.17,.28)+vec3(.001,.001,.006),shade);
-     }
-    }
+    if(first>=last)return 0.;
     float ds=(last-first)/float(steps);
-    float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     float t=first+jitter*ds,scatter=0.;
-    for(int j=0;j<32;j++){
+    // Angular streaks remain attached to the reflector as the wrist turns.
+    vec3 across=normalize(vec3(aim.z,0.,-aim.x));
+    float sweep=dustTime*.17;
+    for(int j=0;j<28;j++){
      if(j>=steps)break;
      vec3 p=origin+t*ray;
-     float along=dot(p,axis);
-     float radial=length(p-axis*along)/max(.001,cone*along);
-     if(along>.08&&radial<1.){
+     float along=dot(p,aim);
+     float width=aperture*along;
+     float radial2=max(0.,dot(p,p)-along*along)/max(.00001,width*width);
+     if(along>.08&&radial2<1.){
       vec4 clip=q+t*r;
       vec3 uvz=clip.xyz/clip.w;
-      float visible=texture(lightZ,vec3(uvz.xy,uvz.z-.000045));
-      float profile=(.39+.61*exp(-4.*radial*radial))*(1.-smoothstep(.927,1.,radial));
-      float veil=(1.-smoothstep(.42,1.,length(p)/reach))/(.62+.095*along*along);
-      scatter+=visible*profile*veil;
+      float visible=texture(depths,vec3(uvz.xy,uvz.z-.00004));
+      float u=dot(p,across)/width;
+      float fan=.85+.20*sin(24.*u+sweep)+.109*sin(57.*u-sweep);
+      float profile=(.26+.74*exp2(-4.3*radial2))*(1.-smoothstep(.31,1.,radial2));
+      float falloff=(1.-smoothstep(.20,.91,dot(p,p)/(radius*radius)))/(.66+.075*along*along);
+      scatter+=visible*profile*falloff*fan;
      }
      t+=ds;
     }
-    gl_FragColor.rgb+=vec3(1.,.442,.067)*scatter*ds*power;
+    return scatter*ds*strength;
    }
    void main(){
     gl_FragColor=texture2D(tDiffuse,v);
     vec4 farPoint=fromClip*vec4(v*2.-1.,texture2D(sceneZ,v).r*2.-1.,1.);
     vec3 world=farPoint.xyz/farPoint.w;
-    patrolLight(world);
-     // Print the headlamp after the patrol shadows, only on the floor.
-    // Let the bright, hard edges of the guards' beams retain their colour.
+    shadeMoon(world);
+    readFloor(world);
+    shadePatrol(world,source,axis,cone,reach,power,toLamp,lightZ);
+    shadePatrol(world,otherSource,otherAxis,otherCone,otherReach,otherPower,toOther,otherZ);
+    // Retain the dentist's small reflected spot on the floor.
     if(world.y>-.06&&world.y<.24&&headPool.x<100.){
      vec2 offset=world.xz-headPool.xy;
      vec2 axes=vec2(dot(offset,vec2(headPool.w,-headPool.z)),dot(offset,headPool.zw));
@@ -905,47 +901,118 @@ class TorchMist extends ShaderPass{
      float glow=falloff*falloff*(1.-smoothstep(.20,.68,gl_FragColor.r));
      gl_FragColor.rgb+=mix(vec3(.25,.088,.009),vec3(.50,.28,.066),falloff)*glow;
     }
+    vec3 ray=world-eye;
+    float surface=length(ray);
+    ray/=max(surface,.0001);
+    float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    float light=shaft(ray,surface,source,axis,cone,reach,power,toLamp,lightZ,jitter);
+    light+=shaft(ray,surface,otherSource,otherAxis,otherCone,otherReach,otherPower,toOther,otherZ,jitter);
+    gl_FragColor.rgb+=tintMist*(light*haze)/(1.+.23*light*haze);
+    printFloorLight();
    }`});
-  this.uniforms.desks=deskCenters;this.uniforms.mayorXZ=mayorLens;
-  this.material.depthTest=false;this.material.depthWrite=false
+  this.uniforms.windowFigure={value:Array.from({length:16},()=>new T.Vector4())};
+  this.uniforms.windowDesk={value:Array.from({length:4},()=>new T.Vector4())};
+  this.uniforms.windowSlope={value:windowSlope};
+  this.material.depthTest=false;this.material.depthWrite=false;
+  this.motes=this.makeDust(optics);
+ }
+ // World-space motes drift independently of the guards. The periodic box
+ // moves with the lens only at its unlit edges, away from the visible cone.
+ makeDust(optics){
+  const count=11520,coords=new Float32Array(count*3);
+  let seed=38127;
+  for(let i=0;i<coords.length;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   coords[i]=seed/4294967296;
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(coords,3));
+  const mat=new T.ShaderMaterial({
+   uniforms:this.uniforms,depthTest:false,depthWrite:false,transparent:true,blending:T.AdditiveBlending,
+   vertexShader:`
+    ${optics}
+    varying float energy;
+    void main(){
+     bool second=gl_VertexID>=${count/2};
+     vec3 lens=second?otherSource:source,heading=second?otherAxis:axis;
+     float radius=second?otherReach:reach,angle=second?otherCone:cone;
+     float strength=second?otherPower:power;
+     float phase=position.x*237.+position.y*53.;
+     vec3 span=vec3(19.,5.,19.),mid=lens+heading*(radius*.38);
+     mid.y=2.5;
+     vec3 offset=vec3(.16*sin(phase+dustTime*.73),-.082*dustTime,.20*cos(phase+dustTime*.54));
+     vec3 p=mid+span*(fract(position+(offset-mid)/span+.5)-.5);
+     if(strength<=0.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;energy=0.;return;}
+     vec3 rel=p-lens;
+     float forward=dot(rel,heading),d2=dot(rel,rel);
+     float radial2=max(0.,d2-forward*forward)/max(.0001,forward*forward*angle*angle);
+     gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;energy=0.;
+     if(forward<.12||radial2>1.||d2>radius*radius)return;
+     vec4 clip=second?toOther*vec4(p,1.):toLamp*vec4(p,1.);
+     vec3 uvz=clip.xyz/clip.w;uvz.z-=.00004;
+     float lit=second?texture(otherZ,uvz):texture(lightZ,uvz);
+     if(lit<=0.)return;
+     float size=fract(phase*143.2);
+     vec4 view=viewMatrix*vec4(p,1.);
+     gl_Position=projectionMatrix*view;
+     float viewScale=float(textureSize(sceneZ,0).y)*projectionMatrix[1][1]/max(.1,-view.z);
+     gl_PointSize=clamp(viewScale*(.014+.025*size),2.45,6.);
+     energy=lit*strength*(1.-smoothstep(.42,1.,radial2))*(1.-smoothstep(.16,.76,d2/(radius*radius)));
+     energy*= (.45+.55*size)*(.70+.30*sin(phase+2.*dustTime));
+    }`,
+   fragmentShader:`
+    uniform sampler2D sceneZ;
+    uniform vec3 tintMist;
+    varying float energy;
+    void main(){
+     if(gl_FragCoord.z>=texelFetch(sceneZ,ivec2(gl_FragCoord.xy),0).r)discard;
+     vec2 q=gl_PointCoord*2.-1.;
+     float d=dot(q,q);
+     float glow=.34*(1.-smoothstep(0.,1.,d))+.94*(1.-smoothstep(.02,.36,d));
+     gl_FragColor=vec4(mix(tintMist,vec3(1.),.41)*2.25,glow*energy);
+    }`
+  });
+  const motes=new T.Points(geo,mat);
+  motes.frustumCulled=false;
+  return motes;
  }
  render(renderer,write,read,dt,mask){
   const u=this.uniforms;
-  const first=game.floor*2;
-  for(let j=0;j<2;j++){
-   const a=game.guards[first+j],wall=game.screens[game.floor][j];
-   u.counts.value.setComponent(j,packTorchBlocks(u.solids.value,j*torchCapacity,a,game.floor));
-   u.archiveLens.value.setComponent(j,game.floor===1?a.ly:0);
-   const horizontal=Math.hypot(a.ax,a.az)||1;
-   u.lenses.value[j].set(a.lx,a.lz,a.ax/horizontal,a.az/horizontal);
-   // Show the new direction as the guard turns, before spotting resumes.
-   const glow=a.warning ? .54*(1-T.MathUtils.smoothstep(a.warning,0,C.wedgePreview)):1;
-   u.limits.value[j].set(a.reach,Math.tan(a.angle),a.bay,(game.floor===2?glow:Math.max(game.floor===1 ? .67 : C.tilePreview,glow))*C.wedgeGlow);
-   u.screens.value[j].set(wall.z,wall.half+.12)
-  }
-  for(let j=0;j<4;j++){
-   const p=game.pillars[first*2+j];
-   u.posts.value[j].set(p.x,p.z)
-  }
-  // The scene pass has already posed the head. Follow the actual lens yaw.
+  capturePatrolDepth(renderer);
+  windowShadows(u);
   const pool=u.headPool.value;
   if(game.phase==='playing'&&doc.root.visible&&!game.fern&&!game.duct.active&&!game.ride){
    const m=doc.head.matrixWorld.elements,span=Math.hypot(m[8],m[10])||1;
    const dx=m[8]/span,dz=m[10]/span;
-   // When looking away from the camera, reach just past the cap's silhouette.
    const away=max(0,(m[12]-camera.position.x)*dx+(m[14]-camera.position.z)*dz);
    const distance=1.46+2.4*T.MathUtils.smoothstep(away,5,13);
-   pool.set(m[12]+distance*dx,m[14]+distance*dz,dx,dz)
+   pool.set(m[12]+distance*dx,m[14]+distance*dz,dx,dz);
   }else pool.set(1000,1000,0,0);
-  u.sceneZ.value=read.depthTexture;u.lightZ.value=lamp.shadow.map.depthTexture;
+  u.sceneZ.value=read.depthTexture;
   u.fromClip.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
-  u.toLamp.value.copy(lamp.shadow.matrix);
-  u.eye.value.copy(camera.position);u.source.value.copy(lamp.position);
+  u.eye.value.copy(camera.position);
+  u.lightZ.value=lamp.shadow.map.depthTexture;
+  // The far target is unallocated until the second patrol comes into view.
+  // Even a disabled sampler must reference a complete comparison texture.
+  u.otherZ.value=distant.intensity>0 ? farDepth : u.lightZ.value;
+  u.toLamp.value.copy(lamp.shadow.matrix);u.toOther.value.copy(distant.shadow.matrix);
+  u.source.value.copy(lamp.position);u.otherSource.value.copy(distant.position);
   u.axis.value.subVectors(lamp.target.position,lamp.position).normalize();
-  u.cone.value=Math.tan(lamp.angle);u.reach.value=lamp.distance;u.power.value=C.beamHaze*lamp.intensity/C.torchPower*(game.floor===2?C.vaultHaze:1);u.steps.value=game.low?(game.floor===2?8:12):game.floor===2||game.closeup>.01?20:32;
-  super.render(renderer,write,read,dt,mask)
+  u.otherAxis.value.subVectors(distant.target.position,distant.position).normalize();
+  u.cone.value=Math.tan(lamp.angle);u.otherCone.value=Math.tan(distant.angle);
+  u.reach.value=lamp.distance;u.otherReach.value=distant.distance;
+  u.power.value=lamp.intensity/C.torchPower;u.otherPower.value=distant.intensity/C.torchPower;
+  u.steps.value=game.low?10:(game.floor===2?15:20);
+  u.dustTime.value=game.clock;
+  u.haze.value=C.beamHaze*(game.floor===2?1.12:1.);
+  super.render(renderer,write,read,dt,mask);
+  const clear=renderer.autoClear;
+  renderer.autoClear=false;
+  renderer.render(this.motes,camera);
+  renderer.autoClear=clear;
  }
 }
+
 for(const target of [composer.renderTarget1,composer.renderTarget2])target.depthTexture=new T.DepthTexture(target.width,target.height,T.UnsignedIntType);
 composer.addPass(new RenderPass(scene,camera));composer.addPass(new TorchMist());
 composer.addPass(bloom);composer.addPass(edge);composer.addPass(new OutputPass());
@@ -997,11 +1064,34 @@ leaves.onBeforeCompile=shader=>{
 };
 
 function tint(p,m){p.traverse(o=>{if(o.material===stock)o.material=m})}
-const rim=new T.PointLight(0xa2bdff,10.4,5.75,2),lamp=new T.SpotLight(0xffad43,C.torchPower,12,C.torchAngle,.065,1.28);
+const rim=new T.PointLight(0xa2bdff,10.4,5.75,2),lamp=new T.SpotLight(C.torchColor,C.torchPower,12,C.torchAngle,C.torchSoftness,1.28);
 lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);
 lamp.shadow.camera.near=.08;lamp.shadow.bias=-.000045;lamp.shadow.normalBias=.009;lamp.shadow.radius=.92;
-const distant=new T.SpotLight(0xffad43,0,12,C.torchAngle,.065,1.28);
-scene.add(distant,distant.target);
+const distant=new T.SpotLight(C.torchColor,0,12,C.torchAngle,C.torchSoftness,1.28);
+// Only the primary torch is a shadow-casting light in the scene.
+// For the second shaft, capture just the depth of the visible casters.
+// This also gives unlit cardboard the same hard silhouette at both lenses.
+const patrolDepth=new T.MeshDepthMaterial({side:T.BackSide,colorWrite:false});
+const depthPass=distant.shadow;
+depthPass.camera.near=.08;depthPass.camera.layers.set(7);
+depthPass.mapSize.set(640,640);
+depthPass.map=new T.WebGLRenderTarget(640,640,{depthTexture:new T.DepthTexture(640,640,T.UnsignedIntType)});
+const farDepth=depthPass.map.depthTexture;
+farDepth.compareFunction=T.LessEqualCompare;
+farDepth.minFilter=farDepth.magFilter=T.LinearFilter;
+function capturePatrolDepth(renderer){
+ if(distant.intensity<=0)return;
+ distant.updateMatrixWorld();distant.target.updateMatrixWorld();
+ depthPass.updateMatrices(distant);
+ const previous=renderer.getRenderTarget(),material=scene.overrideMaterial,clear=renderer.autoClear;
+ scene.overrideMaterial=patrolDepth;
+ renderer.setRenderTarget(depthPass.map);
+ renderer.autoClear=true;
+ renderer.render(scene,depthPass.camera);
+ renderer.setRenderTarget(previous);
+ scene.overrideMaterial=material;
+ renderer.autoClear=clear;
+}
 scene.add(rim,lamp,lamp.target);
 function batch(p){let list=[];p.updateWorldMatrix(true,true);const inv=p.matrixWorld.clone().invert();let remove=[];
 p.traverse(o=>{if(!o.isMesh||o.userData.separate||o.material.map!==grain||o.material===stock||o.material===leaves)return;let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));let a=new Float32Array(g.attributes.position.count*3);for(let i=0;i<a.length;i+=3)o.material.color.toArray(a,i);g.setAttribute('color',new T.BufferAttribute(a,3));list.push(g);remove.push(o)});
@@ -1043,7 +1133,7 @@ for(const side of [-1,1]){
 }
 cant(p,px?Math.sign(px)*.105:.115,px?(pz===1?-.28:.26):.13);for(let j=0;j<3;j++){box(p,j===1?cream:kraft,x,.16+j*.29,z,1.68-j*.2,.3,1.68-j*.2,.04);box(p,j===1?gold:cream,x,6.32-j*.22,z,1.8-j*.2,.23,1.8-j*.2,.035)}
 drum(p,cream,x,3.3,z,.52,5.1,.64);for(let j=0;j<12;j++){let a=j*pi/6;drum(p,0xe8c08a,x+.56*cos(a),3.35,z+.56*sin(a),.068,4.8,.11,6)}
- sightPiece(p,flatInk)
+ sightPiece(p,flatInk,C.stoneAlpha,px===6.8&&pz===1&&parent===bays[2])
 }
 // Open gallery. Local X runs along the wall and positive Z faces the hall.
 const departmentArches=[],bays=[];
@@ -1102,7 +1192,7 @@ for(let k=0;k<4;k++){
  box(frame,gold,0,5.87,.49,.43,.53,.13,.03);
  for(const k of [-1,1])box(frame,gold,k*2.59,3.53,.39,.59,.16,.32,.03);
  if(rear)archiveWindow(frame,trim);
- sightPiece(frame,rear?archiveEdgeInk:flatInk);
+ sightPiece(frame,rear?archiveEdgeInk:flatInk,C.stoneAlpha,side>0&&z===0&&p===bays[2]);
 }
 // Cut-paper stage props. The eyelets, wires and shapes share a ceiling pivot.
 const nightInk=new T.MeshBasicMaterial({vertexColors:true,map:grain,fog:false});
@@ -1357,6 +1447,89 @@ function rolledGold(){
   for(let i=0;i<256;i+=3){c.fillStyle='#62280419';c.fillRect(0,i,256,1)}
  });
 }
+// A second ink pass on the existing archive floor atlas. The two leaves
+// of the open grille cast diverging shadows from the lamp inside the vault.
+function printVaultLight(c,w,h){
+ const frame=c.getImageData(0,0,w,h), ink=frame.data;
+ const arch=C.archiveVault,ca=cos(arch.yaw),sa=-sin(arch.yaw),smooth=T.MathUtils.smoothstep;
+ for(let j=0;j<h;j++){
+  const dz=(j+.5)*48/h-44-arch.z;
+  if(dz< -4.4||dz>8.3)continue;
+  for(let i=w/2;i<w;i++){
+   const dx=(i+.5)*16/w-8-arch.x;
+   const z=-sa*dx+ca*dz, x=abs(ca*dx+sa*dz);
+   if(z< -1.3||z>6.9||x>4.90)continue;
+   const span=1.90+.26*z;
+   const a=x/span;
+   const end=3.54+2.72*Math.sqrt(max(0,1-a*a));
+   const edge=.035+.018*max(z,0);
+   const area=(1-smooth(a,1-edge,1+edge))*(1-smooth(z,end-.28,end+.28));
+   let bars=1;
+   if(area>0&&a>.50){
+    // Project the four bars and edge rails of each open leaf
+    // through the opening, with a broader penumbra far from the sill.
+    for(let k=0;k<=5;k++){
+     const right=ca*dx+sa*dz>0;
+     const barZ=(right?1.82:-1.24)*k/5,barX=1.9-(right?.54:.84)*k/5;
+     const magnify=(7.31+z)/(7.31+barZ);
+     if(z<barZ)continue;
+     const offset=abs(x-barX*magnify);
+     const blur=.015+.013*max(0,z-barZ),radius=(k===5?.067:.034)*magnify;
+     bars*=.12+.88*smooth(offset,radius-blur,radius+blur)
+    }
+   }
+   const spill=.17*Math.exp(-.23*x*x-.115*z*z);
+   const glow=area*bars*(1-.89*smooth(z,-.3,6.90))*(1-.13*a*a);
+   // The existing case cuts a shadow from the far edge of the light.
+   const corner=arch.x-C.xs[2]-1.37;
+   const shade=smooth(-dx,corner-.14,corner+.17)*
+               (1-smooth(dz+dx*(-3.71-arch.z)/corner,-.22,.22));
+   const value=min(1,(glow+spill)*smooth(z,-1.3,-.56))*(1-.94*shade);
+   const p=(j*w+i)*4;
+   ink[p+1]=Math.round(255*value);ink[p+2]=0
+  }
+ }
+ c.putImageData(frame,0,0)
+}
+
+// Paper dust caught in the light. The existing clock drives the whole draw.
+function archiveVaultDust(root){
+ const xyz=[];
+ for(let i=0;i<38;i++){
+  const depth=.12+((i*17)%39)*.106;
+  const u=sin(9.71*i+.46);
+  xyz.push((1.17+.092*depth)*u,.21+((i*23)%37)*(.081-.012*depth),depth)
+ }
+ const dust=new T.BufferGeometry();
+ dust.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+ const foil=new T.ShaderMaterial({
+  uniforms:{time:fernTime},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`
+   uniform float time;
+   varying float shine;
+   void main(){
+    vec3 p=position;
+    float phase=p.z*12.23+p.y*6.41;
+    p.x+=.12*sin(.62*time+phase);
+    p.y+=.17*cos(.79*time+phase);
+    p.z+=.14*sin(.48*time+phase);
+    vec4 eye=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*eye;
+    float pulse=.5+.5*cos(time*1.84+phase);
+    shine=(.16+.62*pulse*pulse)*(1.-.14*p.z);
+    gl_PointSize=clamp((19.+23.*pulse)*projectionMatrix[1][1]/max(.5,-eye.z),1.,9.);
+   }`,
+  fragmentShader:`
+   varying float shine;
+   void main(){
+    vec2 d=abs(gl_PointCoord-.5)*2.;
+    float mote=1.-smoothstep(.18,1.,d.x+d.y);
+    gl_FragColor=vec4(1.7,.98,.30,mote*shine);
+   }`
+ });
+ root.add(new T.Points(dust,foil))
+}
+
 // Indigo window light and contact shadows, underneath the moving patrol beams.
 function archiveFloor(){
  // One print shared by both bays, the runner and the flexible boards.
@@ -1400,7 +1573,8 @@ function archiveFloor(){
   for(const s of [0,1]){
    edge.addColorStop(s,'#050505fc');edge.addColorStop(.18+s*.64,'#05050500')
   }
-  c.fillStyle=edge;c.fillRect(-8,-44,16,48)
+  c.fillStyle=edge;c.fillRect(-8,-44,16,48);
+  printVaultLight(c,w,h)
  });
  wash.colorSpace=T.NoColorSpace;wash.wrapS=wash.wrapT=T.ClampToEdgeWrapping;
  function paper(mat){
@@ -1415,11 +1589,14 @@ function archiveFloor(){
     vec3 surface=(modelMatrix*vec4(transformed,1.)).xyz;
     roomUV=vec2(.5+surface.x/16.,(4.-surface.z-${C.pitch.toFixed(1)})/48.);`);
    shader.fragmentShader='varying vec2 roomUV; uniform sampler2D windowPrint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-    float ink=texture2D(windowPrint,roomUV).r;
+    vec3 printRGB=texture2D(windowPrint,roomUV).rgb;
+    float ink=printRGB.r;
+    float spillGold=max(0.,printRGB.g-printRGB.b);
     float moon=smoothstep(.25,.97,ink);
     vec3 bounce=min(outgoingLight,vec3(.11,.12,.19));
     outgoingLight-=bounce*(.87-.87*smoothstep(.04,.40,ink));
     outgoingLight+=vec3(.002,.003,.008)+moon*vec3(.024,.043,.095)*(.55+diffuseColor.g);
+    outgoingLight+=spillGold*vec3(5.65,2.54,.34)*(.082+.98*diffuseColor.g);
     #include <opaque_fragment>`)
   };
   return mat
@@ -1482,7 +1659,7 @@ function swingBrass(t,z){
 
 // Camera cutaways. Keep each architectural piece intact for shadows and physics.
 // Cache short runs of world-space triangles, including the slope of each flat.
-function sightPiece(root,ink=null,alpha=C.stoneAlpha){
+function sightPiece(root,ink=null,alpha=C.stoneAlpha,byVault=false){
  if(ink){batch(root);tint(root,ink)}
  root.updateWorldMatrix(true,true);
  const parts=[],bounds=new T.Box3(),chunks=[];
@@ -1506,7 +1683,7 @@ function sightPiece(root,ink=null,alpha=C.stoneAlpha){
    chunks.push({box,xyz,start:j,end});bounds.union(box)
   }
  });
- game.cutaways.push({root,parts,bounds,chunks,alpha,fade:0,delay:0,baseY:root.position.y})
+ game.cutaways.push({root,parts,bounds,chunks,alpha,byVault,fade:0,delay:0,baseY:root.position.y})
 }
 const viewRay=new T.Ray(),hitPoint=new T.Vector3(),cornerA=new T.Vector3(),cornerB=new T.Vector3(),cornerC=new T.Vector3();
 const sightHead=new T.Vector3(),sightRight=new T.Vector3(),sightUp=new T.Vector3();
@@ -1536,7 +1713,7 @@ function sightBlocked(piece,count,shift){
  return false
 }
 function revealDentist(dt){
- const active=game.phase==='playing'&&!game.ride&&!game.duct.active&&!game.fern;
+ const active=game.phase==='playing'&&!game.ride&&!game.duct.active&&(!game.fern||game.floor===2);
  let n=9;
  if(active){
   sightRight.setFromMatrixColumn(camera.matrixWorld,0);
@@ -1556,13 +1733,16 @@ function revealDentist(dt){
  for(const piece of game.cutaways){
   const shift=piece.root.position.y-piece.baseY;
   if(shift){viewBox.min.y-=shift;viewBox.max.y-=shift}
-  const blocked=active&&piece.root.visible&&viewBox.intersectsBox(piece.bounds)&&sightBlocked(piece,n,shift);
+  // Open the foreground flats as the dentist approaches the vault.
+  const showVault=piece.byVault&&game.floor===1&&game.x>1.1&&game.z+C.pitch>-10.4;
+  const blocked=showVault||(active&&piece.root.visible&&viewBox.intersectsBox(piece.bounds)&&sightBlocked(piece,n,shift));
   if(shift){viewBox.min.y+=shift;viewBox.max.y+=shift}
   piece.delay=blocked?C.sightHold:max(0,piece.delay-dt);
   if(!piece.delay&&!piece.fade)continue;
-  piece.fade=active?T.MathUtils.clamp(piece.fade+dt*(piece.delay?1/C.sightIn:-1/C.sightOut),0,1):0;
-  const a=1-(1-piece.alpha)*T.MathUtils.smoothstep(piece.fade,0,1);
+  piece.fade=(active||showVault)?T.MathUtils.clamp(piece.fade+dt*(piece.delay?1/C.sightIn:-1/C.sightOut),0,1):0;
+  const a=1-(piece.byVault?1:1-piece.alpha)*T.MathUtils.smoothstep(piece.fade,0,1);
   for(const part of piece.parts){
+   if(piece.byVault)part.o.visible=a>.001;
    part.ghost.opacity=a;
    part.o.material=piece.fade?part.ghost:part.solid
   }
@@ -1823,8 +2003,14 @@ if((i>>1)===2){
  }
 }
 if(s>0&&!(i%2)){
- box(p,gold,7.5,1.74,.65,.38,.16,6.7);box(p,gold,7.5,1.74,-14.2,.38,.16,11.6)
-}else box(p,gold,s*7.5,1.74,-8,.38,.16,24);box(p,brown,s*7.5,.14,-8,.4,.27,24);
+ const lip=i===2?1.12:.65;
+ box(p,gold,7.5,1.74,lip,.38,.16,8-2*lip);box(p,gold,7.5,1.74,-14.2,.38,.16,11.6)
+}else box(p,gold,s*7.5,1.74,-8,.38,.16,24);
+if(i===2&&s>0){
+ // Break the skirting at the archive vault sill.
+ box(p,brown,7.5,.14,1.12,.4,.27,5.76);
+ box(p,brown,7.5,.14,-14.2,.4,.27,11.6)
+}else box(p,brown,s*7.5,.14,-8,.4,.27,24);
 if(s>0&&i%2)column(p,6.8,1);
 column(p,s<0&&!(i%2)?-7.12:6.8*s,-10);
 // Put the right post of each lift hall beside the windows, clear of the landing.
@@ -1957,6 +2143,8 @@ function makeTreasury(){
    bulb.position.set(13.45*sin(a)+1.36*cos(a),3.32,-13.45*cos(a)+1.36*sin(a));bulb.rotation.y=-a;
    for(let y of [2.41,4.21])box(pier,brass,0,y,.36,.78,.19,.67,.048)
   }
+  // A grazing sight line should only cut away the panel it touches.
+  if(abs(j)>=7&&abs(j)<=9)sightPiece(p,inkWash(.38),.052)
  }
  // Rear combination wheel with a stepped rim, brass bolts and locking dogs.
  const door=group(shell,0,3.82,-13.25);
@@ -2148,8 +2336,9 @@ function cityWindows(parent){
   }
  });
  backdrop.wrapS=T.RepeatWrapping;backdrop.repeat.x=4;
- const panes=new T.CylinderGeometry(38,38,34,96,1,true);
- add(parent,new T.Mesh(panes,new T.MeshBasicMaterial({map:backdrop,side:T.BackSide,fog:false})),0,-1,0)
+ // Extend the same painted skyline above the low lens.
+ const panes=new T.CylinderGeometry(38,38,56,96,1,true);
+ add(parent,new T.Mesh(panes,new T.MeshBasicMaterial({map:backdrop,side:T.BackSide,fog:false})),0,11,0)
 }
 
 
@@ -2340,6 +2529,102 @@ function buildMidnightCity(){
  return {animate:makeCityChimneys(outside,stacks)}
 }
 game.city=buildMidnightCity();
+// Pendel aus gestanzter Goldpappe über der Tresorwand
+function crescentCard(){
+ const s=new T.Shape();
+ s.moveTo(.806,.774);
+ s.bezierCurveTo(.630,.919,.407,1,.168,1);
+ s.bezierCurveTo(-.384,1,-.832,.552,-.832,0);
+ s.bezierCurveTo(-.832,-.552,-.384,-1,.168,-1);
+ s.bezierCurveTo(.413,-1,.644,-.911,.820,-.760);
+ s.bezierCurveTo(.849,-.735,.830,-.702,.793,-.707);
+ s.bezierCurveTo(.352,-.749,.050,-.398,.050,.015);
+ s.bezierCurveTo(.050,.420,.369,.765,.780,.721);
+ s.bezierCurveTo(.816,.717,.834,.751,.806,.774);
+ s.closePath();
+ return s
+}
+function moonPrint(shape){
+ const path=shape.getPoints(28);
+ return paint(512,512,(c,w,h)=>{
+  c.setTransform(w/2.2,0,0,-h/2.2,w/2,h/2);
+  const gold=c.createLinearGradient(-.5,.9,.29,-.99);
+  gold.addColorStop(0,'#fff797');gold.addColorStop(.53,'#ffdf41');gold.addColorStop(1,'#ffa918');
+  c.fillStyle=gold;c.fillRect(-1.1,-1.1,2.2,2.2);
+  let seed=142;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<8700;i++){
+   c.fillStyle=i%2?'#fffbd83d':'#b467071b';
+   c.fillRect(random()*2-1,random()*2-1,.004+random()*.018,.005);
+  }
+  for(const [x,y,r] of [[-.43,.22,.102],[-.56,.04,.05],[-.33,.038,.029],[-.06,-.80,.067],[.084,-.862,.035],[.08,.87,.04]]){
+   for(const [dy,col] of [[-.02,'#fff9a4'],[0,'#e79b26ce']]){
+    c.fillStyle=col;c.beginPath();c.arc(x,y+dy,r,0,pi*2);c.fill();
+   }
+  }
+  c.beginPath();for(const p of path)c.lineTo(p.x,p.y);c.closePath();
+  c.lineJoin='round';c.lineWidth=.12;c.strokeStyle='#fffaad';c.stroke();
+  c.lineWidth=.062;c.strokeStyle='#eda323';c.stroke();
+ })
+}
+function makeMoon(){
+ const m=C.skyMoon,rig=group(vault,m.x,m.y,m.z);
+ rig.rotation.set(.135,.325,0,'YXZ');
+ const hinge=group(rig,0,m.drop,0),card=group(hinge,0,-m.drop,0);
+ card.rotation.z=m.tilt;card.scale.setScalar(m.radius);
+ const shape=crescentCard(),metal=[];
+ // Alle Teile leuchten für sich. Keine zusätzliche Lichtquelle oder Schatten.
+ function piece(geo,r,g,b,x=0,y=0,z=0){
+  if(geo.index)geo=geo.toNonIndexed();
+  geo.translate(x,y,z);
+  const count=geo.attributes.position.count,colors=new Float32Array(count*3);
+  for(let i=0;i<colors.length;i+=3){colors[i]=r;colors[i+1]=g;colors[i+2]=b}
+  geo.setAttribute('color',new T.BufferAttribute(colors,3));metal.push(geo);
+ }
+ function ply(d){return new T.ExtrudeGeometry(shape,{depth:d,bevelSize:.014,bevelThickness:.012,bevelSegments:1,curveSegments:11})}
+ piece(ply(.09),.52,.146,.014,.028,-.058,-.114);
+ piece(ply(.046),1.01,.36,.025,.014,-.032,-.025);
+ piece(ply(.055),2.3,1.51,.17,0,0,.026);
+ const front=new T.ShapeGeometry(shape,11),uv=front.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/2.2,.5+uv.getY(i)/2.2);
+ add(card,new T.Mesh(front,new T.MeshBasicMaterial({map:moonPrint(shape),color:new T.Color(2.1,1.64,.70),fog:false})),0,0,.095);
+ // Zwei gehämmerte Ösen, Doppelwicklung und Lichtkante auf dem Messingdraht.
+ for(const [x,y] of [[-.40,.66],[.24,.829]]){
+  const length=m.drop/m.radius-y*cos(m.tilt)-x*sin(m.tilt);
+  function wire(r,dx,z,R,G,B){
+   const g=new T.CylinderGeometry(r,r,length,8).translate(dx,length*.5,0).rotateZ(-m.tilt);
+   piece(g,R,G,B,x,y,z)
+  }
+  wire(.036,0,.127,.53,.17,.015);wire(.019,-.006,.159,2.9,1.48,.21);
+  piece(new T.CircleGeometry(.095,24),.32,.08,.008,x,y,.164);
+  piece(new T.TorusGeometry(.065,.022,6,24),1.35,.58,.04,x,y,.169);
+  piece(new T.TorusGeometry(.065,.012,6,16,pi),2.8,1.96,.68,x,y,.192);
+  piece(new T.CircleGeometry(.039,18),.045,.014,.021,x,y,.175);
+  for(let i=0;i<2;i++){
+   const h=.10+i*.039;
+   piece(new T.CylinderGeometry(.036,.039,.023,8).rotateZ(-m.tilt),1.55,.72,.10,x+h*sin(m.tilt),y+h*cos(m.tilt),.143)
+  }
+ }
+ add(card,new T.Mesh(mergeGeometries(metal),new T.MeshBasicMaterial({vertexColors:true,fog:false})));
+ const halo=paint(256,256,(c,w,h)=>{
+  c.translate(128,128);c.scale(60,-60);
+  c.beginPath();for(const p of shape.getPoints(20))c.lineTo(p.x,p.y);c.closePath();
+  c.fillStyle='#ffce31';c.shadowColor='#ffbb28';
+  for(const blur of [9,27,43]){c.shadowBlur=blur;c.fill()}
+ });
+ add(card,new T.Mesh(new T.PlaneGeometry(256/60,256/60),new T.MeshBasicMaterial({map:halo,transparent:true,opacity:.38,blending:T.AdditiveBlending,depthWrite:false,fog:false})),0,0,-.16);
+ return {hinge,rig}
+}
+game.skyMoon=makeMoon();
+function swingMoon(t){
+ const {hinge,rig}=game.skyMoon,m=C.skyMoon;
+ const walk=T.MathUtils.clamp(center-C.vaultZ+C.hallView.back-camera.position.z,0,24);
+ // Keep the hanging cutout above the curved wall when the lens tightens.
+ const zoom=1-1/camera.zoom;
+ const narrow=max(0,1-camera.aspect/(16/9));
+ rig.scale.setScalar(1-.55*zoom);
+ rig.position.set(m.x+camera.position.x*.71+.17*walk+4.4*zoom+10*narrow,m.y-.057*walk-8.8*zoom,m.z-.74*walk);
+ hinge.rotation.z=m.arc*sin(2*pi*t/m.period)
+}
 
 
 
@@ -2578,6 +2863,8 @@ function drawLift(){
  }
  if(!game.ride)return;
  const t=game.ride/C.rideTime,open=1-min(1,t*4,(1-t)*4);
+ // Show the entire rooftop on its first rendered frame after the ride.
+ if(game.floor===2&&t>.75){$('liftRide').hidden=true;return}
  $('liftRide').children[0].style.left=-51*open+'%';
  $('liftRide').children[1].style.right=-51*open+'%';
  $('liftRide').children[2].style.opacity=max(0,min(1,(t-.23)*9,(.77-t)*9))
@@ -2607,7 +2894,8 @@ for(const side of [-1,1]){
   hangCloud(side,base-(side===1?7.1:10.12),2.42,.66,2*i+side);
   hangCloud(side,base-14.85,2.98,.86,i+side);
   hangCloud(side,base-20.37,3.27,1.06,3*i+side);
-  hangCloud(side,base-2.55,2.95,.78,i-side)
+  hangCloud(side,base-2.55,2.95,.78,i-side);
+  if(i===2&&side===1)game.mobiles.at(-1).pivot.position.x=11.94;
  }
 }
 // Municipal writing desks. Share the carved woodwork across departments.
@@ -3684,13 +3972,16 @@ function aimTorch(a,i){
  a.arms[1].rotation.set(a.dip-pi/2,a.pan,0,'YXZ');
  a.ax=sin(a.yaw+a.pan)*cos(a.dip);a.ay=-sin(a.dip);a.az=cos(a.yaw+a.pan)*cos(a.dip);
  a.lx=a.x+.54*cos(a.yaw)+1.336*a.ax;a.ly=1.4+1.336*a.ay;a.lz=a.z-.54*sin(a.yaw)+1.336*a.az;
- a.brightness=a.warning?0:1;
+ a.brightness=1-.55*T.MathUtils.smoothstep(a.warning,0,C.torchPreview);
 }
 function lightPatrol(light,a,strength){
- light.position.set(a.lx,a.ly,a.lz);light.target.position.set(a.lx+a.ax,a.ly+a.ay,a.lz+a.az);
+ const height=a.ly+a.root.position.y;
+ light.position.set(a.lx,height,a.lz);light.target.position.set(a.lx+a.ax,height+a.ay,a.lz+a.az);
  // The dim light beyond reliable recognition throws longer shadows
  // without extending the guard's one-second detection zone.
- light.angle=a.angle;light.distance=a.reach+(game.floor===2?C.wedgeMargin:C.lightTail);light.intensity=C.torchPower*a.brightness*strength*(game.floor===2?C.vaultSpill:1)
+ light.angle=a.angle;
+ light.distance=a.reach+C.lightTail;
+ light.intensity=C.torchPower*a.brightness*strength*(game.floor===2?C.vaultSpill:1)
 }
 // Test the coat tails, torso and head against the same finite cone used for light.
 // Test the segment from the lens to the dentist against the same
@@ -3722,7 +4013,15 @@ function inPillarShadow(a,x,z){
   const p=game.pillars[j];
   if(cutsRound(a,dx,dz,d2,p.x,p.z,C.postRadius,a===game.mayor))return true
  }
- if(game.floor===2&&deskBlocks(a,x,z))return true;
+ if(game.floor===2){
+  if(deskBlocks(a,x,z))return true
+ }else{
+  // The desktop interrupts the sight line to the crouching dentist.
+  for(let i=4*game.floor;i<4*game.floor+4;i++){
+   const desk=game.desks[i];
+   if(cutsCabinet(desk.x-a.lx,desk.z-a.lz,dx,dz,C.deskX,C.deskZ))return true
+  }
+ }
  if(a===game.mayor)return false;
  for(const b of torchBlocks(game.floor)){
   if(b.r?cutsRound(a,dx,dz,d2,b.x,b.z,b.r):
@@ -4065,7 +4364,9 @@ function installShelters(desks){
    const half=add(vault,new T.Mesh(row.geometry,ghost),d.x,0,z-center);
    half.scale.set(1.13,outer?.72:.90,outer?.57:1.12);
    half.matrixAutoUpdate=false;half.visible=false;
-   d.archive.halves.push({half,row,side,fade:0})
+   half.castShadow=half.receiveShadow=true;
+   if(!half.geometry.boundingBox)half.geometry.computeBoundingBox();
+   d.archive.halves.push({half,row,side,fade:0,delay:0})
   }
  }
  batch(tracks);tint(tracks,inkWash(.48));
@@ -4088,10 +4389,10 @@ function drawShelters(dt){
    half.updateMatrix();
    shadows.setMatrixAt(i++,half.matrix);
    // Use an individual cutaway only for a cabinet between the lens and the dentist.
-   const overlap=abs(dx-offset)<1.02&&dz<(a.outer?.9:1.24)&&dz>-3.45;
-   leaf.fade=T.MathUtils.clamp(leaf.fade+dt*(overlap?1/C.sightIn:-1/C.sightOut),0,1);
-   half.visible=leaf.fade>0;
-   if(half.visible)half.material.opacity=1-.81*T.MathUtils.smoothstep(leaf.fade,0,1);
+   half.updateWorldMatrix(true,false);
+   const fade=fadeSight(leaf,coversDentist(half,half.geometry.boundingBox),dt);
+   half.visible=fade>0;
+   if(half.visible)half.material.opacity=1-.92*fade;
    else row.setMatrixAt(row.count++,half.matrix)
   }
  }
@@ -4238,8 +4539,9 @@ function drawStorm(){
 resetStorm();function lightFloor(){
  const style=floors[game.floor];
  vault.visible=game.floor===2;
- // Let the star field reach the far corners of the elevated vault view.
- camera.fov=vault.visible?C.penthouseView.fov:C.followFov;camera.far=vault.visible?155:95;camera.updateProjectionMatrix();
+ archiveVault.visible=game.floor===1;
+ // Keep the entire skyline in range on the terrace.
+ camera.fov=C.followFov;camera.far=vault.visible?155:95;camera.updateProjectionMatrix();
  sky.scale.setScalar(vault.visible?1.6:1);
  bloom.strength=vault.visible?C.vaultBloom:.235;
  edge.uniforms.vaultMix.value=vault.visible?1:0;for(const curtain of drapes)curtain.visible=!vault.visible;
@@ -4593,7 +4895,7 @@ function finish(){resetCloseup();edge.uniforms.vaultMix.value=0;
  driveSound()
 }
 $('restart').onclick=()=>{if(game.phase==='over')start()};
-function start(){game.eyes.shut=game.eyes.look=game.eyes.level=game.eyes.portrait=0;resetCloseup();for(const p of game.prizes){p.taken=false;p.age=5}for(const dog of game.dogs){dog.alert=0;dog.hint=false}game.duct.active=false;game.duct.puff=5;game.duct.safe=0;
+function start(){game.shelterPose=0;game.eyes.shut=game.eyes.look=game.eyes.level=game.eyes.portrait=0;resetCloseup();for(const p of game.prizes){p.taken=false;p.age=5}for(const dog of game.dogs){dog.alert=0;dog.hint=false}game.duct.active=false;game.duct.puff=5;game.duct.safe=0;
  resetStorm();game.startedAt=performance.now();game.elapsed=0;
  stopMotor();$('ending').hidden=true;
  bloom.strength=.235;composer.passes[0].scene=scene;composer.passes[0].camera=camera;composer.passes[1].enabled=true;
@@ -4618,6 +4920,138 @@ const dozeMat=new T.SpriteMaterial({depthWrite:false,map:paint(128,128,c=>{
  c.strokeStyle='#321930';c.strokeText('Z',64,102);c.fillStyle='#ffedb9';c.fillText('Z',64,102)
 })});
 const honeyLight=add(scene,new T.PointLight(0xffa646,14,6,1.7));
+
+// Recessed archive strongroom. The sill opens along the local +Z axis.
+function archiveVaultArch(root){
+ const blue=0x20203f, enamel=0x215059, black=0x190f25, edge=0x763921, brass=0xe99530, goldLeaf=0xffcb53;
+ const fire=new T.Color(3.2,1.49,.21), gleam=new T.Color(1.7,.76,.11);
+ const shell=group(root),h=2.35;
+ // Foil printed on matte stock. Bake alternate light and dark facets into the folds.
+ function print(p){
+  batch(p);
+  const piece=p.children[p.children.length-1],a=piece.geometry.attributes,n=a.normal,c=a.color;
+  for(let i=0;i<c.count;i++){
+   const k=.74+.48*n.getY(i)+.29*n.getZ(i)-.12*n.getX(i);
+   c.setXYZ(i,k*c.getX(i),k*c.getY(i),k*c.getZ(i))
+  }
+  piece.material=finish;piece.castShadow=piece.receiveShadow=false;
+  if(p!==shell)sightPiece(p)
+ }
+ const finish=new T.MeshBasicMaterial({map:grain,vertexColors:true,fog:false});
+ function ring(col,r,R,z,d,legs=true){
+  const outline=[];
+  for(let i=0;i<=24;i++)outline.push([R*cos(i*pi/24),h+R*sin(i*pi/24)]);
+  for(let i=24;i>=0;i--)outline.push([r*cos(i*pi/24),h+r*sin(i*pi/24)]);
+  shard(shell,outline,col,d,z);
+  if(legs)for(const s of [-1,1])box(shell,col,s*(r+R)/2,h/2,z+d/2,R-r,h,d)
+ }
+ // Deep reveal with inset bands and a raised brass threshold.
+ box(shell,blue,0,-.139,-.62,5.36,.3,2.4,.064);
+ box(shell,edge,0,.03,-.74,4.87,.12,1.92);
+ box(shell,brass,0,.096,-.75,4.55,.046,1.8);
+ box(shell,gleam,0,.122,.07,3.98,.039,.087);
+ for(const [r,R,z,d,col] of [
+  [1.73,2.38,-1.69,1.45,edge],[1.68,1.84,-1.34,.14,brass],
+  [1.63,1.7,-1.27,.1,fire],[1.71,1.95,-.84,.12,goldLeaf],
+  [1.75,2.59,-.57,.49,blue],[1.83,2.49,-.09,.16,enamel],
+  [2.41,2.52,.055,.07,brass],[2.43,2.46,.11,.044,gleam],
+  [1.82,2.04,.04,.12,edge],[1.81,1.95,.11,.10,brass],[1.82,1.88,.18,.047,fire]
+ ])ring(col,r,R,z,d);
+ for(let i=1;i<16;i++){
+  const a=i*pi/16;
+  const bolt=group(shell,2.24*cos(a),h+2.24*sin(a),.094);bolt.rotation.z=a-pi/2;
+  box(bolt,black,0,0,0,.185,.185,.064).rotation.z=pi/4;
+  drum(bolt,i%2?goldLeaf:brass,0,0,.058,.094,.084,.11,6).rotation.x=pi/2;
+  box(bolt,gleam,0,.035,.104,.081,.027,.014)
+ }
+ for(const s of [-1,1]){
+  const x=s*2.18;
+  for(const [y,w,H,z,d,col] of [[.22,.84,.41,-.09,.87,blue],[.4,.85,.1,-.068,.92,brass],[.475,.74,.05,-.068,.83,gleam],[2.33,.79,.27,-.06,.82,blue],[2.43,.88,.13,-.055,.88,goldLeaf]])
+   box(shell,col,x,y,z,w,H,d,.028);
+  for(let j=-1;j<=1;j++)box(shell,j?brass:gleam,x+j*.123,1.34,.103,.057,1.67,.09);
+  for(let y of [.49,1.93])drum(shell,goldLeaf,s*1.93,y,.26,.12,.43,.12,10)
+ }
+ // The crown carries the toothed brass combination dial and keyhole.
+ const dial=group(shell,0,h+2.18,.18);
+ for(let i=0;i<12;i++){
+  const a=pi*i/6;
+  box(dial,brass,.416*cos(a),.416*sin(a),.025,.16,.152,.19).rotation.z=a
+ }
+ for(const [r,z,col] of [[.44,.075,edge],[.405,.15,goldLeaf],[.347,.21,black],[.307,.275,brass],[.245,.34,gleam]])
+  drum(dial,col,0,0,z,r,.082,r+.016,16).rotation.x=pi/2;
+ drum(dial,black,0,.064,.39,.093,.028,.093,10).rotation.x=pi/2;
+ shard(dial,[[-.081,-.156],[.081,-.156],[.03,.04],[-.03,.04]],black,.037,.382);
+ // The far end of the tunnel glows behind stepped rows of bullion.
+ const back=group(shell,0,0,-1.62);
+ for(let j=0;j<20;j++){
+  const a=j*pi/20,b=(j+1)*pi/20;
+  shard(back,[[0,.03],[2.26*cos(a),h+2.26*sin(a)],[2.26*cos(b),h+2.26*sin(b)]],j%2?brass:goldLeaf,.035,0)
+ }
+ box(back,brass,0,h*.5,-.02,3.96,h,.052);
+ for(const s of [-1,1]){
+  for(let j=0;j<4;j++)for(let i=0;i<4-j;i++){
+   const bar=group(back,s*(.42+.44*i+.23*j),.162+j*.213,.47+.14*sin(j*9+i));
+   shard(bar,[[-.214,0],[.214,0],[.166,.2],[-.166,.2]],edge,.31,.05);
+   box(bar,goldLeaf,0,.194,.204,.331,.033,.32);
+   box(bar,fire,0,.189,.37,.31,.031,.018)
+  }
+ }
+ print(shell);
+ // Two separately cut leaves. Their raised edges catch the light from the chamber.
+ for(const s of [-1,1]){
+  const leaf=group(root,s*1.83,0,.24);
+  leaf.rotation.y=s<0?1.06:1.23;
+  const x=-s*.845;
+  for(let i=0;i<6;i++){
+   const u=-s*i*.338;
+   box(leaf,edge,u,1.27,0,i===0||i===5?.13:.079,2.24,.106);
+   box(leaf,i===0||i===5?goldLeaf:fire,u,1.27,.06,i===0||i===5?.094:.064,2.2,.056)
+  }
+  for(const y of [.23,.52,1.99,2.27]){
+   box(leaf,edge,x,y,0,1.77,.122,.123);
+   box(leaf,brass,x,y,.078,1.775,.094,.084);
+   box(leaf,gleam,x,y+.035,.126,1.73,.038,.023)
+  }
+  for(const i of [-1,1])for(const j of [-1,1]){
+   const u=x+i*.345,y=1.255+j*.36;
+   box(leaf,brass,u,y,.139,.108,1.014,.055).rotation.z=i*j*.765;
+   box(leaf,fire,u,y,.173,.045,1.011,.03).rotation.z=i*j*.765
+  }
+  box(leaf,blue,x,1.255,.16,.41,.41,.09).rotation.z=pi/4;
+  box(leaf,goldLeaf,x,1.255,.224,.32,.32,.085).rotation.z=pi/4;
+  box(leaf,fire,x,1.255,.278,.175,.175,.056).rotation.z=pi/4;
+  print(leaf)
+ }
+}
+function makeArchiveVault(){
+ const arch=C.archiveVault;
+ const root=group(scene,arch.x,0,arch.z-C.pitch);
+ root.rotation.y=arch.yaw;
+ archiveVaultArch(root);
+ archiveVaultDust(root);
+ // A feathered glow at the back of the opening falls off before the grilles.
+ const halo=new T.SpriteMaterial({
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,
+  color:new T.Color(1.86,.79,.11),
+  map:paint(128,128,c=>{
+   const g=c.createRadialGradient(64,64,0,64,64,64);
+   g.addColorStop(0,'#fff');g.addColorStop(.25,'#ffffff97');
+   g.addColorStop(.58,'#ffffff32');g.addColorStop(1,'#ffffff00');
+   c.fillStyle=g;c.fillRect(0,0,128,128)
+  })
+ });
+ const glow=add(root,new T.Sprite(halo),0,1.51,-.39);
+ glow.scale.set(4.08,4.27,1);
+ root.visible=false;
+ return root
+}
+const archiveVault=makeArchiveVault();
+function drawArchiveVault(t){
+ const arch=C.archiveVault;
+ honeyLight.position.set(arch.x+.86*sin(arch.yaw),2.27,arch.z-C.pitch+.86*cos(arch.yaw));
+ honeyLight.intensity=10.4+.22*sin(t*2.35)
+}
+
 function dogHouse(root,floor){
  const wall=group(root,8.52,0,-5.62);wall.rotation.y=-pi/2;
  const wine=[0x963c46,0x36635a,0x842047][floor],oak=0x5c2530,honey=0xf5ab46;
@@ -4717,14 +5151,18 @@ function watchDog(floor){
  for(let i=0;i<3;i++)zs.push(add(root,new T.Sprite(dozeMat)));
  return {root,body,head,eyes,lids,ears,zs,x:C.dogX,z:C.dogZ-C.pitch*floor,alert:0,hint:false}
 }
-for(let j=0;j<2;j++)game.dogs.push(watchDog(j));
+game.dogs.push(watchDog(0));
 // The penthouse bonus sits on the paperwork on the rear desk.
-function wisdomTooth(root,x,y,z){
+function wisdomTooth(floor,root,x,y,z){
  const tooth=mesh(root,toothGeo,foilGold),spark=add(root,new T.Sprite(flareMat));
- game.prizes.push({root,x,y,z,tooth,spark,age:5,taken:false})
+ game.prizes.push({floor,root,x,y,z,tooth,spark,age:5,taken:false})
 }
-for(const dog of game.dogs)wisdomTooth(dog.root,C.prizeX,1.96,C.prizeZ);
-wisdomTooth(vault,2.77,3.04,-11.35);
+wisdomTooth(0,game.dogs[0].root,C.prizeX,1.96,C.prizeZ);
+wisdomTooth(2,vault,2.77,3.04,-11.35);
+function floorPrize(){
+ for(const p of game.prizes)if(p.floor===game.floor)return p;
+ return null
+}
 function hearSnap(){
  const d=game.dogs[game.floor];
  if(!d||game.fern||Math.hypot(game.x-d.x,game.z-d.z)>C.hearing)return;
@@ -4732,8 +5170,8 @@ function hearSnap(){
  tone(42,163,.057,.12,.08,445);tone(42,332,.046,.16,.22,175)
 }
 function stepPrize(){
- const d=game.dogs[game.floor],p=game.prizes[game.floor];
- if(p.taken||game.fern)return;
+ const d=game.dogs[game.floor],p=floorPrize();
+ if(!p||p.taken||game.fern)return;
  const x=p.root.position.x+p.x,z=p.root.position.z+p.z;
  if(Math.hypot(game.x-x,game.z-z)>C.prizeReach){if(d)d.hint=false;return}
  if(d&&d.alert>0){
@@ -4749,7 +5187,8 @@ function drawKennel(t){
  const d=game.dogs[game.floor];
  for(const a of game.dogs)a.root.visible=a===d&&abs(a.z-game.z)<19;
  // Keep the light count stable when the kennel leaves view.
- if(!d?.root.visible){honeyLight.intensity=0;if(!d)drawPrize(game.prizes[game.floor],t);return}
+ if(game.floor===1){drawArchiveVault(t);return}
+ if(!d?.root.visible){honeyLight.intensity=0;if(!d)drawPrize(floorPrize(),t);return}
  honeyLight.position.set(d.root.position.x+6.26,3.43,-5.62-game.floor*C.pitch);
  honeyLight.intensity=16+.39*sin(t*4);
  const age=C.listenTime-d.alert,rise=T.MathUtils.smoothstep(age,0,.14),up=rise*T.MathUtils.smoothstep(d.alert,0,.42);
@@ -4767,7 +5206,7 @@ function drawKennel(t){
   z.position.set(6.37+.65*u+.1*sin(u*6),1.85+1.24*u,-3.96);
   z.scale.setScalar((.28+.28*u)*min(1,6*u,5*(1-u))*(1-up));z.visible=up<.93
  }
- drawPrize(game.prizes[game.floor],t)
+ drawPrize(floorPrize(),t)
 }
 function drawPrize(d,t){
  const u=d.taken?min(1,d.age/.48):0;
@@ -5783,8 +6222,23 @@ function startTags(){
  s.x=(s.left+s.right)*.5;
  const gap=min(.046*H,.045*W);
  s.left-=gap;s.right+=gap;
- reserveTag(.088*W,.16*H,.092*W,.17*H);
- reserveTag(.95*W,.062*H,.05*W,.04*H);
+ // Keep tickets clear of the clipboard and the music button.
+ if(game.floor===2){
+  const clip=.0155*W+min(.24*H,.145*W);
+  reserveTag(clip*.5,.135*H,clip*.5,.14*H);
+  reserveTag(.98*W-.06*H,.06*H,.08*H,.045*H)
+ }else{
+  reserveTag(.088*W,.16*H,.092*W,.17*H);
+  reserveTag(.95*W,.062*H,.05*W,.04*H)
+ }
+ // Keep the action and lot tickets off the filigree and the brass lock.
+ if(game.floor===1&&game.z+C.pitch>-10.4){
+  p.copy(archiveVault.position);p.y=2.38;
+  p.applyMatrix4(camera.matrixWorldInverse);
+  const k=unit/max(1,-p.z);
+  p.applyMatrix4(camera.projectionMatrix);
+  reserveTag((1+p.x)*W*.5,(1-p.y)*H*.5,k*2.52,k*2.76)
+ }
 }
 // Try the nearest open row on the right, then the left if the label
 // doesn't fit. Widths include the paper tabs, rotations and pop animation.
@@ -6158,6 +6612,17 @@ function advanceGuard(a,i){
    speed=a.mode==='bell'?C.bellRun:a.mode==='return'?1.94:a.hunt?C.toyRun:C.pursuit[i];
    if(a.mode==='bell'&&(a.warning||d<.26))speed=0;
    if((a.mode==='lure'&&d<C.lureStop)||(a.mode==='chase'&&d<.26)||a.warning>.72||cos(Math.atan2(vx,vz)-a.yaw)<.5)speed=0;
+   // Investigate a creak from this side of the desk. Keep the lamp
+   // clear of the drawers until the guard starts the return walk.
+   if(a.mode==='chase'&&speed>0){
+    const sx=sin(a.yaw),sz=cos(a.yaw),arm=1.34+dt*speed;
+    for(let n=game.floor*4;n<game.floor*4+4;n++){
+     const desk=game.desks[n],xx=desk.x-a.x,zz=desk.z-a.z;
+     if(cutsCabinet(xx,zz,arm*sx+.54*sz,arm*sz-.54*sx,C.deskX+C.torchClearance,C.deskZ+C.torchClearance)){
+      speed=0;break
+     }
+    }
+   }
    a.x=T.MathUtils.clamp(a.x+dt*speed*sin(a.yaw),a.left,5);
    a.z+=dt*speed*cos(a.yaw);
    for(let j=i*2;j<i*2+2;j++){
@@ -6268,23 +6733,41 @@ function frameCloseup(){
  edge.uniforms.heat.value=heat;
  edge.uniforms.pulse.value=beat;
  // Leave the approaching patrol in view through the tighter lobby lens.
- const zoom=game.floor===2?C.penthouseView.clampZoom:game.floor===0?C.hallView.clampZoom:C.clampZoom;
+ const zoom=game.floor===1?C.clampZoom:C.hallView.clampZoom;
  camera.zoom=1+u*(zoom-1+.0135*beat);
  camera.updateProjectionMatrix();
- // Keep the penthouse centred even when the coat is held at the edge.
- if(!u||game.floor===2)return;
+ if(!u)return;
+ // Keep the low view parallel to the path while sneaking.
+ if(game.floor===2)return;
  // Recenter the cropped view on the coat, preserving the automatic camera tilt.
  point.set(game.x,1.28,game.z).project(camera);
  const m=camera.projectionMatrix;
  const pan=1-(1-.5*u)/camera.zoom;
  m.elements[8]=point.x*pan;
- m.elements[9]=point.y*pan+(game.floor===0 ? .114 : .07)*u;
+ m.elements[9]=point.y*pan+(game.floor===1 ? .07 : .114)*u;
  camera.projectionMatrixInverse.copy(m).invert()
+}
+// Settle into cover without introducing a separate movement mode.
+function settleAtDesk(dt){
+ let covered=false;
+ if(!game.fern&&!game.duct.active&&!game.ride&&game.vx*game.vx+game.vz*game.vz<.38){
+  for(let i=game.floor*4;i<game.floor*4+4;i++){
+   const desk=game.desks[i];
+   if(abs(game.x-desk.x)>C.deskX+1.12||abs(game.z-desk.z)>C.deskZ+1.12)continue;
+   for(let j=game.floor*2;j<game.floor*2+2;j++){
+    const a=game.guards[j],dx=game.x-a.lx,dz=game.z-a.lz;
+    if(dx*dx+dz*dz<110&&cutsCabinet(desk.x-a.lx,desk.z-a.lz,dx,dz,C.deskX,C.deskZ)){
+     covered=true;break
+    }
+   }
+  }
+ }
+ game.shelterPose+=((covered?1:0)-game.shelterPose)*dt*10
 }
 function tick(){if(game.phase==='over')return;let dt=C.dt;game.clock+=dt;
  if(game.phase==='title'){stepBook(dt);return}
  const pup=game.dogs[game.floor];if(pup)pup.alert=max(0,pup.alert-dt);
- game.prizes[game.floor].age+=dt;
+ const prize=floorPrize();if(prize)prize.age+=dt;
 if(game.phase==='won'){escapeStep();return}
 if(game.phase==='playing'){stepCloseup(dt);stepLids(dt)}
 if(game.ride){rideStep();return}
@@ -6296,7 +6779,7 @@ if(cleared()){
  if(!listening(game.guards[game.floor*2+1])&&!game.guards[game.floor*2+1].hunt&&game.z<=landing()+C.bellApproach&&game.guards[game.floor*2+1].mode!=='bell')ringLift()
 }
 if(game.floor===2){moveMayor();stepStorm();if(game.phase==='over')return}
-game.t+=dt;game.lootAge+=dt;lungs(dt);stepDrops(dt);move(dt);if(game.ride)return;game.near=readyLot();
+game.t+=dt;game.lootAge+=dt;lungs(dt);stepDrops(dt);move(dt);settleAtDesk(dt);if(game.ride)return;game.near=readyLot();
 if(game.near&&game.keys.Space){stealLot();if(game.phase!=='playing')return}
 if(game.lootAge>=C.openTime&&game.lootAge-dt<C.openTime){burst(pocket.x,pocket.y,pocket.z,18);tone(3,440,.11,.14,0,117)}
 chatter(dt);soundWave();stepThrow()}guards();if(game.phase==='over')return;for(const b of game.targets)if(b.taken)b.opened=min(1,b.opened+dt/C.openTime);stepBits(dt)}
@@ -6322,9 +6805,10 @@ function sneak(x,z,yaw,w,v){
  skinPaper.color.copy(skinNormal).lerp(skinHot,heat);skinPaper.emissive.setRGB(.055+.45*heat,.025*(1-heat),.014);
  doc.mouth.visible=game.gasp>0;doc.mouth.scale.y=.35+gasp;
  const bob=-cos(2*w)*v*.068+breath*.033*(1-v);
- const hip=.769+bob+.067*gasp-.285*game.storm.brace,lean=C.crouch+.33*game.storm.brace+.039*game.storm.push+.1*u-.27*gasp+.1*v+.043*sin(2*w)*v+.031*breath;
+ const tuck=max(game.storm.brace,game.shelterPose);
+ const hip=.769+bob+.067*gasp-.307*tuck,lean=C.crouch+.36*tuck+.039*game.storm.push+.1*u-.27*gasp+.1*v+.043*sin(2*w)*v+.031*breath;
  root.position.set(x,0,z);root.rotation.set(0,yaw,0,'YXZ');
- spine.position.set(-stride*.061,hip,-.31);
+ spine.position.set(-stride*.061,hip,-.31-.16*game.shelterPose);
  spine.rotation.set(lean,.132*stride,-.089*stride+.031*cos(t*4.5),'YXZ');
  head.position.set(0,1.343+.047*sin(w*2-.92)*v+.02*breath,.071);
  head.rotation.set(-lean-.135+.052*sin(2*w-1.6)*v+.033*cos(t*7),-.17*stride+.179*sin(t*3.1)*(1-v),.141*stride-.045*breath);
@@ -6360,9 +6844,12 @@ const t=nearestLot(),m=$('mark'),bubble=$('steal'),got=$('pocketed');
  game.near=readyLot();
  bubble.hidden=!game.near;m.hidden=!!game.near;
  point.set(t?t.x:0,t?4.65:5,t?t.z:landing()).project(camera);
- const behind=t&&t.z>game.z+1.6&&(game.floor!==2||point.y<-.8);
+ const behind=t&&t.z>game.z+1.6;
+ // Anchor labels to the visible lots, even on the way back.
+ if(behind&&game.floor===2)point.x=T.MathUtils.clamp((t.x-game.x)/C.caseWing,-.8,.8);
  if(!game.near){
-  const label=(behind?'↓ ':point.y>.7?'↑ ':'')+(t?'LOS 0'+(t.index+1):game.floor===2?'AUSGANG':'▲ AUFZUG');
+  const off=game.floor===2&&abs(point.x)>.8;
+  const label=(behind?'↓ ':off?(point.x<0?'← ':'→ '):point.y>.7?'↑ ':'')+(t?'LOS 0'+(t.index+1):game.floor===2?'AUSGANG':'▲ AUFZUG');
   if(m.textContent!==label)m.textContent=label;
   tags.goalX=innerWidth*(.5+.5*point.x);
   tags.goalY=innerHeight*(behind?.785:T.MathUtils.clamp(.47-.5*point.y,.15,.78))
@@ -6377,58 +6864,207 @@ const t=nearestLot(),m=$('mark'),bubble=$('steal'),got=$('pocketed');
  }
  if(game.duct.active)m.hidden=bubble.hidden=$('note').hidden=true
 }
-// Use footprints for rotating and animated objects along the line of sight.
-function foregroundPiece(root,x,z,width,depth,until){
+
+// Penthouse cutaways use finite sight segments in each moving part's
+// own coordinates. Fading the colour pass leaves its shadow caster intact.
+const sightInverse=new T.Matrix4(),localView=new T.Ray(),localTarget=new T.Vector3(),localHit=new T.Vector3();
+const sightVolume=new T.Box3();
+const closeTips=Array.from({length:12},()=>new T.Vector3());
+function closeRow(start,center,width){
+ closeTips[start].copy(center);
+ closeTips[start+1].copy(center).addScaledVector(sightRight,width);
+ closeTips[start+2].copy(center).addScaledVector(sightRight,-width)
+}
+function closeSight(){
+ sightRight.setFromMatrixColumn(camera.matrixWorld,0);
+ sightUp.setFromMatrixColumn(camera.matrixWorld,1);
+ closeRow(0,sightHead.set(game.x,.36,game.z),.59);
+ closeRow(3,sightHead.set(game.x,1.22,game.z),.74);
+ sightHead.set(0,.15,0);doc.head.localToWorld(sightHead);
+ closeRow(6,sightHead,.81);
+ closeRow(9,sightHead.addScaledVector(sightUp,.55),.55);
+ sightVolume.setFromPoints(closeTips).expandByPoint(camera.position)
+}
+function coversDentist(object,bounds){
+ const inverse=sightInverse.copy(object.matrixWorld).invert();
+ const ray=localView;
+ ray.origin.copy(camera.position).applyMatrix4(inverse);
+ if(bounds.containsPoint(ray.origin))return true;
+ for(let i=game.fern?6:0;i<closeTips.length;i++){
+  localTarget.copy(closeTips[i]).applyMatrix4(inverse);
+  ray.direction.subVectors(localTarget,ray.origin);
+  const limit=ray.direction.lengthSq();
+  ray.direction.normalize();
+  if(ray.intersectBox(bounds,localHit)&&ray.origin.distanceToSquared(localHit)<limit)return true
+ }
+ return false
+}
+function fadeSight(item,blocked,dt){
+ item.delay=blocked?C.sightHold:max(0,item.delay-dt);
+ item.fade=T.MathUtils.clamp(item.fade+dt*(item.delay?1/C.sightIn:-1/C.sightOut),0,1);
+ return T.MathUtils.smoothstep(item.fade,0,1)
+}
+// A soft local cutaway where the chair or display crosses a patrol.
+// The actual guard is drawn first. The normal depth and shadow passes
+// stay intact, and no part of the room outside the overlap changes colour.
+const patrolBufferSize=new T.Vector2();
+const patrolWindow={value:new T.Vector4()},aisleWindow={value:new T.Vector4()};
+const patrolInks=new Map();
+function trackCap(uniform,guard){
+ const u=uniform.value;
+ if(!guard.root.visible){u.z=0;return}
+ u.set(guard.x,1.48+guard.root.position.y,guard.z,1);
+ u.applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+ const pxPerUnit=.5*patrolBufferSize.y*camera.projectionMatrix.elements[5]/u.w;
+ u.set((.5+.5*u.x/u.w)*patrolBufferSize.x,(.5+.5*u.y/u.w)*patrolBufferSize.y,pxPerUnit,u.w);
+ if(game.phase==='playing'){
+  const scale=innerHeight/patrolBufferSize.y;
+  reserveTag(u.x*scale,innerHeight-u.y*scale,u.z*scale*.9,u.z*scale*1.35)
+ }
+}
+function patrolCutaway(o,guard){
+ const original=o.material;
+ const key=original.id*2+(guard===aisleWindow?1:0);
+ if(!original.transparent)o.renderOrder=1;
+ if(patrolInks.has(key)){o.material=patrolInks.get(key);return}
+ const ink=original.clone();
+ if(ink.isShaderMaterial)ink.uniforms={...original.uniforms};
+ // Keep opaque pieces depth-sorted inside the model, with source alpha
+ // used solely for the soft edges of this small viewing window.
+ if(!original.transparent){
+  ink.blending=T.CustomBlending;ink.blendSrc=T.SrcAlphaFactor;
+  ink.blendDst=T.OneMinusSrcAlphaFactor;ink.blendSrcAlpha=T.OneFactor;
+  ink.blendDstAlpha=T.OneMinusSrcAlphaFactor;
+ }
+ ink.customProgramCacheKey=()=>original.customProgramCacheKey()+'-patrol';
+ ink.onBeforeCompile=(shader,renderer)=>{
+  original.onBeforeCompile(shader,renderer);
+  shader.uniforms.patrolCap=guard;
+  shader.fragmentShader='uniform vec4 patrolCap;\n'+shader.fragmentShader.replace(/}\s*$/,`
+   if(patrolCap.z>0.){
+    vec2 gap=(gl_FragCoord.xy-patrolCap.xy)/patrolCap.z;
+    float close=1.-smoothstep(.78,1.56,length(gap*vec2(1.,.76)));
+    float front=smoothstep(.03,.6,patrolCap.w-1./gl_FragCoord.w);
+    gl_FragColor.a*=1.-.936*close*front;
+   }
+  }`)
+ };
+ patrolInks.set(key,ink);o.material=ink
+}
+function foregroundPiece(root,alpha=.045,fern=null,ignore=null){
  const parts=[];
  root.traverse(o=>{
-  if(!o.isMesh||o.material.isShaderMaterial||o.material.transparent)return;
+  if(o===ignore||(!o.isMesh&&!o.isSprite)||o.material===shade)return;
+  // The mayor's dream bubbles carry their own animated opacity.
+  if(o.isSprite&&root===game.mayor.root)return;
   const solid=o.material,ghost=solid.clone();
   ghost.onBeforeCompile=solid.onBeforeCompile;
   ghost.customProgramCacheKey=solid.customProgramCacheKey.bind(solid);
   ghost.transparent=true;ghost.depthWrite=false;ghost.forceSinglePass=true;
-  parts.push({o,solid,ghost})
+  // Preserve the glass hood, gold and steam animation uniforms.
+  if(solid.isShaderMaterial){
+   ghost.uniforms={...solid.uniforms,cutawayOpacity:{value:1}};
+   ghost.fragmentShader='uniform float cutawayOpacity;\n'+solid.fragmentShader.replace(/}\s*$/,'gl_FragColor.a*=cutawayOpacity;\n}')
+  }
+  if(o.isMesh&&!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+  if(o.isMesh&&root===game.mayor.root&&solid!==lit)patrolCutaway(o,patrolWindow);
+  // At shoulder height a desk lamp or the gold can hide an entire patrol.
+  if(o.isMesh&&(root===game.desks[8].root||root===game.desks[10].root))
+   patrolCutaway(o,root===game.desks[8].root?aisleWindow:patrolWindow);
+  if(o.isMesh&&root===game.targets[4].base)
+   patrolCutaway(o,aisleWindow);
+  parts.push({o,solid:o.material,ghost,bounds:o.isMesh?o.geometry.boundingBox:null})
  });
- game.foreground.push({x,z,width,depth,until,parts,fade:0})
+ game.foreground.push({root,parts,alpha,fern,fade:0,delay:0})
 }
-foregroundPiece(game.mayor.root,0,center,3.05,1.35,C.penthouseView.chairFade);
+foregroundPiece(game.mayor.root,.025);
 for(let i=4;i<6;i++){
- const b=game.targets[i];
- foregroundPiece(b.base,b.x,b.z,2.38,.58,5.75)
+ foregroundPiece(game.targets[i].base,.032);
+ const a=game.guards[i];
+ foregroundPiece(a.root,.14,null,a.alert)
 }
-for(const d of shelters)foregroundPiece(d.root,d.x,d.z,1.93,.75,2.38);
+for(const d of shelters)foregroundPiece(d.root);
+for(const f of game.ferns)if(f.fan.parent.parent===vault){
+ foregroundPiece(f.fan,.16,f);
+ // The pot can cover the lower body at eye level. Keep it solid in hiding.
+ for(const mesh of f.fan.parent.children)if(mesh.isMesh)foregroundPiece(mesh,.11,f)
+}
+function foregroundBlocked(item){
+ const root=item.root;
+ if(!root.visible)return false;
+ if(item.fern&&item.fern===game.fern)return root===item.fern.fan;
+ // At the near bend the tips of the fern can overlap the guard's boots.
+ if(item.fern&&root===item.fern.fan){
+  const a=game.guards[4],f=item.fern;
+  const dz=f.z-a.z,back=camera.position.z-a.z;
+  if(dz>0&&dz<back&&a.root.visible){
+   const u=dz/back;
+   const side=a.x+(camera.position.x-a.x)*u;
+   if(u*camera.position.y<3.1&&abs(side-f.x)<1.36)return true
+  }
+ }
+ // A rotating seat can touch the outline of the coat even when it is
+ // entirely ahead. Only fade it when the sight line heads toward its axis.
+ if(root===game.mayor.root&&
+    (game.x-root.position.x)*(camera.position.x-game.x)+
+    (game.z-root.position.z)*(camera.position.z-game.z)>=0)return false;
+ // Room groups sit at world height zero. Fronds are nested in their pots.
+ const x=item.fern?item.fern.x:root.position.x;
+ const z=item.fern?item.fern.z:root.position.z;
+ const r=root===game.mayor.root?5:3.3;
+ if(x+r<sightVolume.min.x||x-r>sightVolume.max.x||
+    z+r<sightVolume.min.z||z-r>sightVolume.max.z)return false;
+ root.updateWorldMatrix(true,true);
+ for(const part of item.parts){
+  if(!part.bounds)continue;
+  let node=part.o;
+  while(node!==root&&node.visible)node=node.parent;
+  if(node===root&&coversDentist(part.o,part.bounds))return true
+ }
+ return false
+}
 function clearForeground(dt){
  if(game.floor!==2)return;
- const drift=(camera.position.x-game.x)/max(.01,camera.position.z-game.z);
+ renderer.getDrawingBufferSize(patrolBufferSize);
+ trackCap(patrolWindow,game.guards[5]);
+ trackCap(aisleWindow,game.guards[4]);
+ closeSight();
  for(const item of game.foreground){
-  const dz=item.z-game.z;
-  const between=dz>item.depth&&dz<item.until;
-  const blocked=between&&abs(item.x-game.x-drift*dz)<item.width;
-  if(!blocked&&!item.fade)continue;
-  const fade=T.MathUtils.clamp(item.fade+dt*(blocked?1/C.sightIn:-1/C.sightOut),0,1);
-  if(fade===item.fade)continue;
-  item.fade=fade;
-  const opacity=1-.965*T.MathUtils.smoothstep(fade,0,1);
-  for(const part of item.parts){
-   part.ghost.opacity=opacity;
-   part.o.material=fade?part.ghost:part.solid
+  const blocked=foregroundBlocked(item);
+  if(!blocked&&!item.fade&&!item.delay)continue;
+  const fade=fadeSight(item,blocked,dt);
+  const opacity=1-(1-(item.fern&&item.fern===game.fern ? .39 : item.alpha))*fade;
+  for(const {o,solid,ghost} of item.parts){
+   ghost.opacity=solid.opacity*opacity;
+   if(ghost.isShaderMaterial)ghost.uniforms.cutawayOpacity.value=opacity;
+   o.material=fade?ghost:solid
+  }
+  if(item.root===game.mayor.root){
+   for(const cloud of game.mayor.letters)if(cloud.visible)cloud.material.opacity*=opacity;
+   if(game.mayor.puff.visible)for(const ring of game.mayor.hoops)ring.material.opacity*=opacity
   }
  }
 }
-// A level view down the lift axis. Pull back on narrow screens about the same target.
+// Same lens, roll, follow rate and trailing distance as in the lobby.
+// Shift the line of sight to the open shoulder on the much wider terrace.
 function framePenthouse(){
- const v=C.penthouseView,fit=max(1,v.fit/camera.aspect);
- aim.set(0,0,center+v.target);
- camera.position.set(0,v.height*fit,aim.z+(v.back-v.target)*fit)
+ followDentist(game.x,game.z,0,true)
 }
-function followDentist(x,z,dt){
- if(game.floor===2)return framePenthouse();
- const follow=1-Math.exp(-dt*C.followRate);
- const hall=game.floor===0,view=C.hallView;
+function followDentist(x,z,dt,snap=false){
+ const follow=snap?1:1-Math.exp(-dt*C.followRate);
+ const hall=game.floor!==1,view=C.hallView;
  const wide=T.MathUtils.smoothstep(camera.aspect,1.22,1.73);
  const lateral=hall ? .88-.28*wide : .46*wide;
- const track=T.MathUtils.clamp(x,-C.limit,C.limit)*lateral;
+ const roof=game.floor===2,r=C.terraceView;
+ const offset=r.shoulder*T.MathUtils.smoothstep(camera.aspect,.85,1.66);
+ const track=roof ? x*.84+offset : T.MathUtils.clamp(x,-C.limit,C.limit)*lateral;
  camera.position.x+=(track-camera.position.x)*follow;
  camera.position.z+=(z+(hall?view.back:C.followBack)-camera.position.z)*follow;
+ if(roof){
+  camera.position.y=r.height;
+  aim.set(camera.position.x-.12*offset,r.height-r.drop,camera.position.z-view.aim);
+  return
+ }
  camera.position.y=(hall?view.height:C.followHeight)+.1*max(0,1-game.duct.puff*3)*sin(55*game.duct.puff);
  const reveal=game.floor===1?C.benchLook*T.MathUtils.smoothstep(camera.position.z-C.followBack+C.pitch,-7,0):0;
  aim.set(camera.position.x,1.18,camera.position.z-(hall?view.aim:C.followAim)+reveal)
@@ -6498,10 +7134,11 @@ for(let i=game.floor*2;i<game.floor*2+2;i++){
  if(distance<nearest){nearest=distance;focus=i}
 }
 if(game.cop>=0)focus=game.cop;lightPatrol(lamp,game.guards[focus],1);
-lightPatrol(distant,game.guards[focus^1],.72);
+const other=game.guards[focus^1];
+lightPatrol(distant,other,other.root.visible?1:0);
 camera.lookAt(aim);
-if(game.floor!==2)camera.rotateZ(title?.034:C.roll);
-camera.updateMatrixWorld();frameCloseup();swingBrass(t,z);sky.position.copy(camera.position);swingNight(t,z);if(vault.visible)game.city.animate(t);sun.position.set(x+7,17,z+3);sun.target.position.set(x,0,z-5);drawDrops();drawRattle();
+camera.rotateZ(title?.034:C.roll);
+camera.updateMatrixWorld();frameCloseup();swingBrass(t,z);sky.position.copy(camera.position);swingNight(t,z);if(vault.visible){game.city.animate(t);swingMoon(t)}sun.position.set(x+7,17,z+3);sun.target.position.set(x,0,z-5);drawDrops();drawRattle();
 if(game.phase==='playing')startTags();
 drawWindKey();revealDentist(dt);clearForeground(dt);drawShelters(dt);drawClack();
 if(game.phase==='playing'){
@@ -7425,15 +8062,18 @@ function prepareHallLighting(){
  renderer.setRenderTarget(composer.readBuffer);
  for(const bay of [bays[2],bays[3]])renderer.compile(bay,camera,scene);
  for(const strip of game.timber)if(strip.f===1)renderer.compile(strip.panel,camera,scene);
- for(const prop of [game.guards[2].root,game.targets[2].base,game.lifts[1].root,windKey.mount,waves,rattles,woodRing,drops,particles]){
+ for(const prop of [archiveVault,game.guards[2].root,game.targets[2].base,game.lifts[1].root,windKey.mount,waves,rattles,woodRing,drops,particles]){
   renderer.compile(prop,camera,scene)
  }
  renderer.initTexture(archiveTiles.userData.print);
+ // Prepare lit vault paper before entering the lift.
+ renderer.compile(vault,camera,scene);
  renderer.setRenderTarget(null);
  composer.renderToScreen=false;
  composer.render(0);
  composer.renderToScreen=true
 }
+scene.traverse(o=>{if(o.isMesh&&o.castShadow)o.layers.enable(7)});
 prepareHallLighting();
 game.prelude=makePrelude();
 setBookStage(game.prelude);
@@ -7444,7 +8084,11 @@ if(!game.low&&game.clock>.6){game.slow=max(0,game.slow+(dt>.020?1:-1));if(game.s
  const shadow=lamp.shadow;
  shadow.mapSize.set(768,768);
  if(shadow.map)shadow.map.setSize(768,768);
- shadow.radius=.68;resize()}}
+ shadow.radius=.68;
+ const far=distant.shadow;
+ far.mapSize.set(512,512);
+ if(far.map)far.map.setSize(512,512);
+ far.radius=.58;resize()}}
 draw(dt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script></body></html>
