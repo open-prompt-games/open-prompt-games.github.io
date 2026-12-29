@@ -84,5 +84,6 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Turbo Compiler IV](https://open-prompt-games.github.io/#turbo-compiler-iv)
 - [Digital Detox Brawler](https://open-prompt-games.github.io/#digital-detox-brawler)
 - [Abrissbirnenführer Im Vorgarten](https://open-prompt-games.github.io/#abrissbirnenfuehrer-im-vorgarten)
+- [Zieh Den Drachen Runter](https://open-prompt-games.github.io/#zieh-den-drachen-runter)
 
 The 3D engine is three.js, under the MIT license. The titles are set in Bowlby One, under the SIL Open Font License.
