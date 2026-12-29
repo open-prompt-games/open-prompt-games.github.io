@@ -46,7 +46,6 @@
 #mark{position:absolute;text-align:center;transform:translate(-50%,-50%);color:#163441;font:min(2.12vh,2.52vw) Impact;letter-spacing:.05em;background:#ffcc45;white-space:nowrap;padding:.32em .75em;box-shadow:0 4px #69351e}
 #mark:after{content:'';position:absolute;left:45%;top:100%;border:.55em solid transparent;border-top-color:#ffcc45}
 
-#fernHint{position:absolute;background:#8dfbd5;color:#09273b;transform:translate(-50%,-50%);white-space:nowrap;font:min(2vh,1.97vw) Impact;letter-spacing:.055em;padding:.35em .72em;box-shadow:0 .2em #06474b}
 #keys,#music{background:#0b0d28e8;color:#dae3ff;border:1px solid #49517d}#music{background:#0b0d28}
 #keys{font-size:min(2.1vh,2.35vw)}
 #clack{position:absolute;pointer-events:none;color:#ffdf21;font:italic min(6.7vh,8vw)/1 Impact;letter-spacing:.025em;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:.116em #1a1025;text-shadow:.042em .07em #e46118,.07em .11em #1a1025;z-index:2}
@@ -244,6 +243,11 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
 #keys kbd{font:bold .91em Arial;background:#ffe4a0;color:#131d34;border-radius:.23em;padding:.18em .37em;box-shadow:0 .14em #b37033}
 #keys kbd:not(:first-child){margin-left:.52em}
 #music{color:#ffe7ae;border-color:#c99558}
+#hud[data-floor="2"] #note{top:1.6%;bottom:auto}
+#hud[data-floor="2"] #boardHint{bottom:6.7%}
+#hud[data-floor="2"] #keys{bottom:1%}
+.tag[data-floor="2"]{scale:.85;transform-origin:top left}
+@media(max-aspect-ratio:5/3){.tag[data-floor="2"]{scale:.77}}
 #note.archive{top:auto;bottom:17%}
 #note.hallTip{top:auto;bottom:11%}
 #hud:has(#boardHint:not([hidden])) #note.hallTip{bottom:17%}
@@ -267,7 +271,7 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
   <path d="M31 19 L34 44 M35 100 L38 97" stroke="#fff4cc" stroke-width="3" stroke-linecap="round"/>
   <path d="M16 39L3 25L12 47 M67 39L82 26L71 48" fill="#ff4339" stroke="#ffedbd" stroke-width="2"/>
  </g>
-</svg><div id="clack" hidden><span>KLACK!</span><b class="distance"></b></div><div id="mark"></div><div id="steal" hidden><div><kbd>LEERTASTE</kbd> STEHLEN</div></div><div id="pocketed" hidden>+1 GEBISS</div><div id="fernHint" hidden></div><div id="note"></div><div id="keys"><span><kbd>WASD / ↑←↓→</kbd> Gehen <kbd>Z</kbd> Farn / Schacht <kbd>X</kbd> Gold werfen</span><span><kbd>LEERTASTE</kbd> Stehlen · Zum Dämpfen gedrückt halten</span></div></div>
+</svg><div id="clack" hidden><span>KLACK!</span><b class="distance"></b></div><div id="mark"></div><div id="steal" hidden><div><kbd>LEERTASTE</kbd> STEHLEN</div></div><div id="pocketed" hidden>+1 GEBISS</div><div id="note"></div><div id="keys"><span><kbd>WASD / ↑←↓→</kbd> Gehen <kbd>Z</kbd> Farn / Schacht <kbd>X</kbd> Gold werfen</span><span><kbd>LEERTASTE</kbd> Stehlen · Zum Dämpfen gedrückt halten</span></div></div>
 <div class="tag"><div class="stats"><div class="floorRow"><span id="floorNo"></span><span id="floorName"></span></div>
 <div class="tally"><svg viewBox="0 0 44 40" aria-hidden="true">
 <path fill="#ed6271" stroke="#351f38" stroke-width="2.6" d="M2 17Q1 3 22 3T42 17L40 30Q22 43 4 30Z"/>
@@ -547,28 +551,14 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 // Round and simulation
 const C={
+ balcony:{rear:-8.35,front:6.65,start:-2.65,speed:2.72,aisle:6.06,backX:9.66,frontX:8.16,pan:.28,sweep:.19,repeatRange:2.4},
  prologue:{turn:1.55,raise:1.17,full:2.59,end:4.96},
  rattleStroke:0.46,rattleOpacity:0.45,
- showcase:{half:2.06,front:3.9,sill:-43.56,power:24,reach:4.2},
+ penthouseView:{height:14.8,back:24,target:4.35,fit:1.62,fov:45.5,clampZoom:1.025,chairFade:13.5},
  hallView:{height:10.4,back:10.3,aim:15.05,clampZoom:1.26},
- watch:{
-  ceiling:14.35,tilt:-.46,cycle:8,
-  // Anchor x, z, centre height, radius, swing in radians, phase in teeth.
-  places:[
-   [-3.76,-1.38,5.16,1.96,.148,0],
-   [ 5.74,-5.24,6.75,1.86,.174,2],
-   [-4.28,-11.87,4.96,1.88,.176,4],
-   [ 4.42,-14.5,5.51,1.72,.168,0],
-   [-4.38,-19.1,5.07,1.94,.179,6],
-   [ 4.52,-25.5,5.33,1.96,.175,2],
-   [-4.42,-30.7,5.04,1.86,.178,4],
-   [ 4.34,-35.8,4.92,1.83,.179,0],
-   [-4.21,-41.7,4.85,1.96,.175,6]
-  ]
- },
- pointsPerSet:1000,pointsPerGold:100,pendantHeight:7.95,eyeClose:.158,eyeOpen:.125,eyeSpeed:29,benchLook:5.96,benchDepth:1.65,benchFront:5.55,benchRear:-48.1,stoneAlpha:.105,sightIn:.105,sightOut:.24,sightHold:.15,vaultBloom:.055,vaultBeam:48,vaultSpill:.48,vaultHaze:.30,sleepTilt:.49,followHeight:14.8,followBack:12.6,followAim:18.25,followFov:51,followRate:9,clampZoom:1.375,clampIn:.39,clampOut:.48,ringRadius:4.92,ringAxis:2.14,ringArc:.71,ringStart:[.56,-.17],matHalf:2.24,matFront:11.1,matBack:13.45,vaultZ:-11.9,vaultR:14.4,vaultLimit:13.33,caseWing:9.1,chairTurn:.335,chairScale:1.41,kennelShift:3.58,dogX:6.65,dogZ:-4.23,prizeX:6.69,prizeZ:-6.53,prizeReach:2.08,listenTime:1.68,wisdomGold:3,ventX:-6.42,ventZ:-4.12,ventReach:3.98,suck:.46,ductTime:1.04,launch:.5,scratchTime:1.12,clackJog:3.58,inspectTime:3.85,snorePeriod:7.85,inhale:1.75,blast:1.78,windSpeed:18.9,blowback:4.85,shelterDepth:3.72,shelterWidth:1.64,rearPages:124,mouthPages:38,pageCount:258,toyRun:2.56,tileReach:1.19,tileFlare:.072,tilePreview:.38,wedgeGlow:1.16,wedgeRim:.095,wedgeMargin:1.01,wedgePreview:.78,cruise:18,reverseShot:5.7,endCard:8.52,clipDelay:2,bellRun:4.15,bellSide:4.75,bellPause:.42,bellSearch:13,bellApproach:10,rattleRadius:3.1,cornerStart:3.9,cornerDepth:4.7,cornerMargin:.35,cornerSeconds:.32,dropCount:3,dropDelay:.24,dropLife:1.08,dropSize:.265,poolWidth:2.65,poolAt:5.1,poolDepth:3.88,mayorTime:2.05,roll:.115,swing:.37,boardsAt:[10.72,19.94],boardRight:7.4,alleyEdge:-4.16,screenStart:7.15,runnerWidth:2.42,bridgeGap:2.04,bridgePostZ:-13.36,watchLeft:-2.38,leftDesk:-2.98,slat:.61,woodWarn:.45,woodAlarm:1.6,creep:.78,creakSearch:3.72,pitch:64,rideTime:2.25,doorTime:1.04,flight:.69,pingRadius:14,lureTime:4.7,lureStop:1.55,deskX:1.45,deskZ:.79,deskReach:1.16,deskRadius:.53,spotTime:1,tap:.27,capacity:8,refill:3.2,gaspTime:.82,gaspRange:5.8,clackTicks:120,windTicks:60,clicks:[0,14,26,36,44,51,56],travel:1.04,waveLife:1.88,hearing:11.4,leash:6.25,search:2.86,pursuit:[1.42,1.52,1.65,1.8,2,2.18],openTime:.42,caseCoreX:1.14,caseCoreZ:.98,caseRound:.94,columnRadius:1.12,slideSpeed:.76,pillarX:3.55,pillarZ:2.42,sidePostX:6.8,sidePostZ:-11.9,lobbyDepth:24.65,lobbyAngle:.335,lobbyReturnPan:-.43,torchAngle:.57,postRadius:.48,wallPostRadius:.64,torchPower:69,lightTail:5.6,beamHaze:.43,crouch:.558,pace:3.72,fernReach:3.85,diveTime:.2,potScale:.075,dt:1/60,speed:2.85,accel:12,reach:1.96,span:24,exit:-43.45,warning:1.25,limit:5.55,patrol:[.57,1.1,2.7,3.1,3.6,4],jitter:.155,backSweep:.27,range:[4,4,4.6,5,5.6,6],xs:[3.05,-3.05,3.05,-3.05,3.05,-3.35]};
+ pointsPerSet:1000,pointsPerGold:100,pendantHeight:7.95,eyeClose:.158,eyeOpen:.125,eyeSpeed:29,benchLook:5.96,benchDepth:1.65,benchFront:5.55,benchRear:-48.1,stoneAlpha:.105,sightIn:.105,sightOut:.24,sightHold:.15,vaultBloom:.055,vaultBeam:48,vaultSpill:.48,vaultHaze:.30,sleepTilt:.49,followHeight:14.8,followBack:12.6,followAim:18.25,followFov:51,followRate:9,clampZoom:1.375,clampIn:.39,clampOut:.48,ringRadius:4.92,ringAxis:2.14,ringArc:.71,ringStart:[.56,-.17],matHalf:2.24,matFront:11.1,matBack:13.45,vaultZ:-11.9,vaultR:14.4,vaultLimit:13.33,caseWing:9.1,chairTurn:.335,chairScale:1.41,dogX:6.65,dogZ:-4.23,prizeX:6.69,prizeZ:-6.53,prizeReach:2.08,listenTime:1.68,wisdomGold:3,ventX:-6.42,ventZ:-4.12,ventReach:3.98,suck:.46,ductTime:1.04,launch:.5,scratchTime:1.12,clackJog:3.58,inspectTime:3.85,snorePeriod:7.85,inhale:1.75,blast:1.78,windSpeed:18.9,blowback:4.85,shelterDepth:3.72,shelterWidth:1.64,rearPages:124,mouthPages:38,pageCount:258,toyRun:2.56,tileReach:1.19,tileFlare:.072,tilePreview:.38,wedgeGlow:1.16,wedgeRim:.095,wedgeMargin:1.01,wedgePreview:.78,cruise:18,reverseShot:5.7,endCard:8.52,clipDelay:2,bellRun:4.15,bellSide:4.75,bellPause:.42,bellSearch:13,bellApproach:10,rattleRadius:3.1,cornerStart:3.9,cornerDepth:4.7,cornerMargin:.35,cornerSeconds:.32,dropCount:3,dropDelay:.24,dropLife:1.08,dropSize:.265,poolWidth:2.65,poolAt:5.1,poolDepth:3.88,mayorTime:2.05,roll:.115,swing:.37,boardsAt:[10.72,19.94],boardRight:7.4,alleyEdge:-4.16,screenStart:7.15,runnerWidth:2.42,bridgeGap:2.04,bridgePostZ:-13.36,watchLeft:-2.38,leftDesk:-2.98,slat:.61,woodWarn:.45,woodAlarm:1.6,creep:.78,creakSearch:3.72,pitch:64,rideTime:2.25,doorTime:1.04,flight:.69,pingRadius:14,lureTime:4.7,lureStop:1.55,deskX:1.45,deskZ:.79,deskReach:1.16,deskRadius:.53,spotTime:1,tap:.27,capacity:8,refill:3.2,gaspTime:.82,gaspRange:5.8,clackTicks:120,windTicks:60,clicks:[0,14,26,36,44,51,56],travel:1.04,waveLife:1.88,hearing:11.4,leash:6.25,search:2.86,pursuit:[1.42,1.52,1.65,1.8,2,2.18],openTime:.42,caseCoreX:1.14,caseCoreZ:.98,caseRound:.94,columnRadius:1.12,slideSpeed:.76,pillarX:3.55,pillarZ:2.42,sidePostX:6.8,sidePostZ:-11.9,lobbyDepth:24.65,lobbyAngle:.335,lobbyReturnPan:-.43,torchAngle:.57,postRadius:.48,wallPostRadius:.64,torchPower:69,lightTail:5.6,beamHaze:.43,crouch:.558,pace:3.72,fernReach:3.85,diveTime:.2,potScale:.075,dt:1/60,speed:2.85,accel:12,reach:1.96,span:24,exit:-43.45,warning:1.25,limit:5.55,patrol:[.57,1.1,2.7,3.1,3.6,4],jitter:.155,backSweep:.27,range:[4,4,4.6,5,5.6,6],xs:[3.05,-3.05,3.05,-3.05,3.05,-3.35]};
 const center=C.vaultZ-2*C.pitch;
-const game={prelude:null,showcase:null,gearTrain:null,watches:[],watchTime:0,watchIndex:-1,foreground:[],fernFocus:0,cutaways:[],closeup:0,pulse:0,dogs:[],duct:{active:false,time:0,port:0,x:0,z:0,puff:5,safe:0},storm:{},startedAt:0,elapsed:0,drive:{time:0,speed:0,miles:0,away:0,snap:0},corners:[],sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:0,yaw:0,lx:0,ly:0,lz:0,reach:C.poolAt+C.poolDepth,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
+const game={prelude:null,watchTime:0,watchIndex:-1,foreground:[],cutaways:[],closeup:0,pulse:0,dogs:[],prizes:[],duct:{active:false,time:0,port:0,x:0,z:0,puff:5,safe:0},storm:{},startedAt:0,elapsed:0,drive:{time:0,speed:0,miles:0,away:0,snap:0},corners:[],sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:0,yaw:0,lx:0,ly:0,lz:0,reach:C.poolAt+C.poolDepth,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
 const $=id=>document.getElementById(id),pi=Math.PI,{sin,cos,abs,min,max}=Math;
 const floors=[
  {name:'RATHAUS',tile:0x485680,light:0x8795ba,rug:0x983969,panel:0x138e8a,ink:0x143348,sign:'#173949'},
@@ -672,12 +662,6 @@ function packTorchBlocks(packed,offset,guard,floor){
  }
  return count
 }
-// Shared world-space shadow plates for the cut-paper watches on the lobby floor.
-game.watchPrints={
- centres:{value:C.watch.places.map(()=>new T.Vector4())},
- axes:{value:C.watch.places.map(()=>new T.Vector4())},
- count:{value:0}
-};
 class TorchMist extends ShaderPass{
  constructor(){
   super({uniforms:{
@@ -795,33 +779,6 @@ class TorchMist extends ShaderPass{
     vec3 amber=mix(vec3(1.72,.615,-.076),vec3(1.29,.294,-.057),t)*(.84+.16*focus);
     return stop.w*smoothstep(0.,pixel*.78,edge)*(amber+rim*vec3(1.25,1.32,.102));
    }
-   uniform int fobCount;
-   uniform vec4 fobCentre[${C.watch.places.length}],fobAxis[${C.watch.places.length}];
-   void watchShadows(vec3 world){
-    if(fobCount==0)return;
-    float pixel=clamp(length(fwidth(world.xz))*.45,.009,.088);
-    if(world.y<-.05||world.y>.31||world.z>3.9||world.z< -44.||abs(world.x)>7.46)return;
-    float ink=0.;
-    for(int i=0;i<${C.watch.places.length};i++){
-     vec4 axis=fobAxis[i];
-     if(i>=fobCount)break;
-     vec4 fob=fobCentre[i];
-     vec2 offset=(world.xz-fob.xy+world.y*vec2(fob.w,.52))*fob.z;
-     if(max(abs(offset.x),abs(offset.y))>1.65)continue;
-     // Undo the stage foreshortening and the pendulum's actual rotation.
-     offset.y*= -axis.z;
-     vec2 p=vec2(dot(offset,axis.xy),dot(offset,vec2(-axis.y,axis.x)));
-     float body=length(p)-1.;
-     vec2 crown=abs(p-vec2(0.,1.053))-vec2(.137,.109);
-     float bow=abs(length(p-vec2(0.,1.30))-.155)-.039;
-     float shape=min(body,min(max(crown.x,crown.y),bow));
-     float edge=.021+pixel*fob.z;
-     ink=max(ink,axis.w*(1.-smoothstep(-edge,edge,shape)));
-    }
-    vec3 paper=gl_FragColor.rgb;
-    vec3 night=vec3(.0006,.0009,.003)+paper*vec3(.105,.128,.205);
-    gl_FragColor.rgb=mix(paper,night,ink);
-   }
    void patrolLight(vec3 world){
     // Use the floor plane at the pixel's ray so raised planks don't
     // break the straight boundary into little steps.
@@ -937,7 +894,6 @@ class TorchMist extends ShaderPass{
     gl_FragColor=texture2D(tDiffuse,v);
     vec4 farPoint=fromClip*vec4(v*2.-1.,texture2D(sceneZ,v).r*2.-1.,1.);
     vec3 world=farPoint.xyz/farPoint.w;
-    watchShadows(world);
     patrolLight(world);
      // Print the headlamp after the patrol shadows, only on the floor.
     // Let the bright, hard edges of the guards' beams retain their colour.
@@ -950,9 +906,6 @@ class TorchMist extends ShaderPass{
      gl_FragColor.rgb+=mix(vec3(.25,.088,.009),vec3(.50,.28,.066),falloff)*glow;
     }
    }`});
-  this.uniforms.fobCentre=game.watchPrints.centres;
-  this.uniforms.fobAxis=game.watchPrints.axes;
-  this.uniforms.fobCount=game.watchPrints.count;
   this.uniforms.desks=deskCenters;this.uniforms.mayorXZ=mayorLens;
   this.material.depthTest=false;this.material.depthWrite=false
  }
@@ -989,7 +942,7 @@ class TorchMist extends ShaderPass{
   u.toLamp.value.copy(lamp.shadow.matrix);
   u.eye.value.copy(camera.position);u.source.value.copy(lamp.position);
   u.axis.value.subVectors(lamp.target.position,lamp.position).normalize();
-  u.cone.value=Math.tan(lamp.angle);u.reach.value=lamp.distance;u.power.value=C.beamHaze*lamp.intensity/C.torchPower*(game.floor===2?C.vaultHaze:1);u.steps.value=game.low?12:game.floor===2||game.closeup>.01?20:32;
+  u.cone.value=Math.tan(lamp.angle);u.reach.value=lamp.distance;u.power.value=C.beamHaze*lamp.intensity/C.torchPower*(game.floor===2?C.vaultHaze:1);u.steps.value=game.low?(game.floor===2?8:12):game.floor===2||game.closeup>.01?20:32;
   super.render(renderer,write,read,dt,mask)
  }
 }
@@ -1355,20 +1308,17 @@ function wings(arch){
  }
 }
 // Ink shadows and fractured gold piping on the central runner.
-function stageFloor(p,style,open=false){
+function stageFloor(p,style){
  const flat=group(p,0,.026,0);flat.rotation.x=-pi/2;
  for(let j=0;j<6;j++){
   const y=j*4-4,a=j%2?1:-1;
   for(const s of [-1,1]){
    const edge=2.3*s;
-   if(!open){
    shard(flat,[[edge,y],[s*1.41,y+1.12*a+2],[edge,y+4]],0x221836,.003,0);
    shard(flat,[[edge,y],[s*1.41,y+1.12*a+2],[s*1.53,y+1.12*a+2]],gold,.003,.004);
    shard(flat,[[edge,y+4],[s*1.41,y+1.12*a+2],[s*1.53,y+1.12*a+2]],gold,.003,.004);
-   }
    shard(flat,[[s*7.9,y],[s*7.9,y+3.9],[s*2.35,y+2+a*1.5],[s*5.2,y+2.2]],style.ink,.003,0)
   }
-  if(open)continue;
   shard(flat,[[0,y+.32],[-.65,y+1.05],[.16*a,y+3.7],[.65,y+1.05]],0x3c1736,.003,0);
   shard(flat,[[0,y+.49],[-.33,y+1.05],[.1*a,y+2.35],[.33,y+1.05]],style.rug,.003,.004)
  }
@@ -1398,7 +1348,7 @@ function midnightPaper(){
  return m
 }
 const flatInk=midnightPaper();
-// Shared foil texture for the Mayor's watch and dental tools.
+// Rolled foil on the dental tools.
 function rolledGold(){
  return rolledGold.texture??=paint(256,256,c=>{
   const g=c.createLinearGradient(36,8,198,248);
@@ -1833,8 +1783,7 @@ const style=floors[i>>1],z=bayZ(i),p=group(scene,0,0,z);bays.push(p);
 if(!(i%2))servicePassage(p,z);
 // Flat printed trim receives the beam but cannot cast false shadows over the tiles.
 const boards=new T.Group();
-const glazed=i<2;
-stageFloor(boards,style,glazed);
+stageFloor(boards,style);
 if((i>>1)!==1){
  brassPendulum(i,2.1,z-6.7,i*1.6+.38);
  brassPendulum(i,i===4?3.4:-1.7,z-15.35,i*1.6+3.1);
@@ -1842,13 +1791,11 @@ if((i>>1)!==1){
 }
 // Skew shared tile corners in alternating rows, leaving a continuous floor.
 for(let j=0;j<12;j++)for(let k=0;k<8;k++){
- if(glazed&&(k===3||k===4))continue;
  const tile=box(boards,(j+k)%2?style.tile:style.light,k*2-7,-.102,3-j*2,1.99,.2,1.99);
  const pos=tile.geometry.attributes.position;
  for(let v=0;v<pos.count;v++){
   const row=j+(pos.getZ(v)<0?1:0),col=k+(pos.getX(v)>0?1:0);
   pos.setX(v,pos.getX(v)+(col===0||col===8?0:.63*cos(row*2.094+col*.57)));
-  if(glazed&&(col===3||col===5))pos.setX(v,(col-4)*2.21-tile.position.x);
   pos.setZ(v,pos.getZ(v)+(row===0||row===12?0:.59*sin(col*1.6+row*.43)))
  }
 }
@@ -1863,9 +1810,9 @@ if(i===0){
   box(boards,gold,s*7.5,1.74,7,.38,.16,6)
  }
 }
-if(!glazed)box(boards,style.rug,0,0,-8,4.7,.024,24);
+box(boards,style.rug,0,0,-8,4.7,.024,24);
 for(let s of [-1,1]){
-if(!glazed)for(let x of [2.05,2.23])box(boards,gold,x*s,.016,-8,.055,.01,24);
+for(let x of [2.05,2.23])box(boards,gold,x*s,.016,-8,.055,.01,24);
 for(let j=0;j<4;j++)if(i%2||s<0||j!==1)arcade(p,s,-6*j,style,i===3&&j>=2);
 if((i>>1)===1){if(i%2||s<0)archive(p,s,-4.88);if(i!==3)archive(p,s,-18.54)}
 if((i>>1)===2){
@@ -2044,6 +1991,8 @@ function makeTreasury(){
   const before=vault.children.length;plant(vault,x,z);
   const pot=vault.children[before];batch(pot);tint(pot,inkWash(.48))
  }
+ // Fade the wheel when it hides the dentist on the far side of the room.
+ sightPiece(door,inkWash(.38),.035);
  batch(shell);tint(shell,inkWash(.38));
  batch(lamps);tint(lamps,new T.MeshBasicMaterial({color:new T.Color(.94,.49,.115)}));
  vault.visible=false;return vault
@@ -2555,415 +2504,21 @@ function brassClips(parent,topY,thickness,positions){
 
 
 
-// Pressed brass winding bow. Its slight crown rolls the reflection across the wings.
-function makeWindingKey(parent){
- const root=group(parent),metal=group(root),axle=group(metal,0,.29,0);
- const brass=paint(256,256,(c,w,h)=>{
-  const wash=c.createLinearGradient(0,0,85,224);
-  for(const [u,col] of [[0,'#a24a10'],[.13,'#fff5ba'],[.2,'#ffb838'],[.29,'#964006'],[.35,'#f6940f'],[.46,'#ffdf64'],[.5,'#fffae5'],[.53,'#ffea94'],[.62,'#ffb616'],[.68,'#b45812'],[.76,'#ffbf2e'],[.9,'#ffeda1'],[1,'#be5d0d']])wash.addColorStop(u,col);
-  c.fillStyle=wash;c.fillRect(0,0,w,h);
-  for(let i=0;i<256;i+=3){c.fillStyle='#62280413';c.fillRect(0,i,w,1)}
- });
- const foil=new T.MeshMatcapMaterial({matcap:brass,vertexColors:true,color:new T.Color(1.64,1.37,1.08)});
- const bright=0xffffff,warm=0xffdb94,shadeGold=0xb26932,umber=0x5e2c22;
- const foot=mesh(root,new T.PlaneGeometry(2.1,1.82),shade,0,.009,0);
- foot.rotation.x=-pi/2;
- // Turned socket with a knurled rim and two slotted screws.
- drum(metal,umber,0,.049,0,.58,.092,.592,36);
- drum(metal,warm,0,.123,0,.535,.106,.581,36);
- drum(metal,bright,0,.187,0,.505,.042,.535,36);
- drum(metal,shadeGold,0,.225,0,.317,.057,.342,28);
- drum(metal,bright,0,.272,0,.284,.058,.318,28);
- for(let i=0;i<32;i++){
-  const a=2*pi*i/32;
-  box(metal,shadeGold,.558*sin(a),.12,.558*cos(a),.034,.061,.019).rotation.y=a
- }
- for(const s of [-1,1]){
-  const screw=group(metal,s*.4,.216,s*.093);
-  drum(screw,umber,0,0,0,.08,.019,.082,12);
-  drum(screw,bright,0,.016,0,.061,.022,.069,12);
-  box(screw,umber,0,.029,0,.101,.01,.021).rotation.y=.62*s
- }
- axle.rotation.set(-.143,-.71,0,'YXZ');
- drum(axle,bright,0,.761,0,.183,1.54,.166,28);
- for(const [y,r,h,b,col] of [[.06,.22,.11,.26,shadeGold],[.14,.235,.05,.22,bright],[.22,.177,.106,.237,warm],[1.12,.201,.052,.18,shadeGold],[1.18,.27,.078,.204,bright],[1.246,.258,.06,.264,shadeGold],[1.332,.323,.114,.262,bright],[1.458,.3,.162,.322,warm],[1.55,.282,.043,.31,shadeGold]]){
-  drum(axle,col,0,y,0,r,h,b,28)
- }
- const bow=group(axle,0,2.49,0);
- const shape=new T.Shape();
- shape.moveTo(0,.388);
- shape.bezierCurveTo(.305,.388,.514,.773,.967,.773);
- shape.bezierCurveTo(1.4,.773,1.74,.445,1.74,0);
- shape.bezierCurveTo(1.74,-.463,1.433,-.782,.967,-.782);
- shape.bezierCurveTo(.586,-.782,.525,-.629,.36,-.713);
- shape.quadraticCurveTo(.241,-.79,.205,-.967);
- shape.lineTo(-.205,-.967);
- shape.quadraticCurveTo(-.241,-.79,-.36,-.713);
- shape.bezierCurveTo(-.525,-.629,-.586,-.782,-.967,-.782);
- shape.bezierCurveTo(-1.433,-.782,-1.74,-.463,-1.74,0);
- shape.bezierCurveTo(-1.74,.445,-1.4,.773,-.967,.773);
- shape.bezierCurveTo(-.514,.773,-.305,.388,0,.388);
- for(const s of [-1,1]){
-  const hole=new T.Path();
-  hole.absarc(s*.967,0,.525,0,2*pi,false);
-  shape.holes.push(hole)
- }
- const plate=new T.ExtrudeGeometry(shape,{depth:.168,curveSegments:12,bevelSize:.059,bevelThickness:.063,bevelSegments:3});
- plate.translate(0,0,-.084);
- const pos=plate.attributes.position,n=plate.attributes.normal;
- for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),a=.147*x,c=cos(a),s=sin(a),nx=n.getX(i),nz=n.getZ(i);
-  pos.setZ(i,pos.getZ(i)-.074*x*x);
-  n.setXYZ(i,nx*c+nz*s,n.getY(i),nz*c-nx*s)
- }
- mesh(bow,plate,bright);
- for(const s of [-1,1]){
-  for(const [r,t,z,col] of [[.592,.019,.144,shadeGold],[.624,.013,.148,bright]]){
-   const bead=new T.TorusGeometry(r,t,5,40);
-   bead.translate(s*.967,0,z);
-   const p=bead.attributes.position;
-   for(let j=0;j<p.count;j++)p.setZ(j,p.getZ(j)-.074*p.getX(j)**2);
-   mesh(bow,bead,col)
-  }
- }
- for(const [r,z,col] of [[.319,.15,shadeGold],[.284,.18,bright],[.219,.205,umber]]){
-  drum(bow,col,0,-.04,z,r,.038,r,28).rotation.x=pi/2
- }
- star(bow,0,-.04,.225,.161);
- for(const s of [-1,1])oval(bow,bright,.327*s,-.451,.146,.044,.044,.024);
- batch(metal);tint(metal,foil);
- root.traverse(o=>{o.castShadow=o.receiveShadow=false});
- return root
-}
-
-// Keep the workbench and clips upstairs, and the large winding key in the penthouse.
 function mountDiorama(){
  const h=C.benchDepth,front=C.benchFront,rear=C.benchRear;
- const archiveBase=group(bays[2],0,-.202,0),roundBase=group(vault,0,-1.41,0);
+ const archiveBase=group(bays[2],0,-.202,0);
  makeWorkbench(archiveBase,21,front-rear,h).position.z=(front+rear)/2;
- makeWorkbench(roundBase,33,32.5,h);
  const clips=[[-7.24,front,0,1.26],[4.92,front,0,1.26]];
- const corners=[];
  for(const side of [-1,1]){
   for(const z of [3.7,-12,-25.5,-39]){
    if(z>0&&side===1)continue;
    clips.push([side*10.5,z,side*pi/2,1.05])
   }
-  corners.push([side*5.45,16.25,0,1.25],[side*16.5,8,side*pi/2,1.1],[side*16.5,-8,side*pi/2,1.1])
  }
  brassClips(archiveBase,0,h,clips);
- brassClips(roundBase,0,h,corners);
  box(archiveBase,new T.MeshBasicMaterial({color:0x603824}),0,-.06,-20,5,.08,49).castShadow=false;
- const vaultKey=makeWindingKey(roundBase);
- vaultKey.scale.setScalar(1.13);
- vaultKey.position.set(9.35,0,13.63);
 }
 mountDiorama();
-
-// Folded brass gear trains from the entrance to the lift. Every gear has the same tooth pitch.
-function buildGears(parent){
- const pitch=.076, pieces=[], centers=[], dark=0x5d2730, honey=0xffac20, light=0xffe28a;
- function wheel(n,x,z,start,spin){
-  const wheel=new T.Group(),r=pitch*n,inner=r-.298,spokes=n>=16?7:n>=14?6:5;
-  centers.push([x,z,r+.11]);
-  const outline=new T.Shape(),bore=new T.Path();
-  for(let i=0;i<n;i++){
-   for(const [offset,dr] of [[-.28,-.146],[-.113,.086],[.113,.086],[.28,-.146]]){
-    const a=2*pi*(i+offset)/n;
-    outline[i||offset!==-.28?'lineTo':'moveTo']((r+dr)*cos(a),(r+dr)*sin(a))
-   }
-  }
-  outline.closePath();bore.absarc(0,0,inner,0,2*pi,true);outline.holes.push(bore);
-  function cut(path,color,at,depth,bevel){
-   mesh(wheel,new T.ExtrudeGeometry(path,{depth,bevelSize:bevel,bevelThickness:bevel,bevelSegments:1,curveSegments:18}),color,0,0,at)
-  }
-  function disk(color,r,y,depth,sides=28){
-   drum(wheel,color,0,0,y,r,depth,r,sides).rotation.x=pi/2
-  }
-  // The cut edge shows two brown layers of stock below the rolled foil.
-  cut(outline,0x964213,-.408,.101,.006);
-  cut(outline,n%2?0xff9918:honey,-.30,.056,.014);
-  mesh(wheel,new T.RingGeometry(inner+.025,inner+.052,n*4),light,0,0,-.223);
-  const width=n<14?.063:.082;
-  for(let j=0;j<spokes;j++){
-   const a=2*pi*j/spokes,p=new T.Shape();
-   p.moveTo(.13,-width*1.35);p.lineTo(.60*inner,-width*.73);p.lineTo(inner+.03,-width*1.29);
-   p.lineTo(inner+.03,width*1.29);p.lineTo(.60*inner,width*.73);p.lineTo(.13,width*1.35);p.closePath();
-   cut(p,n%2?0xffba39:0xffc040,-.373,.117,.018);
-   wheel.children.at(-1).rotation.z=a;
-   const h=(inner+.101);
-   drum(wheel,dark,h*cos(a),h*sin(a),-.221,.041,.013,.041,8).rotation.x=pi/2;
-   drum(wheel,light,h*cos(a),h*sin(a),-.207,.026,.018,.026,8).rotation.x=pi/2
-  }
-  disk(0x48233b,.158,-.569,.502);
-  disk(0x994116,.247,-.305,.17);disk(light,.241,-.213,.034);
-  disk(dark,.204,-.192,.019);disk(honey,.177,-.168,.04,8);
-  disk(0x703125,.118,-.145,.019,8);disk(light,.092,-.132,.016);
-  box(wheel,dark,0,0,-.121,.14,.036,.006);
-  batch(wheel);
-  const g=wheel.children.at(-1).geometry, count=g.attributes.position.count;
-  const axle=new T.BufferAttribute(new Float32Array(count*4),4);
-  for(let i=0;i<count;i++)axle.setXYZW(i,x,z,start,spin/n);
-  g.setAttribute('axle',axle);pieces.push(g)
- }
- function train(firstZ,side,count){
-  const layout=[[14,.60],[11,-.86],[18,.36],[10,-.97],[15,.56],[11,-.87],[16,.58],[10,-.95],[12,.27],[14,-.60],[11,.86],[18,-.36],[10,.97],[15,-.56],[10,.86]];
-  let prev=0,lastX=0,z=firstZ,phase=.18;
-  for(let i=0;i<count;i++){
-   const [n,at]=layout[i], x=at*side;
-   if(i){
-    const dx=x-lastX,dist=(n+prev)*pitch,dz=Math.sqrt(dist*dist-dx*dx);
-    z-=dz;
-    // At the pitch point a tooth on one wheel meets a gap on its neighbour.
-    const a=Math.atan2(dz,dx);
-    phase=(a+pi-((pi-prev*(a-phase))%(2*pi))/n)%(2*pi/n)
-   }
-   wheel(n,x,z,phase,i%2?-1:1);lastX=x;prev=n
-  }
- }
- train(2.49,1,9);
- // Independent winding wheels beneath the two flexible crossings.
- wheel(14,-.55,-C.boardsAt[0],.47,-1);
- train(-13.1,-1,4);
- wheel(17,-.29,-C.boardsAt[1]-.09,.09,1);
- train(-22.56,1,15);
- const geometry=mergeGeometries(pieces);
- for(const g of pieces)g.dispose();
- const time={value:0},foil=new T.ShaderMaterial({
-  uniforms:{turn:time,fibres:{value:grain}},vertexColors:true,
-  vertexShader:`
-   attribute vec4 axle;
-   uniform float turn;
-   varying vec3 goldInk;
-   varying vec2 paperUV;
-   void main(){
-    float a=axle.z+axle.w*turn,s=sin(a),c=cos(a);
-    mat2 spin=mat2(c,s,-s,c);
-    vec2 p=spin*position.xy,b=spin*normal.xy;
-    vec3 local=vec3(axle.x+p.x,position.z,axle.y-p.y);
-    float key=clamp(dot(vec3(b,normal.z),vec3(-.57,.52,.65)),0.,1.);
-    float foil=.5+.5*cos(dot(p,vec2(4.5,-3.3))+axle.y);
-    goldInk=color*vec3(1.,.75,.56)*(.31+key*(.62+1.18*foil));
-    goldInk+=vec3(.39,.25,.08)*pow(foil,14.)*color.r;
-    goldInk+=vec3(.39,.30,.15)*pow(foil,8.)*key*color.g;
-    paperUV=position.xy*.63;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(local,1.);
-   }`,
-  fragmentShader:`
-   uniform sampler2D fibres;
-   varying vec3 goldInk;
-   varying vec2 paperUV;
-   void main(){gl_FragColor=vec4(goldInk*texture2D(fibres,paperUV).rgb,1.);}`
- });
- geometry.boundingSphere=new T.Sphere(new T.Vector3(0,-.4,-20),24.5);
- const trainMesh=add(parent,new T.Mesh(geometry,foil));
- trainMesh.userData.separate=true;
- game.gearTrain={trainMesh,time,centers};
- return trainMesh
-}
-function drawGears(t){
- game.gearTrain.time.value=t*3.1
-}
-
-// The watchmaker's display, inset in the corrugated base of the entrance.
-function enamelWell(){
- const map=paint(512,4096,(ctx,W,H)=>{
-  ctx.scale(W/4.8,H/48);
-  ctx.translate(2.4,44);
-  const field=ctx.createLinearGradient(-2.2,0,2.2,0);
-  for(const [u,c] of [[0,'#0c2232'],[.09,'#18868b'],[.26,'#064450'],[.5,'#10203e'],[.74,'#064450'],[.91,'#18868b'],[1,'#0c2232']])field.addColorStop(u,c);
-  ctx.fillStyle=field;ctx.fillRect(-2.4,-44,4.8,48);
-  for(const [x,z,r] of game.gearTrain.centers){
-   ctx.save();ctx.translate(x,z);
-   const light=ctx.createRadialGradient(0,0,.1,0,0,1.51*r);
-   for(const [u,col] of [[0,'#0b172a'],[.38,'#115665'],[.55,'#052133'],[.69,'#339996'],[1,'#0a334400']])light.addColorStop(u,col);
-   ctx.fillStyle=light;ctx.fillRect(-2*r,-2*r,4*r,4*r);
-   for(const radius of [r+.11,r+.16,.32,.38]){
-    ctx.beginPath();ctx.arc(0,0,radius,0,2*pi);
-    ctx.strokeStyle='#ffdc7f8a';ctx.lineWidth=.016;ctx.stroke()
-   }
-   for(let j=0;j<48;j++){
-    ctx.rotate(pi/24);ctx.fillStyle='#ffefb674';
-    ctx.fillRect(-.013,r+.19,.026,j%4?.054:.124)
-   }
-   ctx.restore()
-  }
-  ctx.globalAlpha=.16;
-  for(let i=0;i<10;i++)ctx.drawImage(grain.image,-2.4,-44+4.8*i,4.8,4.8)
- });
- return new T.MeshBasicMaterial({map,fog:false,color:new T.Color(.26,.39,.45)})
-}
-// Glazed panels write the walking surface to the depth buffer. The patrol
-// projector and the headlamp therefore run continuously over the windows.
-function cutGlass(foot){
- return new T.ShaderMaterial({
-  uniforms:{foot,halfWidth:{value:C.showcase.half}},
-  transparent:true,premultipliedAlpha:true,depthWrite:true,
-  vertexShader:`
-   varying vec3 P;
-   varying vec2 U;
-   void main(){
-    P=(modelMatrix*vec4(position,1.)).xyz;
-    U=uv;
-    gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
-   }`,
-  fragmentShader:`
-   varying vec3 P;
-   varying vec2 U;
-   uniform vec3 foot;
-   uniform float halfWidth;
-   float line(float d,float w,float aa){return 1.-smoothstep(w,w+aa,abs(d));}
-   void main(){
-    vec3 eye=normalize(cameraPosition-P);
-    float dx=max(0.,halfWidth-abs(P.x));
-    float dz=min(U.y,1.-U.y)*3.48;
-    float edge=min(dx,dz);
-    float aa=clamp(.65*fwidth(P.z),.012,.05);
-    float strip=exp(-dx*7.);
-    float lip=line(edge-.052,.009,aa);
-    float frame=line(edge,.012,aa);
-    vec2 gap=P.xz-foot.xy;
-    float pool=exp(-1.28*dot(gap,gap))*foot.z;
-    // Paired reflections of the high windows slide across the cut glass.
-    float q=P.x*.75+P.z*.51+eye.z*4.4-eye.x*3.;
-    float r=mod(q+1.6,3.8)-1.9;
-    float glint=(line(r,.115,aa)+.86*line(r-.267,.027,aa))*
-                (.13+.87*smoothstep(.18,1.96,abs(P.x)));
-    float reflected=.008+glint*.165+.081*pow(1.-eye.y,2.);
-    vec3 light=vec3(.39,.89,.98)*reflected;
-    light+=vec3(.09,.84,.74)*(.44*strip+lip*.39);
-    light+=vec3(.71,1.,.88)*frame*.46;
-    float lamp=exp(-14.*pow(abs(fract(U.y*3.)-.5),2.));
-    light+=vec3(.16,.76,.62)*lamp*exp(-dx*3.1)*(.46+foot.z*exp(-gap.y*gap.y));
-    light+=vec3(.34,.57,.23)*pool;
-    gl_FragColor=vec4(light,.05+reflected*.83+frame*.34+.16*pool);
-   }`
- })
-}
-// A pair of narrow, diffused footlights under each panel. The haze fades
-// just above the rail, and is clipped by the shoes and the props in front.
-function footlightHaze(root,sheets,foot){
- const veil=new T.ShaderMaterial({
-  transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
-  uniforms:{foot},
-  vertexShader:`
-   uniform vec3 foot;
-   varying vec2 U;
-   varying float power;
-   void main(){
-    U=uv;
-    float d=position.z-foot.y;
-    power=.45+1.28*foot.z*exp(-d*d*.46);
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-   }`,
-  fragmentShader:`
-   varying vec2 U;
-   varying float power;
-   void main(){
-    float x=abs(2.*U.x-1.);
-    float fade=(1.-U.y)*(1.-U.y);
-    float pillar=exp(-4.7*x*x);
-    float haze=(.38+.21*cos(21.*x))*pillar*fade;
-    float lens=(1.-smoothstep(.0,.084,U.y))*(1.-smoothstep(.25,.68,x));
-    gl_FragColor=vec4(vec3(.32,1.,.82)*haze+vec3(1.3,1.8,1.4)*lens,power);
-   }`
- });
- veil.forceSinglePass=true;
- const rays=add(root,new T.Mesh(mergeGeometries(sheets),veil));
- rays.renderOrder=-1;
- for(const sheet of sheets)sheet.dispose()
-}
-function installShowcase(){
- const root=group(bays[0]),frame=group(root),h=C.showcase.half;
- const sheets=[],panels=[];
- const {front,sill}=C.showcase,[a,b]=C.boardsAt;
- // Shared seams keep the glazing intact below the moving slats.
- const runs=[[front,4],[-a+1.5*C.slat,1],[-a-1.5*C.slat,2],
-             [-b+2*C.slat,1],[-b-2*C.slat,6],[sill,0]];
- const foot={value:new T.Vector3(0,0,0)},glass=cutGlass(foot);
- buildGears(root);
- const bed=mesh(root,new T.PlaneGeometry(4.8,48),enamelWell(),0,-.82,-20);
- bed.rotation.x=-pi/2;bed.castShadow=bed.receiveShadow=false;
- const brass=0xf5b347,hot=0xffec9e,edge=0x6a352d,velvet=0x11324a;
- for(const side of [-1,1]){
-  box(frame,velvet,2.21*side,-.43,-20,.33,.84,48);
-  box(frame,edge,2.222*side,-.068,-20,.385,.145,48);
-  box(frame,brass,2.229*side,.005,-20,.337,.036,48);
-  box(frame,0x263244,2.218*side,.026,-20,.216,.019,48);
-  box(frame,hot,2.074*side,.025,-20,.037,.021,48);
-  box(frame,0xca7826,2.368*side,.026,-20,.042,.024,48);
-  box(frame,0x42ffdb,2.032*side,-.177,-20,.052,.09,48);
-  box(frame,0x246468,2.031*side,-.38,-20,.057,.12,48)
- }
- for(const [z,d] of [[(sill-44)/2,44+sill],[(4+front)/2,4-front]])
-  box(frame,velvet,0,-.45,z,4.12,.88,d);
- for(let i=0;i<runs.length-1;i++){
-  const [near,count]=runs[i],far=runs[i+1][0],size=(near-far)/count;
-  for(let k=0;k<=count;k++){
-   if(k===count&&far!==sill)break;
-   const z=near-k*size,last=k===0||k===count;
-   if(k<count){
-    panels.push(new T.PlaneGeometry(2*h,size).rotateX(-pi/2).translate(0,.018,z-size/2));
-    for(const s of [-1,1]){
-     const sheet=new T.PlaneGeometry(1,1);
-     const v=sheet.attributes.position;
-     for(let j=0;j<v.count;j++){
-      const u=v.getY(j)+.5;
-      v.setXYZ(j,s*(1.9-.38*u),.023+1.52*u,z-size/2+v.getX(j)*(.57+1.33*u))
-     }
-     sheets.push(sheet)
-    }
-   }
-   if(last){
-    box(frame,edge,0,-.018,z,4.18,.088,.137);
-    box(frame,brass,0,.02,z,4.19,.028,.088)
-   }
-   for(const side of [-1,1]){
-    const x=2.215*side;
-    box(frame,edge,x,.048,z,.405,.045,.36,.021);
-    box(frame,brass,x,.073,z,.393,.029,.305,.011);
-    drum(frame,edge,x,.093,z,.105,.024,.111,10);
-    drum(frame,hot,x,.111,z,.084,.02,.094,10);
-    box(frame,0x653536,x,.126,z,.137,.012,.026).rotation.y=side*.51;
-    if(k===count)continue;
-    for(let j=1;j<=3;j++){
-     const at=z-size*j/4;
-     if(j===2){
-      box(frame,brass,x,.05,at,.189,.032,.189).rotation.y=pi/4;
-      box(frame,0x81ffda,x,.076,at,.114,.026,.114).rotation.y=pi/4
-     }else box(frame,0x62d4bf,x,.045,at,.041,.016,.685)
-    }
-   }
-  }
- }
- const pane=add(root,new T.Mesh(mergeGeometries(panels),glass));
- pane.renderOrder=-2;
- for(const panel of panels)panel.dispose();
- footlightHaze(root,sheets,foot);
- batch(frame);
- tint(frame,new T.MeshBasicMaterial({vertexColors:true,map:grain,color:new T.Color(1.09,1,.96)}));
- frame.traverse(o=>{o.castShadow=o.receiveShadow=false});
- const lamp=new T.PointLight(0xffc15a,0,C.showcase.reach,1.7);
- scene.add(lamp);
- game.showcase={root,lamp,foot}
-}
-installShowcase();
-function lightShowcase(time){
- const {root,lamp,foot}=game.showcase;
- lamp.intensity=0;
- root.visible=game.floor===0;
- if(!root.visible)return;
- drawGears(time);
- const x=game.phase==='title'?-.13:game.x,z=game.phase==='title'?-3.85:game.z;
- const {front,sill}=C.showcase;
- const along=T.MathUtils.smoothstep(min(front-z,z-sill),-.12,.75);
- const power=game.fern||game.duct.active?0:along*(1-T.MathUtils.smoothstep(abs(x),1.42,2.4));
- foot.value.set(x,z,power);
- if(!power)return;
- lamp.position.set(T.MathUtils.clamp(x-.92,-1.66,1.66),-.36,min(3.65,z+1.35-1.65*(1-T.MathUtils.smoothstep(z,sill+1,sill+4))));
- lamp.intensity=power*C.showcase.power*(game.phase==='title'?.23:1)
-}
-
 
 // A brass landing with split doors and a two-lamp interlock.
 function buildLift(f){
@@ -2972,7 +2527,6 @@ function buildLift(f){
  box(frame,f===1?0x185064:style.ink,0,4,-3.6,16,8,.35);
  box(frame,f===0?style.ink:style.rug,0,-.06,-1.7,16,.14,3.6);
  if(f===0){
-  // The glass tucks beneath the lip. The back edge runs under both doors.
   box(frame,brass,0,.035,-.055,4.9,.05,1.04);
   for(const z of [.35,.26,-.12])box(frame,deep,0,.063,z,4.42,.012,.034)
  }else box(frame,brass,0,.035,.23,4.9,.05,.47);
@@ -3128,165 +2682,6 @@ const flareMat=new T.SpriteMaterial({depthWrite:false,color:new T.Color(3,2.7,1.
  c.quadraticCurveTo(69,59,128,64);c.quadraticCurveTo(69,69,64,128);
  c.quadraticCurveTo(59,69,0,64);c.quadraticCurveTo(59,59,64,0);c.fill()
 })});
-// Cast from the wings towards the aisle before painting the guard beams.
-function castWatchShadow(watch,opacity,side){
- const bank=game.watchPrints,i=bank.count.value++;
- watch.updateWorldMatrix(true,false);
- const m=watch.matrixWorld.elements,dx=-side*.335;
- const radius=watch.scale.x,horizontal=Math.hypot(m[0],m[1]);
- bank.centres.value[i].set(m[12]+dx*m[13],m[14]+.52*m[13],1/radius,dx);
- bank.axes.value[i].set(m[0]/horizontal,m[1]/horizontal,1.3,.89*opacity)
-}
-
-// The mayor's fob. Coordinates on the face are measured in case radii.
-function cutHallWatch(){
- const root=new T.Group(),foil=group(root),paper=group(root);
-
- const gleam=0xfff9cd,honey=0xffc477,bronze=0xad561e,coffee=0x5d2730,blue=0x1a1936;
- const brass=rolledGold();
- const dial=paint(768,768,c=>{
-  c.translate(384,384);
-  const g=c.createRadialGradient(-52,-116,45,0,0,386);
-  g.addColorStop(0,'#fff6d8');g.addColorStop(.79,'#ffe7ab');g.addColorStop(.96,'#e69641');g.addColorStop(1,'#7c351d');
-  c.fillStyle=g;c.fillRect(-384,-384,768,768);
-  c.globalAlpha=.22;c.drawImage(grain.image,-384,-384,768,768);c.globalAlpha=1;
-  for(const [r,w,col] of [[363,6,'#642f28'],[318,4,'#743524'],[211,4,'#ab632e'],[201,2,'#ac6529']]){
-   c.beginPath();c.arc(0,0,r,0,2*pi);c.strokeStyle=col;c.lineWidth=w;c.stroke()
-  }
-  const rom=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
-  c.textAlign='center';c.textBaseline='middle';c.font='900 100px Georgia, serif';
-  for(let i=0;i<60;i++){
-   c.save();c.rotate(i*pi/30);
-   if(i%5){
-    c.fillStyle='#5e2926';c.fillRect(-3,-360,6,25)
-   }else{
-    c.fillStyle='#201630';
-    c.beginPath();c.moveTo(0,-362);c.lineTo(13,-340);c.lineTo(0,-318);c.lineTo(-13,-340);c.fill();
-    const text=rom[i/5];
-    if(i>15&&i<45)c.rotate(pi);
-    c.fillText(text,0,i>15&&i<45?270:-255,114)
-   }
-   c.restore()
-  }
-  for(let i=0;i<48;i++){
-   c.save();c.rotate(i*pi/24);c.beginPath();c.moveTo(0,-195);c.lineTo(8,-185);c.lineTo(0,-52);c.lineTo(-8,-185);c.fillStyle='#b059131d';c.fill();c.restore()
-  }
-  for(const s of [-1,1]){
-   c.save();c.scale(s,1);c.beginPath();c.moveTo(54,118);c.bezierCurveTo(134,119,107,39,172,26);c.quadraticCurveTo(143,43,138,63);c.quadraticCurveTo(159,47,181,51);c.quadraticCurveTo(154,75,130,77);c.quadraticCurveTo(111,101,103,109);c.quadraticCurveTo(125,94,152,99);c.quadraticCurveTo(122,130,85,124);c.quadraticCurveTo(79,142,54,145);c.fillStyle='#9e4b25';c.fill();c.restore()
-  }
- });
- function disk(p,col,r,z,h,b=r,x=0,y=0,n=64){
-  drum(p,col,x,y,z,r,h,b,n).rotation.x=pi/2
- }
- function bead(p,col,r,t,z,y=0){
-  mesh(p,new T.TorusGeometry(r,t,8,r<.2?28:64),col,0,y,z)
- }
- // Folded foil around a visible stack of cut corrugated board.
- disk(paper,coffee,.965,0,.196);
- disk(foil,honey,.979,-.104,.06,.906);
- disk(paper,kraft,.976,-.018,.072);
- for(let i=0;i<88;i++){
-  const a=i*pi/44;
-  box(paper,i%2?brown:0xa36238,.976*sin(a),.976*cos(a),-.018,.021,.004,.072).rotation.z=-a
- }
- disk(foil,honey,.987,.049,.045,.969);
- disk(foil,gleam,.946,.096,.065,1);
- disk(paper,coffee,.889,.128,.018);
- bead(foil,gleam,.93,.056,.104);
- bead(foil,honey,.856,.027,.136);
- for(let i=0;i<12;i++){
-  const a=i*pi/6;
-  disk(foil,honey,.028,.16,.012,.03,.925*sin(a),.925*cos(a),8)
- }
- mesh(root,new T.CircleGeometry(.84,80),new T.MeshBasicMaterial({map:dial}),0,0,.14);
- // Winding crown and bow.
- bead(foil,gleam,.1575,.0225,0,1.30);
- bead(foil,honey,.141,.009,.012,1.30);
- for(const [r,b,y,h,col] of [[.084,.144,.99,.088,honey],[.076,.076,1.045,.082,bronze],[.136,.09,1.064,.044,gleam],[.13,.136,1.111,.055,honey],[.098,.133,1.156,.04,gleam]]){
-  drum(foil,col,0,y,0,r,h,b,24)
- }
- for(let j=0;j<20;j++){
-  const a=j*pi/10;
-  box(foil,gleam,.132*sin(a),1.109,.132*cos(a),.019,.063,.017).rotation.y=a
- }
- // Die-cut spade hands. The two silhouettes meet under the velvet seal.
- function hand(length,w,angle,z){
-  const s=new T.Shape();
-  s.moveTo(0,-.125);s.lineTo(-w*.54,-.076);s.lineTo(-w*.47,.65*length);
-  s.lineTo(-w,.76*length);s.lineTo(0,length);s.lineTo(w,.76*length);
-  s.lineTo(w*.47,.65*length);s.lineTo(w*.54,-.076);s.closePath();
-  const cutout=new T.ExtrudeGeometry(s,{depth:.006,bevelEnabled:false});
-  mesh(paper,cutout,0xc58b54,.012,-.023,.141).rotation.z=angle;
-  mesh(paper,cutout,blue,0,0,z).rotation.z=angle
- }
- hand(.485,.083,.961,.148);hand(.712,.057,-pi/3,.157);
- // A little die-cut seconds hand turns below the raised velvet medallion.
- const seconds=group(root,0,0,.165);
- seconds.name='Sekundenzeiger';
- const s=new T.Shape();
- s.moveTo(0,.802);s.lineTo(-.049,.657);s.lineTo(-.019,.662);
- s.lineTo(-.019,-.302);s.lineTo(.019,-.302);s.lineTo(.019,.662);
- s.lineTo(.049,.657);s.closePath();
- const needle=new T.ShapeGeometry(s);
- mesh(seconds,needle,0x78142c,.007,-.009,-.002);
- mesh(seconds,needle,0xe12029);
- mesh(seconds,new T.RingGeometry(.032,.071,20),0x961232,0,-.331,0);
- mesh(seconds,new T.RingGeometry(.032,.06,20),0xe6262e,0,-.331,.001);
- batch(seconds);tint(seconds,new T.MeshBasicMaterial({map:grain,vertexColors:true}));
- // Stacked velvet folds around the central tooth cut from the same pattern as the loot.
- disk(paper,coffee,.19,.167,.006,.192,0,0,44);
- bead(foil,gleam,.177,.012,.175);
- disk(paper,0x61102b,.166,.171,.005,.166,0,0,44);
- disk(paper,0x8d1737,.144,.174,.003,.16,0,0,44);
- disk(paper,0xa52145,.131,.176,.003,.141,0,0,44);
- const tooth=molar();tooth.scale(.302,.295,.052);mesh(foil,tooth,0xffbc38,0,0,.185);
- batch(paper);tint(paper,new T.MeshBasicMaterial({map:grain,vertexColors:true}));
- batch(foil);tint(foil,new T.MeshMatcapMaterial({matcap:brass,vertexColors:true,color:new T.Color(1.34,1.18,1.02)}));
- root.traverse(o=>{if(o.isMesh){o.userData.separate=true;o.castShadow=o.receiveShadow=false}});
- return root
-}
-const hallWatchPattern=cutHallWatch();
-const brassWireStock=new T.MeshBasicMaterial({map:grain,vertexColors:true,color:new T.Color(1.48,1.32,1.07)});
-function makeHallWatch(parent,w){
- const watch=hallWatchPattern.clone();
- parent.add(watch);
- watch.scale.setScalar(w.radius);
- watch.position.y=-w.drop;
- watch.rotation.x=w.tilt;
- const wires=group(parent);
- for(const side of [-1,1]){
-  const end=new T.Vector3(side*.095,1.425,0).multiplyScalar(w.radius);
-  end.applyQuaternion(watch.quaternion).add(watch.position);
-  const strand=group(wires,end.x,end.y,end.z);
-  const axis=new T.Vector3(side*.43*w.radius,0,0).sub(end);
-  const length=axis.length();
-  strand.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize());
-  drum(strand,0x793919,0,length/2,0,.052,length,.052,8);
-  drum(strand,0xffbb29,0,length/2,.021,.047,length,.047,8);
-  drum(strand,0xfff4a2,-.017,length/2,.059,.019,length,.019,6);
-  drum(strand,0xa84b1e,0,.128,0,.086,.215,.105,10);
-  for(const y of [.054,.131,.209])drum(strand,y===.209?0xffea86:gold,0,y,0,.107,.049,.112,10);
-  mesh(strand,new T.TorusGeometry(.098,.033,6,16),0xffcf58,0,-.015,0).rotation.y=side*1.12;
-  drum(strand,0x793919,0,length-.056,0,.133,.115,.072,12);
-  drum(strand,0xffcf58,0,length-.045,0,.142,.066,.123,12)
- }
- batch(wires);
- tint(wires,brassWireStock);
- wires.traverse(o=>{o.castShadow=o.receiveShadow=false;o.userData.separate=true});
- const gleam=add(watch,new T.Sprite(flareMat),-.652,.67,.195);
- gleam.scale.setScalar(.095);
- const second=watch.getObjectByName('Sekundenzeiger');
- const rig={watch,gleam,second};
- tickHallWatch(rig,0);
- return rig
-}
-function tickHallWatch(rig,beat){
- // A short, damped recoil at each step of the escapement.
- const n=Math.floor(beat),f=beat-n;
- const recoil=Math.exp(-21*f)*cos(29*f);
- rig.second.rotation.z=-pi*(.82+(n-recoil)/15)
-}
-
 // A watch tooth falls at the same instant as chatter(). Once the dentures
 // leave their case, four teeth pass per coat clack. No guard event is sent.
 const jawContact = Math.PI + Math.asin(.93);
@@ -3305,50 +2700,8 @@ function stepWatchBeat(dt){
   game.watchIndex=lot?lot.index:6;
  }
  game.watchTime=next;
- if(old===0||Math.floor(old)===Math.floor(next)||game.phase!=='playing'||game.ride||game.mute||!game.audio)return;
- const high=Math.floor(next)%2, pitch=high?1:.79;
- const gain=game.duct.active ? .005 : free ? .009 : winding() ? .011 : .034;
- // Two pawls and a little brass resonance. Leave room for the coat warning.
- tone(43,1820*pitch,gain,.031,0,486*pitch);
- tone(44,3420*pitch,gain*.48,.058,.002,3070*pitch);
- tone(45,823*pitch,gain*.62,.036,.012,228*pitch)
 }
 
-// The brass wires and the fob share one hinge. The extra turn around y
-// points the two rows slightly inwards, toward the glazed aisle.
-for(const [x,z,height,radius,arc,phase] of C.watch.places){
- const pivot=group(scene,x,C.watch.ceiling,z);
- const rig=makeHallWatch(pivot,{radius,drop:C.watch.ceiling-height,tilt:C.watch.tilt});
- pivot.visible=false;
- pivot.rotation.y=-Math.sign(x)*.13;
- game.watches.push({pivot,rig,z,arc,phase,side:Math.sign(x)})
-}
-function swingHallWatches(){
- const prints=game.watchPrints;
- prints.count.value=0;
- const onStage=game.floor===0;
- const beat=watchBeat();
- const eye=camera.position.z-C.hallView.back;
- for(const {pivot,rig,z,arc,phase,side} of game.watches){
-  const gap=eye-z;
-  pivot.visible=onStage&&gap> -5.9&&gap<16;
-
-  if(!onStage||gap< -12||gap>16)continue;
-  const a=(beat+phase)*2*pi/C.watch.cycle;
-  pivot.rotation.z=arc*cos(a);
-  pivot.position.y=C.watch.ceiling;
-  // The cutaway lifts scenery for the camera alone. Keep the shadow
-  // swinging on its real arc as the dentist passes underneath.
-  castWatchShadow(rig.watch,T.MathUtils.smoothstep(gap,-12,-8)*(1-T.MathUtils.smoothstep(gap,10,16)),side);
-  if(!pivot.visible)continue;
-  tickHallWatch(rig,beat);
-  rig.gleam.scale.setScalar(.105+.255*Math.pow(max(0,cos(a+.8)),12));
-  // Clear the player's head earlier in the side aisles.
-  const sideLane=T.MathUtils.smoothstep(side*game.x,.65,2.38);
-  const close=1-T.MathUtils.smoothstep(gap,-5.9,.45+2.35*sideLane);
-  pivot.position.y+=12*close+8*T.MathUtils.smoothstep(gap,5.6,16)
- }
-}
 // Brass banker's lamp with a rolled glass hood and porcelain diffuser.
 function makeBankLamp(){
  const stand=new T.Group(),brass=0xffbd49;
@@ -4303,7 +3656,11 @@ function patrol(i){
 }
 function aimTorch(a,i){
  const phase=game.t*1.52+i*1.75;
- if(a.mode==='bell'){
+ if(i===4&&a.mode==='patrol'){
+  // Keep the lens, projected beam and detection on the same forward sweep.
+  a.pan=-a.dir*C.balcony.pan+C.balcony.sweep*sin(phase*.82)+.046*sin(phase*3.1);
+  a.dip=.27+.036*cos(phase)
+ }else if(a.mode==='bell'){
   // Even the coffee patrol turns its lamp toward the far windows.
   a.pan=pi/2-a.yaw+.38*sin(phase*1.65);a.dip=.36+.065*cos(phase)
  }else if(listening(a)||a.mode==='walkback'){
@@ -4394,7 +3751,7 @@ const particles=new T.InstancedMesh(new T.BoxGeometry(.115,.21,.066),new T.MeshB
 for(let i=0;i<80;i++){game.bits.push({life:0,x:0,y:0,z:0,vx:0,vy:0,vz:0});particles.setColorAt(i,new T.Color([cream,gold,teal,red][i%4]))}
 function burst(x,y,z,n){for(let i=0;i<n;i++){let b=game.bits[i];b.life=.45+Math.random();b.x=x;b.y=y;b.z=z;b.vx=sin(i*4)*4;b.vy=2+Math.random()*5;b.vz=cos(i*4)*4}}
 // Reusable WebAudio voices
-function sound(){if(!game.audio){let ctx=new AudioContext(),voices=[];for(let i=0;i<46;i++){let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i%2?'triangle':'sine';gain.gain.value=0;osc.connect(gain);gain.connect(ctx.destination);osc.start();voices.push({osc,gain})}game.audio={ctx,voices,duct:airVoice(ctx),gust:airVoice(ctx),guardAir:airVoice(ctx),air:airVoice(ctx)}}game.audio.ctx.resume()}
+function sound(){if(!game.audio){let ctx=new AudioContext(),voices=[];for(let i=0;i<43;i++){let osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i%2?'triangle':'sine';gain.gain.value=0;osc.connect(gain);gain.connect(ctx.destination);osc.start();voices.push({osc,gain})}game.audio={ctx,voices,duct:airVoice(ctx),gust:airVoice(ctx),guardAir:airVoice(ctx),air:airVoice(ctx)}}game.audio.ctx.resume()}
 function tone(i,f,v,d,delay=0,end=f){if(!game.audio)return;let {ctx,voices}=game.audio,{osc,gain}=voices[i],t=ctx.currentTime+delay;osc.frequency.cancelScheduledValues(t);osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(end,t+d);gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(v,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+d)}
 const bass=[45,52,48,52,41,48,43,47],pluck=[69,0,72,76,0,71,0,64,65,0,69,72,74,0,68,0];
 function music(){if(game.mute||game.t<game.next)return;let k=game.beat++%16;game.next=game.t+.215;if(!(k%2))tone(1,440*2**((bass[k/2]-69)/12),.068,.35);if(pluck[k])tone(0,440*2**((pluck[k]-69)/12),.045,.21);if(k%4===2)tone(2,980,.024,.054,0,213)}
@@ -4580,7 +3937,7 @@ function snorePose(m,s){
 function chairAngle(t){return C.chairTurn*t+.24*sin(.76*t)-.56}
 function searchAngle(t){return chairAngle(t)+.35*sin(t*.97)}
 function entryOpen(){
- // Allow time to react, leave the mat and reach the front of the planks.
+ // Allow time to react, leave the mat and cross the open carpet.
  const t=game.mayor.time;
  for(let j=0;j<=8;j++)if(cos(searchAngle(t+j*.25))>.91)return false;
  return true
@@ -4712,14 +4069,14 @@ function installShelters(desks){
   }
  }
  batch(tracks);tint(tracks,inkWash(.48));
- game.archiveArt={rows,shadows}
+ game.archiveArt={rows,shadows,desks}
 }
 function drawShelters(dt){
  if(!vault.visible)return;
- const {rows,shadows}=game.archiveArt;
+ const {rows,shadows,desks}=game.archiveArt;
  rows[0].count=rows[1].count=0;
  let i=0;
- for(const d of shelters){
+ for(const d of desks){
   const a=d.archive, dx=game.x-d.x, dz=game.z-a.z;
   const near=1-T.MathUtils.smoothstep(max(abs(dx),abs(dz)),1.44,2.19);
   a.open+=(near-a.open)*(1-Math.exp(-dt*15));
@@ -4756,7 +4113,7 @@ function windbreaks(){
  desks.push({root:mid,x:mid.position.x,z:mid.position.z});
  const rear=mid.clone();scene.add(rear);rear.position.set(-3.35,0,center-11.35);
  desks.push({root:rear,x:rear.position.x,z:rear.position.z});
- installShelters(desks);
+ installShelters(desks.filter(d=>d.z<center));
  return desks
 }
 const shelters=windbreaks();
@@ -4882,14 +4239,14 @@ resetStorm();function lightFloor(){
  const style=floors[game.floor];
  vault.visible=game.floor===2;
  // Let the star field reach the far corners of the elevated vault view.
- camera.fov=C.followFov;camera.far=vault.visible?155:95;camera.updateProjectionMatrix();
+ camera.fov=vault.visible?C.penthouseView.fov:C.followFov;camera.far=vault.visible?155:95;camera.updateProjectionMatrix();
  sky.scale.setScalar(vault.visible?1.6:1);
  bloom.strength=vault.visible?C.vaultBloom:.235;
  edge.uniforms.vaultMix.value=vault.visible?1:0;for(const curtain of drapes)curtain.visible=!vault.visible;
  // Preserve the contrast of the patrols at the larger viewing distance.
  scene.fog.density=vault.visible?.013:.033;
  // The same moon lights every room. Floor colors come from the paper stock.
- $('floorNo').closest('.tag').dataset.floor=game.floor;$('floorNo').textContent='0'+(game.floor+1);$('floorName').textContent=style.name
+ $('hud').dataset.floor=$('floorNo').closest('.tag').dataset.floor=game.floor;$('floorNo').textContent='0'+(game.floor+1);$('floorName').textContent=style.name
 }
 // The gate bell takes priority over an unfinished chase or a clack in flight.
 function ringLift(){
@@ -4917,7 +4274,9 @@ function rideStep(){
   game.near=game.nearFern=null;game.air=1;game.recover=false;game.gasp=game.squeeze=0;
   game.throw.age=game.noise.age=10;game.beatTicks=0;game.message=0;
   for(const b of game.bits)b.life=0;
-  camera.position.set(0,C.followHeight,game.z+C.followBack);lightFloor();updateHUD();
+  if(game.floor===2)framePenthouse();
+  else camera.position.set(0,C.followHeight,game.z+C.followBack);
+  lightFloor();updateHUD();
   tone(5,1046,.11,.73);tone(6,1568,.074,.63,.15)
  }
  if(game.ride>=C.rideTime){
@@ -4925,7 +4284,7 @@ function rideStep(){
   report(game.floor===2?'Stiehl beide Gebisse. Auf der Matte bist du sicher.':'Halte die Leertaste auf knarrenden Dielen gedrückt.')
  }
 }
-function updateHUD(){$('goldCount').textContent=game.stash+' / '+(game.desks.length*2+3*C.wisdomGold);$('score').textContent=(game.count-2*game.floor)+' / 2'}
+function updateHUD(){$('goldCount').textContent=game.stash+' / '+(game.desks.length*2+game.prizes.length*C.wisdomGold);$('score').textContent=(game.count-2*game.floor)+' / 2'}
 // Midnight getaway — a separate miniature stage for the last reel.
 const night=new T.Scene(),roadCam=new T.PerspectiveCamera(42,1,.08,150);
 night.fog=new T.FogExp2(0x444183,.023);
@@ -5190,7 +4549,7 @@ function driveShot(){
 function billResult(){
  const sets=game.count,seconds=game.elapsed;
  const gold=game.desks.reduce((n,d)=>n+(d.taken?d.teeth.length:0),0)
-           +game.dogs.reduce((n,d)=>n+(d.taken?C.wisdomGold:0),0);
+           +game.prizes.reduce((n,p)=>n+(p.taken?C.wisdomGold:0),0);
  const points=sets*C.pointsPerSet+gold*C.pointsPerGold;
  return {sets,gold,seconds,points}
 }
@@ -5199,7 +4558,7 @@ function printBill(){
  const result=billResult();
  try{localStorage.setItem('mayors-teeth.lastBill.v1',JSON.stringify(result))}catch{}
  $('billSets').textContent=result.sets+' / '+game.targets.length;
- const totalGold=game.desks.reduce((n,d)=>n+d.teeth.length,game.dogs.length*C.wisdomGold);
+ const totalGold=game.desks.reduce((n,d)=>n+d.teeth.length,game.prizes.length*C.wisdomGold);
  $('billGold').textContent=result.gold+' / '+totalGold;
  const pad=n=>String(n).padStart(2,'0');
  $('billTime').textContent=pad(Math.floor(result.seconds/60))+':'+pad(result.seconds%60);
@@ -5234,7 +4593,7 @@ function finish(){resetCloseup();edge.uniforms.vaultMix.value=0;
  driveSound()
 }
 $('restart').onclick=()=>{if(game.phase==='over')start()};
-function start(){game.eyes.shut=game.eyes.look=game.eyes.level=game.eyes.portrait=0;resetCloseup();for(const dog of game.dogs){dog.taken=false;dog.age=5;dog.alert=0;dog.hint=false}game.duct.active=false;game.duct.puff=5;game.duct.safe=0;
+function start(){game.eyes.shut=game.eyes.look=game.eyes.level=game.eyes.portrait=0;resetCloseup();for(const p of game.prizes){p.taken=false;p.age=5}for(const dog of game.dogs){dog.alert=0;dog.hint=false}game.duct.active=false;game.duct.puff=5;game.duct.safe=0;
  resetStorm();game.startedAt=performance.now();game.elapsed=0;
  stopMotor();$('ending').hidden=true;
  bloom.strength=.235;composer.passes[0].scene=scene;composer.passes[0].camera=camera;composer.passes[1].enabled=true;
@@ -5317,7 +4676,7 @@ function floppyEar(head,s){
  return hinge
 }
 function watchDog(floor){
- const root=group(scene,floor===2?C.kennelShift:0,0,-C.pitch*floor);
+ const root=group(scene,0,0,-C.pitch*floor);
  dogHouse(root,floor);
  const dog=group(root,C.dogX,.51,C.dogZ),coat=0xd77a35,dark=0x30192a,biscuit=0xffdb94;
  dog.rotation.y=-.83;
@@ -5354,38 +4713,45 @@ function watchDog(floor){
  }
  feltPiece(eyes);feltPiece(lids);
  const ears=[floppyEar(head,-1),floppyEar(head,1)];
- const tooth=mesh(root,toothGeo,foilGold),spark=add(root,new T.Sprite(flareMat)),zs=[];
+ const zs=[];
  for(let i=0;i<3;i++)zs.push(add(root,new T.Sprite(dozeMat)));
- return {root,body,head,eyes,lids,ears,tooth,spark,zs,x:C.dogX+root.position.x,z:C.dogZ-C.pitch*floor,alert:0,age:5,taken:false,hint:false}
+ return {root,body,head,eyes,lids,ears,zs,x:C.dogX,z:C.dogZ-C.pitch*floor,alert:0,hint:false}
 }
-for(let j=0;j<3;j++)game.dogs.push(watchDog(j));
+for(let j=0;j<2;j++)game.dogs.push(watchDog(j));
+// The penthouse bonus sits on the paperwork on the rear desk.
+function wisdomTooth(root,x,y,z){
+ const tooth=mesh(root,toothGeo,foilGold),spark=add(root,new T.Sprite(flareMat));
+ game.prizes.push({root,x,y,z,tooth,spark,age:5,taken:false})
+}
+for(const dog of game.dogs)wisdomTooth(dog.root,C.prizeX,1.96,C.prizeZ);
+wisdomTooth(vault,2.77,3.04,-11.35);
 function hearSnap(){
  const d=game.dogs[game.floor];
- if(game.fern||Math.hypot(game.x-d.x,game.z-d.z)>C.hearing)return;
+ if(!d||game.fern||Math.hypot(game.x-d.x,game.z-d.z)>C.hearing)return;
  d.alert=C.listenTime;
  tone(42,163,.057,.12,.08,445);tone(42,332,.046,.16,.22,175)
 }
-function stepKennel(){
- const d=game.dogs[game.floor],dz=game.z+C.pitch*game.floor-C.prizeZ;
- if(d.taken||game.fern)return;
- const close=Math.hypot(game.x-d.root.position.x-C.prizeX,dz)<=C.prizeReach;
- if(!close){d.hint=false;return}
- if(d.alert>0){
+function stepPrize(){
+ const d=game.dogs[game.floor],p=game.prizes[game.floor];
+ if(p.taken||game.fern)return;
+ const x=p.root.position.x+p.x,z=p.root.position.z+p.z;
+ if(Math.hypot(game.x-x,game.z-z)>C.prizeReach){if(d)d.hint=false;return}
+ if(d&&d.alert>0){
   if(!d.hint){d.hint=true;report('Er lauscht! Halte die Leertaste, bis er einschläft.')}
   return
  }
- d.taken=true;d.age=0;game.stash+=C.wisdomGold;game.glint=.55;updateHUD();
+ p.taken=true;p.age=0;game.stash+=C.wisdomGold;game.glint=.55;updateHUD();
  report('Weisheitszahn!  +'+C.wisdomGold+' Gold');
- burst(C.prizeX+d.root.position.x,1.66,game.z-dz,26);
+ burst(x,p.y-.3,z,26);
  tone(23,784,.076,.25);tone(24,1175,.064,.34,.1);tone(25,1568,.057,.38,.2)
 }
 function drawKennel(t){
  const d=game.dogs[game.floor];
  for(const a of game.dogs)a.root.visible=a===d&&abs(a.z-game.z)<19;
  // Keep the light count stable when the kennel leaves view.
- if(!d.root.visible){honeyLight.intensity=0;return}
+ if(!d?.root.visible){honeyLight.intensity=0;if(!d)drawPrize(game.prizes[game.floor],t);return}
  honeyLight.position.set(d.root.position.x+6.26,3.43,-5.62-game.floor*C.pitch);
- honeyLight.intensity=(game.floor===2?7.5:16)+.39*sin(t*4);
+ honeyLight.intensity=16+.39*sin(t*4);
  const age=C.listenTime-d.alert,rise=T.MathUtils.smoothstep(age,0,.14),up=rise*T.MathUtils.smoothstep(d.alert,0,.42);
  const breath=sin(t*2.77),bounce=sin(age*28)*Math.exp(-age*5)*up;
  d.body.scale.y=1+.088*breath;
@@ -5401,9 +4767,12 @@ function drawKennel(t){
   z.position.set(6.37+.65*u+.1*sin(u*6),1.85+1.24*u,-3.96);
   z.scale.setScalar((.28+.28*u)*min(1,6*u,5*(1-u))*(1-up));z.visible=up<.93
  }
+ drawPrize(game.prizes[game.floor],t)
+}
+function drawPrize(d,t){
  const u=d.taken?min(1,d.age/.48):0;
  d.tooth.visible=d.spark.visible=u<1;
- d.tooth.position.set(C.prizeX+(game.x-d.root.position.x-C.prizeX)*u,1.96+.092*sin(t*3)+.85*sin(pi*u)-u,C.prizeZ+(game.z+C.pitch*game.floor-C.prizeZ)*u);
+ d.tooth.position.set(d.x+(game.x-d.root.position.x-d.x)*u,d.y+.092*sin(t*3)+.85*sin(pi*u)+(.96-d.y)*u,d.z+(game.z-d.root.position.z-d.z)*u);
  d.tooth.rotation.set(-.45,-.52+.22*sin(t*2)+u*5,-.15+.09*sin(t*2));
  d.tooth.scale.setScalar(2.42*(1-u*u));
  d.spark.position.copy(d.tooth.position);d.spark.position.x+=.37;d.spark.position.y+=.77;d.spark.position.z+=.48;
@@ -5693,30 +5062,9 @@ function pineMap(){
 }
 const pine=new T.MeshStandardMaterial({map:pineMap(),vertexColors:true,roughness:.83,emissive:0x39240f});
 const archivePine=archiveStock(pine.clone());
-// In the lobby each bowed board carries a clear insert over the mechanism.
-// Keep the wood at both ends and the flex, pressure and noise of every board.
-const inlaidPine=pine.clone();
-inlaidPine.transparent=true;
-inlaidPine.onBeforeCompile=shader=>{
- shader.uniforms.glassHalf={value:C.showcase.half};
- shader.vertexShader='varying float laneX;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-  '#include <begin_vertex>\nlaneX=(modelMatrix*vec4(position,1.)).x;');
- shader.fragmentShader='varying float laneX; uniform float glassHalf;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-  float span=glassHalf-abs(laneX);
-  float seam=min(vMapUv.y,1.-vMapUv.y);
-  float rim=1.-smoothstep(.012,.065,seam);
-  float ferrule=1.-smoothstep(.028,.075,abs(span+.055));
-  if(span>0.){
-   outgoingLight=mix(vec3(.055,.48,.54),vec3(1.,.57,.14),rim);
-   diffuseColor.a=.095+.58*rim;
-  }else{
-   outgoingLight=mix(outgoingLight,vec3(.85,.42,.085),ferrule);
-  }
-  #include <opaque_fragment>`)
-};
 function bow(u,j){return (1-u*u)*(.098+.058*sin(6*u+j*2.7))}
 function floorPatch(f,k){
- const z=f===2?center+(k? -8.97:7.84):-f*C.pitch-C.boardsAt[k],x=f===2?0:(C.boardRight+C.alleyEdge)/2;
+ const z=f===2?center-8.97:-f*C.pitch-C.boardsAt[k],x=f===2?0:(C.boardRight+C.alleyEdge)/2;
  const rows=k||f===2?4:3,parts=[],planks=[];
  for(let j=0;j<rows;j++){
   const w=f===2?5.22:C.boardRight-C.alleyEdge;
@@ -5735,12 +5083,12 @@ function floorPatch(f,k){
   g.computeVertexNormals();g.setAttribute('color',new T.BufferAttribute(tint,3));parts.push(g);
   planks.push({x,half:w/2})
  }
- const panel=mesh(scene,mergeGeometries(parts),f===0?inlaidPine:f===1?archivePine:pine,x,0,z);
- if(f===0)panel.renderOrder=-1;
+ const panel=mesh(scene,mergeGeometries(parts),f===1?archivePine:pine,x,0,z);
  for(const p of parts)p.dispose();
  game.timber.push({f,x,z,planks,panel,half:rows*C.slat/2,press:0,noisy:false,load:0})
 }
-for(let f=0;f<3;f++)for(let k=0;k<2;k++)floorPatch(f,k);
+for(let f=0;f<2;f++)for(let k=0;k<2;k++)floorPatch(f,k);
+floorPatch(2,1);
 const woodRing=mesh(scene,new T.RingGeometry(.965,1,72),new T.MeshBasicMaterial({
  color:new T.Color(2.5,.65,.08),transparent:true,depthWrite:false,side:T.DoubleSide
 }));
@@ -5860,6 +5208,17 @@ function stepWood(dt){
  game.underfoot=contact;
  game.woodHeight+=((height-(contact?.press||0)*.043)-game.woodHeight)*dt*21
 }
+function coverAlert(){
+ const n=game.noise;
+ // A repeated clack can be heard without changing the guard's patrol.
+ if((n.heard&&n.age<C.waveLife)||game.mayor.exposure)return true;
+ const first=game.floor*2;
+ for(let i=first;i<first+2;i++){
+  const a=game.guards[i];
+  if(a.exposure||a.alert.visible||a.mode==='chase')return true
+ }
+ return false
+}
 function drawWood(){
  const n=game.creak,h=$('boardHint');
  for(const p of game.timber){
@@ -5889,14 +5248,15 @@ function drawWood(){
   if(onEntryMat(game.x,game.z)){
    const windy=s.eta>-C.blast||s.age>=C.snorePeriod-C.inhale-.6;
    const clear=!windy&&entryOpen();
-   const msg=clear?'↑  JETZT BIS ZU DEN DIELEN VORRÜCKEN':windy?'SICHERE MATTE  ·  BÖE ABWARTEN':'SICHERE MATTE  ·  LICHT ABWARTEN';
+   const msg=clear?'↑  JETZT ÜBER DEN TEPPICH':windy?'SICHERE MATTE  ·  BÖE ABWARTEN':'SICHERE MATTE  ·  LICHT ABWARTEN';
    h.hidden=false;
    if(h.textContent!==msg){h.textContent=msg;h.className=clear?'entry soft':'entry'}
    return
   }
+  if(shielded&&coverAlert()){h.hidden=true;return}
   if(shielded||(s.eta<2.8&&s.eta>-C.blast)){
    h.hidden=false;
-   const msg=shielded?'IN DECKUNG  ·  SICHER VOR WACHEN':s.eta<=0?'PAPIERSTURM  ·  ZUM AKTENSCHRANK!':'SCHNARCHEN  ·  ZUM AKTENSCHRANK!';
+   const msg=shielded?'IN DECKUNG  ·  SICHER VOR WACHEN':s.eta<=0?'PAPIERSTURM  ·  HINTER DEN TISCH!':'SCHNARCHEN  ·  HINTER DEN TISCH!';
    if(h.textContent!==msg){h.textContent=msg;h.className=shielded?'soft':''}
    return
   }
@@ -5931,7 +5291,7 @@ if(game.floor===2){
 const front=landing(),back=2-game.floor*C.pitch;
 const stop=front+(game.door<.96||abs(game.x)>1.73? .77:0);
 if(game.z<stop||game.z>back){game.z=T.MathUtils.clamp(game.z,stop,back);game.vz=0}
-stepWood(dt);stepKennel();
+stepWood(dt);stepPrize();
 let v=Math.hypot(game.vx,game.vz);if(v>.1){let a=Math.atan2(game.vx,game.vz)-game.yaw;game.yaw+=Math.atan2(sin(a),cos(a))*.24;let old=game.walk;game.walk+=dt*v*C.pace;if(!game.underfoot&&Math.floor(old/pi)!==Math.floor(game.walk/pi))tone(9,115,.027,.09,0,56)}
 let t=nearestLot();game.nearFern=closestFern();
 if(!t&&cleared()&&game.door>=.96&&game.z<front+.22&&abs(game.x)<=1.73){board();return}
@@ -6182,6 +5542,9 @@ function dispatchClack(n){
  if(next<d){a=other;d=next}
  if(game.floor===2&&d>C.hearing)return;
  n.radius=max(C.hearing,Math.ceil(d*10)/10);n.heard=true;
+ // A repeated clack at the same spot must not restart the balcony inspection forever.
+ if(game.floor===2&&a===game.guards[4]&&(a.mode==='inspect'||a.cool>0)&&
+    Math.hypot(n.x-a.tx,n.z-a.tz)<C.balcony.repeatRange)return;
  const busy=listening(a)&&!(a.mode==='inspect'&&d>1.16);
  a.tx=n.x;a.tz=n.z;a.heard=true;a.hunt=0;a.cool=0;a.routeAge=0;
  if(!busy){
@@ -6474,15 +5837,14 @@ function putPaper(el,x,y,w,h,near){
 }
 function layoutPaper(){
  const s=tags,W=innerWidth,H=innerHeight;
- const pop=$('clack'),mark=$('mark'),action=$('steal'),loot=$('pocketed'),fern=$('fernHint'),watch=$('suspicion'),note=$('note');
+ const pop=$('clack'),mark=$('mark'),action=$('steal'),loot=$('pocketed'),watch=$('suspicion'),note=$('note');
  // Measure the lettering in one pass, before writing any positions.
  const cw=pop.hidden?0:max(pop.offsetWidth*1.41,pop.lastChild.offsetWidth),ch=pop.offsetHeight;
- const fw=fern.offsetWidth,fh=fern.offsetHeight,aw=action.offsetWidth,ah=action.offsetHeight;
+ const aw=action.offsetWidth,ah=action.offsetHeight;
  const mw=mark.offsetWidth,mh=mark.offsetHeight,lw=loot.offsetWidth,lh=loot.offsetHeight;
  const nw=note.offsetWidth,nh=note.offsetHeight;
  if(nw&&!note.classList.contains('entrance'))reserveTag(.5*W,note.offsetTop+nh*.5,nw*.5+4,nh*.5+6);
  if(cw)putPaper(pop,s.x,s.y+.024*H,cw*.58+4,ch*.64+3,true);
- if(fw)putPaper(fern,s.x,s.y+(cw||windKey.mount.visible?-.105:.035)*H,fw*.5+3,fh*.6,true);
  if(aw)putPaper(action,s.x,s.y-.012*H,aw*.53+3,ah*.78,true);
  if(!watch.hasAttribute('hidden'))putPaper(watch,s.warnX,s.warnY,H*.047,H*.068,false);
  if(mw)putPaper(mark,s.goalX,s.goalY,mw*.5+3,mh*.66+3,false);
@@ -6542,7 +5904,7 @@ function arrangeSprites(){
   }
  }
  const dog=game.dogs[game.floor];
- if(dog.root.visible){
+ if(dog?.root.visible){
   for(const z of dog.zs)if(z.visible&&z.scale.x>.001)placeSprite(z,.82)
  }
  if(pin.visible){
@@ -6645,9 +6007,13 @@ function resetPatrol(a,i){
  a.left=i%2?-5:C.watchLeft;a.x=max(a.left,u<10?u-5:15-u);
  a.dir=u<10?1:-1;
  a.z=a.home;a.yaw=a.dir*pi/2;
- if(i>=4){
-  // Offset side arcs leave the entire entrance clear, even during inspections.
-  const side=i===4?1:-1;
+ if(i===4){
+  a.home=center+C.ringRadius*cos(C.ringAxis);
+  a.dir=-1;a.balconyZ=C.balcony.start;a.soundX=a.soundZ=Infinity;a.soundGoal=0;
+  a.z=center+a.balconyZ;a.x=balconyX(a.balconyZ);
+  a.yaw=pi+Math.atan(balconySlope(a.balconyZ))
+ }else if(i===5){
+  const side=-1;
   a.axis=side*C.ringAxis;
   a.home=center+C.ringRadius*cos(a.axis);
   a.arc=side*C.ringStart[i-4];a.dir=-side;
@@ -6660,15 +6026,46 @@ function returnHome(a){
  a.mode='return';a.cool=6.5;a.warning=C.warning;
  a.tx=T.MathUtils.clamp(a.x,-4.85,4.85);a.tz=a.home
 }
-// Each watchman owns one arc. A sound changes his destination along
-// the carpet, never the radius. Leave a gap at both ends of the arcs.
+// The outer aisle bends around the display. Local z increases toward the entry mat.
+function balconyX(z){
+ const p=C.balcony,smooth=T.MathUtils.smoothstep;
+ return p.aisle+(z<0?p.backX-p.aisle:p.frontX-p.aisle)*smooth(abs(z),1.58,4.58)
+    -.4*smooth(-z,6.6,8.35)
+}
+function balconySlope(z){
+ return (balconyX(z+.04)-balconyX(z-.04))/.08
+}
+// Project noises onto the nearest part of the curved path, only on retargeting.
+function balconyTarget(a){
+ if(a.tx===a.soundX&&a.tz===a.soundZ)return a.soundGoal;
+ a.soundX=a.tx;a.soundZ=a.tz;
+ const p=C.balcony;
+ let best=Infinity;
+ for(let j=0;j<=96;j++){
+  const z=p.rear+(p.front-p.rear)*j/96;
+  const d=(balconyX(z)-a.tx)**2+(center+z-a.tz)**2;
+  if(d<best){best=d;a.soundGoal=z}
+ }
+ return a.soundGoal
+}
+function walkBalcony(a,direction,speed,remaining){
+ const slope=balconySlope(a.balconyZ),heading=Math.atan(slope)+(direction<0?pi:0);
+ turnPatrol(a,heading);
+ if(cos(heading-a.yaw)<.84)return 0;
+ // Measure stride along the bend so the guard never accelerates across it.
+ const dz=min(remaining,speed*C.dt/Math.hypot(1,slope));
+ const x=balconyX(a.balconyZ+direction*dz),step=Math.hypot(dz,x-a.x);
+ a.balconyZ+=direction*dz;a.x=x;a.z=center+a.balconyZ;
+ return step
+}
+// The left guard keeps his arc on the carpet.
 function placeOnRing(a){
  const theta=a.axis+a.arc;
  a.x=C.ringRadius*sin(theta);a.z=center+C.ringRadius*cos(theta)
 }
-function resumeRing(a){
+function resumeRing(a,i){
  a.mode='patrol';a.cool=4.6;a.warning=C.warning;
- a.dir=a.arc>0?-1:1
+ a.dir=(i===4?a.balconyZ:a.arc)>0?-1:1
 }
 function advanceRing(a,i){
  const dt=C.dt,limit=C.ringArc;
@@ -6681,18 +6078,20 @@ function advanceRing(a,i){
  }
  if(a.mode==='inspect'){
   a.sweep+=dt;turnPatrol(a,a.bearing+1.23*sin(a.sweep*2.15));
-  if((a.search-=dt)<=0)resumeRing(a);
+  if((a.search-=dt)<=0)resumeRing(a,i);
   return
  }
- if(a.mode!=='patrol'&&a.mode!=='jog'&&(a.search-=dt)<=0)resumeRing(a);
+ if(a.mode!=='patrol'&&a.mode!=='jog'&&(a.search-=dt)<=0)resumeRing(a,i);
  const patrol=a.mode==='patrol',jog=a.mode==='jog';
- // Project sounds into this guard's own arc, including across the ±π seam.
+ // Project sound onto the balcony path or onto the left guard's arc.
+ const outer=i===4;
  let goal=a.dir*limit;
- if(!patrol){
+ if(outer)goal=patrol?(a.dir>0?C.balcony.front:C.balcony.rear):balconyTarget(a);
+ else if(!patrol){
   const bearing=Math.atan2(a.tx,a.tz-center)-a.axis;
   goal=T.MathUtils.clamp(Math.atan2(sin(bearing),cos(bearing)),-limit,limit)
  }
- const delta=goal-a.arc;
+ const delta=goal-(outer?a.balconyZ:a.arc);
  if(abs(delta)<.001){
   if(patrol){a.dir=-a.dir;a.warning=C.warning}
   else{
@@ -6701,13 +6100,20 @@ function advanceRing(a,i){
   }
   return
  }
- const heading=a.axis+a.arc+Math.sign(delta)*pi/2;
- turnPatrol(a,heading);
- if(cos(heading-a.yaw)<.84)return;
- const speed=patrol?C.patrol[4]:jog?C.clackJog:a.mode==='lure'?C.bellRun:C.pursuit[i];
- const step=min(abs(delta)*C.ringRadius,dt*speed);
- a.arc+=Math.sign(delta)*step/C.ringRadius;
- placeOnRing(a);a.pace=1;a.step+=step*4.12;
+ const speed=patrol?(outer?C.balcony.speed:C.patrol[4]):jog?C.clackJog:a.mode==='lure'?C.bellRun:C.pursuit[i];
+ let step;
+ if(outer){
+  step=walkBalcony(a,Math.sign(delta),speed,abs(delta));
+  if(!step)return
+ }else{
+  const heading=a.axis+a.arc+Math.sign(delta)*pi/2;
+  turnPatrol(a,heading);
+  if(cos(heading-a.yaw)<.84)return;
+  step=min(abs(delta)*C.ringRadius,dt*speed);
+  a.arc+=Math.sign(delta)*step/C.ringRadius;
+  placeOnRing(a)
+ }
+ a.pace=1;a.step+=step*4.12;
  if(jog&&Math.floor(a.step/pi)!==Math.floor((a.step-step*4.12)/pi))
   tone(15,152,.039*min(1,6/max(1,abs(game.z-a.z))),.085,0,53)
 }
@@ -6846,7 +6252,7 @@ function chatter(dt){
 }
 // Muffle close-up. Keep the unzoomed rig following its usual path.
 function resetCloseup(){
- game.fernFocus=game.closeup=game.pulse=edge.uniforms.pressure.value=0;
+ game.closeup=game.pulse=edge.uniforms.pressure.value=0;
  camera.zoom=1;camera.updateProjectionMatrix()
 }
 function stepCloseup(dt){
@@ -6862,10 +6268,11 @@ function frameCloseup(){
  edge.uniforms.heat.value=heat;
  edge.uniforms.pulse.value=beat;
  // Leave the approaching patrol in view through the tighter lobby lens.
- const zoom=game.floor===0?C.hallView.clampZoom:C.clampZoom;
+ const zoom=game.floor===2?C.penthouseView.clampZoom:game.floor===0?C.hallView.clampZoom:C.clampZoom;
  camera.zoom=1+u*(zoom-1+.0135*beat);
  camera.updateProjectionMatrix();
- if(!u)return;
+ // Keep the penthouse centred even when the coat is held at the edge.
+ if(!u||game.floor===2)return;
  // Recenter the cropped view on the coat, preserving the automatic camera tilt.
  point.set(game.x,1.28,game.z).project(camera);
  const m=camera.projectionMatrix;
@@ -6876,13 +6283,14 @@ function frameCloseup(){
 }
 function tick(){if(game.phase==='over')return;let dt=C.dt;game.clock+=dt;
  if(game.phase==='title'){stepBook(dt);return}
- const pup=game.dogs[game.floor];pup.alert=max(0,pup.alert-dt);pup.age+=dt;
+ const pup=game.dogs[game.floor];if(pup)pup.alert=max(0,pup.alert-dt);
+ game.prizes[game.floor].age+=dt;
 if(game.phase==='won'){escapeStep();return}
 if(game.phase==='playing'){stepCloseup(dt);stepLids(dt)}
 if(game.ride){rideStep();return}
 if(game.phase==='playing'){
 game.duct.puff+=dt;game.duct.safe=max(0,game.duct.safe-dt);
-if(game.duct.active){if(game.floor===0)stepWatchBeat(dt);stepDuct(dt);guards();stepBits(dt);return}
+if(game.duct.active){stepDuct(dt);guards();stepBits(dt);return}
 if(cleared()){
  game.door=min(1,game.door+dt/C.doorTime);
  if(!listening(game.guards[game.floor*2+1])&&!game.guards[game.floor*2+1].hunt&&game.z<=landing()+C.bellApproach&&game.guards[game.floor*2+1].mode!=='bell')ringLift()
@@ -6891,7 +6299,7 @@ if(game.floor===2){moveMayor();stepStorm();if(game.phase==='over')return}
 game.t+=dt;game.lootAge+=dt;lungs(dt);stepDrops(dt);move(dt);if(game.ride)return;game.near=readyLot();
 if(game.near&&game.keys.Space){stealLot();if(game.phase!=='playing')return}
 if(game.lootAge>=C.openTime&&game.lootAge-dt<C.openTime){burst(pocket.x,pocket.y,pocket.z,18);tone(3,440,.11,.14,0,117)}
-chatter(dt);soundWave();if(game.floor===0)stepWatchBeat(dt);stepThrow()}guards();if(game.phase==='over')return;for(const b of game.targets)if(b.taken)b.opened=min(1,b.opened+dt/C.openTime);stepBits(dt)}
+chatter(dt);soundWave();stepThrow()}guards();if(game.phase==='over')return;for(const b of game.targets)if(b.taken)b.opened=min(1,b.opened+dt/C.openTime);stepBits(dt)}
 function stepBits(dt){for(let b of game.bits)if(b.life>0){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy-=11*dt;b.z+=b.vz*dt}}
 // Animation and framing
 const pocket=new T.Vector3(),point=new T.Vector3(),aim=new T.Vector3();
@@ -6967,19 +6375,7 @@ const t=nearestLot(),m=$('mark'),bubble=$('steal'),got=$('pocketed');
  if(!got.hidden){
   got.style.opacity=min(1,4*(1-u))
  }
-const f=game.fern||game.nearFern,h=$('fernHint'),port=portNear();
-if(game.duct.active){h.hidden=m.hidden=bubble.hidden=$('note').hidden=true;return}
-if(port>=0&&!game.fern){
- h.hidden=false;
- const text=port?'Z  ·  ZUR BUCHHALTUNG':'Z  ·  ZUM GRÜNFLÄCHENAMT';
- if(h.textContent!==text)h.textContent=text;
- return
-}
-h.hidden=!f;
-if(f){
- const text=game.fern?'VERSTECKT  ·  Z ZUM VERLASSEN':'Z  ·  VERSTECKEN';
- if(h.textContent!==text)h.textContent=text
-}
+ if(game.duct.active)m.hidden=bubble.hidden=$('note').hidden=true
 }
 // Use footprints for rotating and animated objects along the line of sight.
 function foregroundPiece(root,x,z,width,depth,until){
@@ -6994,7 +6390,7 @@ function foregroundPiece(root,x,z,width,depth,until){
  });
  game.foreground.push({x,z,width,depth,until,parts,fade:0})
 }
-foregroundPiece(game.mayor.root,0,center,3.05,1.35,7.8);
+foregroundPiece(game.mayor.root,0,center,3.05,1.35,C.penthouseView.chairFade);
 for(let i=4;i<6;i++){
  const b=game.targets[i];
  foregroundPiece(b.base,b.x,b.z,2.38,.58,5.75)
@@ -7018,19 +6414,24 @@ function clearForeground(dt){
   }
  }
 }
-// Stay inside the hall, with the original archive and penthouse rigs upstairs.
+// A level view down the lift axis. Pull back on narrow screens about the same target.
+function framePenthouse(){
+ const v=C.penthouseView,fit=max(1,v.fit/camera.aspect);
+ aim.set(0,0,center+v.target);
+ camera.position.set(0,v.height*fit,aim.z+(v.back-v.target)*fit)
+}
 function followDentist(x,z,dt){
- const vault=game.floor===2,follow=1-Math.exp(-dt*C.followRate);
+ if(game.floor===2)return framePenthouse();
+ const follow=1-Math.exp(-dt*C.followRate);
  const hall=game.floor===0,view=C.hallView;
  const wide=T.MathUtils.smoothstep(camera.aspect,1.22,1.73);
  const lateral=hall ? .88-.28*wide : .46*wide;
- const track=vault?x:T.MathUtils.clamp(x,-C.limit,C.limit)*lateral;
- game.fernFocus+=((vault&&game.fern?1:0)-game.fernFocus)*follow;
+ const track=T.MathUtils.clamp(x,-C.limit,C.limit)*lateral;
  camera.position.x+=(track-camera.position.x)*follow;
  camera.position.z+=(z+(hall?view.back:C.followBack)-camera.position.z)*follow;
  camera.position.y=(hall?view.height:C.followHeight)+.1*max(0,1-game.duct.puff*3)*sin(55*game.duct.puff);
  const reveal=game.floor===1?C.benchLook*T.MathUtils.smoothstep(camera.position.z-C.followBack+C.pitch,-7,0):0;
- aim.set(camera.position.x,1.18,camera.position.z-(hall?view.aim:C.followAim)+3.1*game.fernFocus+reveal)
+ aim.set(camera.position.x,1.18,camera.position.z-(hall?view.aim:C.followAim)+reveal)
 }
 function draw(dt,preview=false){
 if(game.phase==='title'&&!preview){drawBook(dt);return}
@@ -7098,7 +6499,9 @@ for(let i=game.floor*2;i<game.floor*2+2;i++){
 }
 if(game.cop>=0)focus=game.cop;lightPatrol(lamp,game.guards[focus],1);
 lightPatrol(distant,game.guards[focus^1],.72);
-camera.lookAt(aim);camera.rotateZ(title?.034:C.roll);camera.updateMatrixWorld();frameCloseup();swingBrass(t,z);swingHallWatches();lightShowcase(t+game.lag);sky.position.copy(camera.position);swingNight(t,z);if(vault.visible)game.city.animate(t);sun.position.set(x+7,17,z+3);sun.target.position.set(x,0,z-5);drawDrops();drawRattle();
+camera.lookAt(aim);
+if(game.floor!==2)camera.rotateZ(title?.034:C.roll);
+camera.updateMatrixWorld();frameCloseup();swingBrass(t,z);sky.position.copy(camera.position);swingNight(t,z);if(vault.visible)game.city.animate(t);sun.position.set(x+7,17,z+3);sun.target.position.set(x,0,z-5);drawDrops();drawRattle();
 if(game.phase==='playing')startTags();
 drawWindKey();revealDentist(dt);clearForeground(dt);drawShelters(dt);drawClack();
 if(game.phase==='playing'){
