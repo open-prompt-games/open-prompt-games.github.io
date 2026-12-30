@@ -104,5 +104,6 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Die Katze Hat Gewackelt](https://open-prompt-games.github.io/#die-katze-hat-gewackelt)
 - [Rüdiger Muss Mal](https://open-prompt-games.github.io/#ruediger-muss-mal)
 - [Bitte Nicht Am Bus Lecken](https://open-prompt-games.github.io/#bitte-nicht-am-bus-lecken)
+- [Mein Rasen Ist Kein Jahrmarkt](https://open-prompt-games.github.io/#mein-rasen-ist-kein-jahrmarkt)
 
 The 3D engine is three.js, under the MIT license. The titles are set in Bowlby One, under the SIL Open Font License.
