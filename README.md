@@ -85,5 +85,7 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Digital Detox Brawler](https://open-prompt-games.github.io/#digital-detox-brawler)
 - [Abrissbirnenführer Im Vorgarten](https://open-prompt-games.github.io/#abrissbirnenfuehrer-im-vorgarten)
 - [Zieh Den Drachen Runter](https://open-prompt-games.github.io/#zieh-den-drachen-runter)
+- [Zehn Sekunden Vor Dem Ascheregen](https://open-prompt-games.github.io/#zehn-sekunden-vor-dem-ascheregen)
+- [Nicht Am Geländer Lutschen](https://open-prompt-games.github.io/#nicht-am-gelaender-lutschen)
 
 The 3D engine is three.js, under the MIT license. The titles are set in Bowlby One, under the SIL Open Font License.
