@@ -95,5 +95,14 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Bitte Nicht An Der Straßenbahn Lecken](https://open-prompt-games.github.io/#bitte-nicht-an-der-strassenbahn-lecken)
 - [Kellerkneipe](https://open-prompt-games.github.io/#kellerkneipe)
 - [Halt Den Kuchen Fest](https://open-prompt-games.github.io/#halt-den-kuchen-fest)
+- [Der Besitzer Des Tanzschuhs Bitte](https://open-prompt-games.github.io/#der-besitzer-des-tanzschuhs-bitte)
+- [Friss Das Sushi Weg](https://open-prompt-games.github.io/#friss-das-sushi-weg)
+- [Treckerfahrer Im Glashaus](https://open-prompt-games.github.io/#treckerfahrer-im-glashaus)
+- [Wer Hat Den Schacht Gegraben?](https://open-prompt-games.github.io/#wer-hat-den-schacht-gegraben)
+- [Mein Helm Ist Zu Eng](https://open-prompt-games.github.io/#mein-helm-ist-zu-eng)
+- [Fräulein Und Fernamt](https://open-prompt-games.github.io/#fraeulein-und-fernamt)
+- [Die Katze Hat Gewackelt](https://open-prompt-games.github.io/#die-katze-hat-gewackelt)
+- [Rüdiger Muss Mal](https://open-prompt-games.github.io/#ruediger-muss-mal)
+- [Bitte Nicht Am Bus Lecken](https://open-prompt-games.github.io/#bitte-nicht-am-bus-lecken)
 
 The 3D engine is three.js, under the MIT license. The titles are set in Bowlby One, under the SIL Open Font License.
