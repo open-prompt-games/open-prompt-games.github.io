@@ -87,5 +87,13 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Zieh Den Drachen Runter](https://open-prompt-games.github.io/#zieh-den-drachen-runter)
 - [Zehn Sekunden Vor Dem Ascheregen](https://open-prompt-games.github.io/#zehn-sekunden-vor-dem-ascheregen)
 - [Nicht Am Geländer Lutschen](https://open-prompt-games.github.io/#nicht-am-gelaender-lutschen)
+- [Wer Hat Die Puppe Verwanzt?](https://open-prompt-games.github.io/#wer-hat-die-puppe-verwanzt)
+- [Tabellenkalkulation](https://open-prompt-games.github.io/#tabellenkalkulation)
+- [Gisbert Braucht Seine Ruhe](https://open-prompt-games.github.io/#gisbert-braucht-seine-ruhe)
+- [Der Besitzer Des Tresors Bitte](https://open-prompt-games.github.io/#der-besitzer-des-tresors-bitte)
+- [Drei Minuten Vor Dem Müllwagen](https://open-prompt-games.github.io/#drei-minuten-vor-dem-muellwagen)
+- [Bitte Nicht An Der Straßenbahn Lecken](https://open-prompt-games.github.io/#bitte-nicht-an-der-strassenbahn-lecken)
+- [Kellerkneipe](https://open-prompt-games.github.io/#kellerkneipe)
+- [Halt Den Kuchen Fest](https://open-prompt-games.github.io/#halt-den-kuchen-fest)
 
 The 3D engine is three.js, under the MIT license. The titles are set in Bowlby One, under the SIL Open Font License.
