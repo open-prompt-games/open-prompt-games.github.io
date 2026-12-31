@@ -107,5 +107,6 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Mein Rasen Ist Kein Jahrmarkt](https://open-prompt-games.github.io/#mein-rasen-ist-kein-jahrmarkt)
 - [Der Besitzer Des Papageis Bitte](https://open-prompt-games.github.io/#der-besitzer-des-papageis-bitte)
 - [Mein Haken Ist Zu Rostig](https://open-prompt-games.github.io/#mein-haken-ist-zu-rostig)
+- [Gisela Schummelt Schon Wieder](https://open-prompt-games.github.io/#gisela-schummelt-schon-wieder)
 
 The 3D engine is three.js, under the MIT license. The titles are set in Bowlby One, under the SIL Open Font License.
