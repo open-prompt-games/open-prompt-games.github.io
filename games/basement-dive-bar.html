@@ -20,11 +20,11 @@
 })();
 </script>
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kellerkneipe</title>
+<title>Basement Dive Bar</title>
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:#383639}
@@ -33,7 +33,7 @@ canvas{display:block;width:100vw;height:100vh}
 </style>
 </head>
 <body>
-<canvas id="buehne" width="1440" height="900" aria-label="Kellerkneipe. Mit der Eingabetaste starten und die passenden Pfeiltasten im Takt drücken. Bei zehn Treffern in Serie die Bierdeckel im goldenen Feld mit der Leertaste abwehren."></canvas>
+<canvas id="buehne" width="1440" height="900" aria-label="Basement Dive Bar. Press Enter to start and hit the matching Arrow keys on the beat. On a streak of ten, block the coasters in the gold zone with Space."></canvas>
 <script>
 'use strict';
 /* Wollfilz, Schnittkanten und Steppstiche */
@@ -618,6 +618,14 @@ function spool(x,y,r,style,dir=-1,a=0){Buttons.draw(g,x,y,r,style,dir,a)}
 // Die Buchstaben folgen einzeln zugeschnittenen Schablonen.
 const letters={
  K:[91,'M12 0 Q10 55 12 103 M86 0 L14 61 M46 36 Q70 74 91 103'],
+ B:[80,'M12 2 Q10 52 12 103 M12 2 C80 -8 80 52 14 49 C94 44 94 112 12 102'],
+ D:[90,'M12 2 Q10 52 12 102 M12 2 C108 -6 108 110 12 102'],
+ a:[72,'M67 39 L67 104 M67 60 C51 25 6 33 6 71 C6 109 52 115 67 84'],
+ s:[56,'M51 45 C34 29 6 36 9 55 C13 73 54 66 51 87 C48 109 17 108 5 94'],
+ m:[108,'M5 38 L6 104 M7 65 C17 25 54 25 55 63 L55 104 M55 65 C65 25 103 25 103 63 L104 104'],
+ t:[50,'M22 6 L22 84 Q22 107 46 101 M4 38 L45 38'],
+ v:[70,'M4 38 L35 103 L66 38'],
+ ' ':[14,'M0 0'],
  e:[75,'M10 72 Q49 68 72 62 C69 20 0 23 3 73 Q8 122 70 98'],
  l:[25,'M7 -4 Q2 49 9 92 Q11 104 22 103'],
  r:[52,'M6 38 L7 104 M7 69 Q18 36 50 36'],
@@ -627,7 +635,7 @@ const letters={
  p:[76,'M4 37 L4 139 M6 56 C24 20 75 29 75 69 C75 107 34 119 6 91']
 };
 function lettering(x,y,w){
- const text='Kellerkneipe',gap=37,len=[...text].reduce((a,c)=>a+letters[c][0]+gap,0);
+ const text='Basement Dive Bar',gap=37,len=[...text].reduce((a,c)=>a+letters[c][0]+gap,0);
  at(x,y,0,w/len,()=>{
   let pos=-len/2;
   for(let i=0;i<text.length;i++){
@@ -732,10 +740,10 @@ function titleArt(){
  }
  note(244,332,-.26,1.12,ivory,true);note(357,453,.16,.78,gold);
  note(1182,344,.22,1.25,ivory);note(1081,457,-.21,.76,straw,true);
- word('Drücke die passende Pfeiltaste, wenn der Knopf im Zielring ist.',720,611,31);
- word('10 in Serie? Dann wehr die Bierdeckel mit der Leertaste ab!',720,652,27,straw);
- startPatch(720,740,'Spiel starten');
- word('Ziel  ·  45 Treffer',720,831,26,ivory);
+ word('Hit the matching Arrow key when the button reaches the ring.',720,611,31);
+ word('10 in a row? Block the flying coasters with Space!',720,652,27,straw);
+ startPatch(720,740,'Start game');
+ word('Goal  ·  45 Hits',720,831,26,ivory);
  for(let i of [-1,1]){sew(path('M'+(720+134*i)+' 830 h'+(62*i)),gold,2.4,7,6);stitch(720+211*i,830,.71,gold)}
 }
 function cheers(x,y,scale,t){
@@ -871,7 +879,7 @@ function strike(d){
  if(exact)game.perfect++;
  if(game.combo===FULL_AT)launchBrawl(t,note.t);
  if(game.combo>=PARTY_AT)pour(game.combo,t);
- game.feedback={t,d,msg:exact?'Perfekt!':'Treffer!',hit:true};
+ game.feedback={t,d,msg:exact?'Perfect!':'Hit!',hit:true};
  game.bounce[d]=t;
  game.fx.push({t,d,exact});Band.hit(d,exact)
 }
@@ -881,7 +889,7 @@ function update(){
   if(!n.state&&t>n.t+LATE){
    n.state=-1;game.combo=0;
    if(game.party.active)pour(0,t);
-   if(!game.feedback||t-game.feedback.t>.36)game.feedback={t,d:n.d,msg:'Verpasst',hit:false};
+   if(!game.feedback||t-game.feedback.t>.36)game.feedback={t,d:n.d,msg:'Missed',hit:false};
    Band.miss()
   }
  }
@@ -964,7 +972,7 @@ function updateBrawl(b,t){
      const deadline=c.time+BRAWL_FLIGHT/2+BLOCK_WINDOW;
      missCoaster(b,c,deadline);
      if(b.misses===1)pour(game.combo,deadline);
-     response(b,deadline,'Verpasst');
+     response(b,deadline,'Missed');
      Band.miss()
    }
    if(t>c.time+BRAWL_FLIGHT)c.status=-1
@@ -979,14 +987,14 @@ function blockCoaster(b,t){
  if(!b.active)return null;
  const c=b.coasters.find(c=>canBlock(c,t));
  if(!c){
-   if(b.reply==='Abgewehrt!'&&t-b.replyAt<.6)return null;
+   if(b.reply==='Blocked!'&&t-b.replyAt<.6)return null;
    const last=b.coasters.find(c=>c.status===0&&c.passed&&t<=c.time+BRAWL_FLIGHT);
-   response(b,t,last||t>b.coasters.at(-1).time+BRAWL_FLIGHT/2?'Zu spät':'Zu früh');
+   response(b,t,last||t>b.coasters.at(-1).time+BRAWL_FLIGHT/2?'Too late':'Too early');
    return null
  }
  c.status=1;c.hitAt=t;c.hitX=c.x;c.hitY=c.y;
  rewardCoaster(b,c,t);
- response(b,t,'Abgewehrt!');
+ response(b,t,'Blocked!');
  return c
 }
 // Bei einer späten Zehnerserie spielt die Band eine Zugabe.
@@ -1066,7 +1074,7 @@ const zoneRadius=flightOffset(BLOCK_WINDOW);
 function signArt(ready){
  clothbox(15,9,688,198,30,'#392c30','#f7ca85',8,6);
  clothbox(22,14,674,64,23,'#873a31','#f6c68c',6,4);
- word('Kneipenkeilerei',192,47,37,milk,800);
+ word('Bar Brawl',192,47,37,milk,800);
  clothbox(443,22,222,46,13,ready?gold:ink,ready?milk:'#e7b577',5,4);
  const zone=box(359-zoneRadius,87,2*zoneRadius,110,52);
  patch(zone,ready?'#eeb136':'#685040',3);
@@ -1085,10 +1093,10 @@ function signArt(ready){
 function drawSign(b,t){
  const ready=b.coasters.some(c=>canBlock(c,t));
  const recent=t-b.replyAt<.5;
- const good=b.reply==='Abgewehrt!';
+ const good=b.reply==='Blocked!';
  g.drawImage(ready?hotSign:fightSign,361,36);
  word(Math.ceil(Math.max(0,b.end-t))+' s',745,84,29,straw,800);
- word(ready?'Leertaste!':recent?b.reply:'Leertaste',915,83+(t-game.parry<.14?3:0),30,ready?ink:recent&&good?straw:milk);
+ word(ready?'Space!':recent?b.reply:'Space',915,83+(t-game.parry<.14?3:0),30,ready?ink:recent&&good?straw:milk);
  if(!ready&&!b.coasters.some(c=>t-c.hitAt<.76)){
     drawFightHint(b,t)
  }
@@ -1103,29 +1111,29 @@ function drawFightHint(b,t){
    const pop=Math.sin(Math.min(1,elapsed/.28)*Math.PI);
    at(720,FLIGHT_Y,-.025-.04*pop,1+.07*pop,()=>{
      clothbox(-127,-37,254,74,29,'#9b332c',ivory,7,5);
-     word('−'+BRAWL_PENALTY+' Punkte',0,1,37,milk,800)
+     word('−'+BRAWL_PENALTY+' pts',0,1,37,milk,800)
    });
    return
  }
  const perfect=b.hits===THROW_COUNT;
- const message=perfect?'5 von 5 abgewehrt!':b.hits+b.misses===0?'Hier abwehren':b.hits+' von 5 abgewehrt';
- const hint=perfect?'Doppelt bis Liedende':b.multiplier===2?'Doppelbonus aktiv':b.misses?'Krug halb voll':'5 von 5 für doppelte Punkte';
+ const message=perfect?'5 of 5 blocked!':b.hits+b.misses===0?'Block here':b.hits+' of 5 blocked';
+ const hint=perfect?'2x till song ends':b.multiplier===2?'2x bonus active':b.misses?'Mug half full':'5 of 5 for double points';
  word(message,720,FLIGHT_Y-15,30,milk,800);
  word(hint,720,FLIGHT_Y+19,23,straw)
 }
 function bonusScore(t){
  const b=game.brawl;
- if(!b.active&&b.end<0){word('Kneipenswing',0,137,32,ivory);return}
+ if(!b.active&&b.end<0){word('Dive Swing',0,137,32,ivory);return}
  const penalty=t-b.missAt<1.17;
  const stamp=Math.max(0,1-(t-b.doubleAt)/.64);
- const pop=Math.max(0,1-(t-Math.max(b.missAt,b.reply==='Abgewehrt!'?b.replyAt:-100))/.38);
+ const pop=Math.max(0,1-(t-Math.max(b.missAt,b.reply==='Blocked!'?b.replyAt:-100))/.38);
  if(b.multiplier===2){
-   word('Extrapunkte',-31,125,24,ivory);
+   word('Bonus pts',-31,125,24,ivory);
    at(78,123,-.1+.2*stamp,1+.15*stamp,()=>{
      clothbox(-32,-22,64,44,15,gold,milk,5,4);
      word('×2',0,1,27,ink,800)
    })
- }else word('Extrapunkte',0,125,24,ivory);
+ }else word('Bonus pts',0,125,24,ivory);
  word(scoreText(b.points),0,162,36+6*pop,penalty||b.points<0?'#ffa28f':straw,800);
 }
 
@@ -1167,7 +1175,7 @@ function deflection(c,t){
    if(c.award>BRAWL_POINTS*2){
      at(720-c.hitX,FLIGHT_Y-c.hitY,-.018,Math.min(1,.7+u*3),()=>{
        clothbox(-182,-38,364,76,30,gold,milk,7,5);
-       word('+'+BRAWL_POINTS+' und +'+(c.award-BRAWL_POINTS)+' Bonus',0,1,29,ink,800)
+       word('+'+BRAWL_POINTS+' and +'+(c.award-BRAWL_POINTS)+' bonus',0,1,29,ink,800)
      });
      return
    }
@@ -1222,10 +1230,10 @@ function wing(j){
  stitch(-86*j,210,.8,ivory,.4);
  clothbox(-126,400,252,205,32,left?gold:dark,left?'#ffe9b5':'#e5bf74',10);
  if(left){
-   word('Treffer',0,445,31,ink);
-   word('Restzeit',0,687,28,ivory)
+   word('Hits',0,445,31,ink);
+   word('Time left',0,687,28,ivory)
  }else{
-   word('Serie',0,445,31,ivory);
+   word('Streak',0,445,31,ivory);
    pressHint(-92,692,'Esc','Pause');
    pressHint(-92,761,'M','')
  }
@@ -1234,7 +1242,7 @@ function wing(j){
 function wingScore(left){
  if(left){
    word(game.hits<GOAL?game.hits+' / '+GOAL:String(game.hits),0,510,48,ink,800);
-   if(game.hits>=GOAL)word('Ziel erreicht!',0,566,24,ink);
+   if(game.hits>=GOAL)word('Goal reached!',0,566,24,ink);
    else{
      fill(box(-88,558,176,14,7),'#644525');
      if(game.hits)fill(box(-87,559,174*game.hits/GOAL,12,6),milk)
@@ -1243,8 +1251,8 @@ function wingScore(left){
    word(Math.floor(rest/60)+':'+String(rest%60).padStart(2,'0'),0,749,48,straw)
  }else{
    word(String(game.combo),0,512,65,straw);
-   word('Rekord  '+game.best,0,569,22,ivory);
-   word(game.muted?'Ton aus':'Ton an',-32,762,23,ivory,700,'left')
+   word('Best  '+game.best,0,569,22,ivory);
+   word(game.muted?'Muted':'Sound on',-32,762,23,ivory,700,'left')
  }
 }
 function drawSides(t,pulse){
@@ -1349,10 +1357,10 @@ function result(t){
  g.drawImage(back,0,0);
  lettering(720,97,915);
  cheers(720,355,.74,t);
- word(pause?'Pause':win?'Gewonnen!':game.hits>=38?'Knapp daneben!':'Versuch es noch mal!',720,532,70,straw);
- word(pause?'Das Lied wartet auf dich.':game.hits+' von '+game.notes.length+' getroffen   ·   '+game.perfect+' perfekt   ·   Beste Serie '+game.best,720,619,32,milk);
- startPatch(720,735,pause?'Weiter':'Nochmal');
- word(game.brawl.end<0?'Ziel  ·  45 Treffer':game.brawl.deflected+' Deckel abgewehrt    ·    '+scoreText(game.brawl.points)+' Extrapunkte'+(game.brawl.multiplier===2?'    ·    Doppelbonus!':''),720,826,26,ivory)
+ word(pause?'Paused':win?'You won!':game.hits>=38?'So close!':'Give it another shot!',720,532,70,straw);
+ word(pause?'The song\'s waiting on you.':game.hits+' of '+game.notes.length+' hit   ·   '+game.perfect+' perfect   ·   Best streak '+game.best,720,619,32,milk);
+ startPatch(720,735,pause?'Resume':'Again');
+ word(game.brawl.end<0?'Goal  ·  45 Hits':game.brawl.deflected+' coasters blocked    ·    '+scoreText(game.brawl.points)+' bonus pts'+(game.brawl.multiplier===2?'    ·    Double bonus!':''),720,826,26,ivory)
 }
 const back=sheet(W,H,base);
 const mugA=sheet(400,340,()=>at(200,180,0,1,()=>tankard(false)),1.4);

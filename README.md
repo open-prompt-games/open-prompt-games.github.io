@@ -93,7 +93,7 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Paging The Owner Of The Safe](https://promptjenkins.com/games/paging-the-owner-of-the-safe)
 - [Three Minutes Till Trash Pickup](https://promptjenkins.com/games/three-minutes-till-trash-pickup)
 - [Please Do Not Lick The Trolley](https://promptjenkins.com/games/please-do-not-lick-the-trolley)
-- [Kellerkneipe](https://promptjenkins.com/games/kellerkneipe)
+- [Basement Dive Bar](https://promptjenkins.com/games/basement-dive-bar)
 - [Hold That Cake Steady](https://promptjenkins.com/games/hold-that-cake-steady)
 - [Paging The Dance Shoe's Owner](https://promptjenkins.com/games/paging-the-dance-shoe-s-owner)
 - [Scarf Down That Sushi](https://promptjenkins.com/games/scarf-down-that-sushi)
