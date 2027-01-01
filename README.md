@@ -109,4 +109,4 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Mein Haken Ist Zu Rostig](https://open-prompt-games.github.io/#mein-haken-ist-zu-rostig)
 - [Gisela Schummelt Schon Wieder](https://open-prompt-games.github.io/#gisela-schummelt-schon-wieder)
 
-The 3D engine is three.js, under the MIT license. The titles are set in Bowlby One, under the SIL Open Font License.
+The 3D engine is three.js, under the MIT license. The letters are Bungee, Inter and Kalam, under the SIL Open Font License.
