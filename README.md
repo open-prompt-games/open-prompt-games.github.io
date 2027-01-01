@@ -108,5 +108,6 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Paging The Owner Of The Parrot](https://promptjenkins.com/games/paging-the-owner-of-the-parrot)
 - [My Hook Is Too Rusty](https://promptjenkins.com/games/my-hook-is-too-rusty)
 - [Gladys Is Cheating Again](https://promptjenkins.com/games/gladys-is-cheating-again)
+- [Umbrella Inspector Of The Clouds](https://promptjenkins.com/games/umbrella-inspector-of-the-clouds)
 
 The 3D engine is three.js, under the MIT license. The letters are Bungee, Inter and Kalam, under the SIL Open Font License.
