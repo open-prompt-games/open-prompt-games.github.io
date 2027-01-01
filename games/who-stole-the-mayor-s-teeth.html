@@ -4,7 +4,10 @@
 <script>
 (() => {
 	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
-	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const tell = () => {
+		window.name = JSON.stringify(Object.fromEntries(kept));
+		parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	};
 	const store = {
 		getItem: (key) => kept.get(String(key)) ?? null,
 		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
@@ -17,7 +20,7 @@
 })();
 </script>
 <!doctype html>
-<html lang="de"><meta charset="utf-8"><title>Wer stahl dem Bürgermeister die Zähne?</title>
+<html lang="en"><meta charset="utf-8"><title>Who Stole The Mayor's Teeth?</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;color:#163441;font:bold 2.2vh Arial;background:#07091e}canvas{display:block}
 @keyframes foil{0%,55%{background-position:100% 0,0 0,0 0}85%,100%{background-position:0 0,0 0,0 0}}
@@ -58,7 +61,7 @@
 #bust{position:absolute;inset:0;z-index:10;background:#18061988;overflow:hidden;font-size:min(1vw,1.53vh);animation:expose .35s ease-out both}
 #bust[hidden]{display:none}
 #file{position:absolute;left:50%;top:52%;width:57em;transform:translate(-50%,-50%) rotate(-6deg);color:#ffeac4;filter:drop-shadow(.8em 1.4em .5em #100616ab);animation:slam .39s both}
-#file:before{content:'RATHAUS   /   WACHDIENST';position:absolute;left:0;top:-3.8em;padding:1em 4em 1.6em 1.45em;background:#ac1d25;border-radius:.7em .7em 0 0;clip-path:polygon(0 0,87% 0,100% 100%,0 100%);font:1.55em Impact;letter-spacing:.08em}
+#file:before{content:'CITY HALL   /   SECURITY';position:absolute;left:0;top:-3.8em;padding:1em 4em 1.6em 1.45em;background:#ac1d25;border-radius:.7em .7em 0 0;clip-path:polygon(0 0,87% 0,100% 100%,0 100%);font:1.55em Impact;letter-spacing:.08em}
 #leaves{position:absolute;inset:-1.6em .99em .8em;border-radius:.4em;background:#ffeabe;box-shadow:0 -.37em #d49662,0 -.58em #ffeabe,0 -1.1em #9c2026;transform:rotate(1.25deg)}
 #cover{position:relative;padding:2.1em 3.2em 2.5em;background:repeating-linear-gradient(3deg,#64100b10 0 1px,transparent 1px 5px),linear-gradient(125deg,#ec4231,#c9242d 68%,#af1827);box-shadow:inset 0 .22em #ff7052,inset 0 -.48em #871925;border-radius:.65em}
 #cover:before{content:'';position:absolute;top:-3em;right:4.7em;width:1.7em;height:6.7em;border:.37em solid #b1b8c2;border-radius:1.6em;transform:rotate(9deg);box-shadow:.17em .18em #56162288}
@@ -255,12 +258,12 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
 </style>
 <body>
 <div id="liftRide" hidden><i></i><i></i><section><span id="liftNumber"></span><b id="liftName"></b></section></div><div id="paper">
-<h1 id="title"><span>WER STAHL DEM BÜRGERMEISTER DIE ZÄHNE?</span></h1>
-<div id="intro"><p id="brief">Stiehl alle sechs Gebisse auf drei Etagen und flieh aus dem Rathaus.</p>
-<strong><kbd>EINGABE</kbd> BUCH ÖFFNEN</strong>
+<h1 id="title"><span>WHO STOLE THE MAYOR'S TEETH?</span></h1>
+<div id="intro"><p id="brief">Steal all six sets of dentures on three floors and escape City Hall.</p>
+<strong><kbd>ENTER</kbd> OPEN BOOK</strong>
 </div></div>
-<div id="corner"><div id="music">M &nbsp; ♪ AN</div></div><div id="hud" hidden><div id="boardHint" hidden></div>
-<svg id="suspicion" hidden="" viewBox="0 0 84 128" aria-label="Eine Wache sieht dich">
+<div id="corner"><div id="music">M &nbsp; ♪ ON</div></div><div id="hud" hidden><div id="boardHint" hidden></div>
+<svg id="suspicion" hidden="" viewBox="0 0 84 128" aria-label="A guard sees you">
  <defs>
   <path id="bang" d="M25 14 Q42 8 60 12 L51 83 L34 84 Z M56 105 A14 14 0 1 1 28 105 A14 14 0 1 1 56 105Z"/>
   <clipPath id="inkLevel"><rect id="rise" x="0" y="0" width="84" height="120"/></clipPath>
@@ -273,14 +276,14 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
   <path d="M31 19 L34 44 M35 100 L38 97" stroke="#fff4cc" stroke-width="3" stroke-linecap="round"/>
   <path d="M16 39L3 25L12 47 M67 39L82 26L71 48" fill="#ff4339" stroke="#ffedbd" stroke-width="2"/>
  </g>
-</svg><div id="clack" hidden><span>KLACK!</span><b class="distance"></b></div><div id="mark"></div><div id="steal" hidden><div><kbd>LEERTASTE</kbd> STEHLEN</div></div><div id="pocketed" hidden>+1 GEBISS</div><div id="note"></div><div id="keys"><span><kbd>WASD / ↑←↓→</kbd> Gehen <kbd>Z</kbd> Farn / Schacht <kbd>X</kbd> Gold werfen</span><span><kbd>LEERTASTE</kbd> Stehlen · Zum Dämpfen gedrückt halten</span></div></div>
+</svg><div id="clack" hidden><span>CLACK!</span><b class="distance"></b></div><div id="mark"></div><div id="steal" hidden><div><kbd>SPACE</kbd> STEAL</div></div><div id="pocketed" hidden>+1 SET</div><div id="note"></div><div id="keys"><span><kbd>WASD / ↑←↓→</kbd> Walk <kbd>Z</kbd> Fern / Vent <kbd>X</kbd> Toss gold</span><span><kbd>SPACE</kbd> Steal · Hold to muffle</span></div></div>
 <div class="tag"><div class="stats"><div class="floorRow"><span id="floorNo"></span><span id="floorName"></span></div>
 <div class="tally"><svg viewBox="0 0 44 40" aria-hidden="true">
 <path fill="#ed6271" stroke="#351f38" stroke-width="2.6" d="M2 17Q1 3 22 3T42 17L40 30Q22 43 4 30Z"/>
 <path fill="#fffdf3" stroke="#351f38" stroke-width="2.1" d="M3 13Q22 8 41 13L39 26Q22 33 5 26Z"/>
 <path fill="#fcb72a" d="M13 11H31V20H13Z"/>
 <path stroke="#532f3c" stroke-width="1.8" fill="none" d="M4 19Q22 23 40 19M13 11V28M22 10V29M31 11V28"/>
-</svg>GEBISSE <span id="score"></span></div><span class="tally" id="stash"><svg viewBox="0 0 42 48"><path d="M21 5C2 -4 -3 10 5 24L11 42Q15 49 17 39L21 26L26 42Q30 49 33 37L38 20Q45 -3 21 5Z" fill="#ffb31e" stroke="#84400d" stroke-width="3"/><path d="M6 17Q4 5 16 8L10 12Z" fill="white"/></svg>GOLD <b id="goldCount"></b></span></div><div id="breath">
+</svg>DENTURES <span id="score"></span></div><span class="tally" id="stash"><svg viewBox="0 0 42 48"><path d="M21 5C2 -4 -3 10 5 24L11 42Q15 49 17 39L21 26L26 42Q30 49 33 37L38 20Q45 -3 21 5Z" fill="#ffb31e" stroke="#84400d" stroke-width="3"/><path d="M6 17Q4 5 16 8L10 12Z" fill="white"/></svg>GOLD <b id="goldCount"></b></span></div><div id="breath">
 <svg viewBox="0 0 100 105" aria-hidden="true">
 <path id="flush" fill="#ffb574" stroke="#151932" stroke-width="4" d="M12 47Q0 42 5 61L14 67Q20 97 50 99Q82 96 87 67L96 59Q99 41 87 46L83 31H14Z"/>
 <path fill="#10b6ae" stroke="#111732" stroke-width="4" d="M9 46 7 23 25 7 62 3 92 19 90 45 52 38Z"/><path fill="#69e1ce" d="m10 24 16-14 40 14-30 4Z"/>
@@ -297,9 +300,9 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
 <ellipse id="lips" cx="50" cy="84" rx="8" ry="3" fill="#48132d"/>
 <path fill="#54202a" d="M50 68Q30 58 22 79Q42 83 50 74Q59 84 78 79Q68 57 50 68"/>
 <ellipse fill="#f98350" cx="50" cy="62" rx="9" ry="7"/>
-</svg><div id="airLabel">ATEM</div><div id="airTrack"><div id="air"></div></div></div>
+</svg><div id="airLabel">BREATH</div><div id="airTrack"><div id="air"></div></div></div>
 </div><div id="bust" hidden role="alert"><div id="file"><div id="leaves"></div><div id="cover">
-<div id="docket"></div><div id="stamp">ERWISCHT</div><div id="penalty"><span id="charge"></span><div id="evidence"></div></div><div id="escape"><button type="button" id="restart">Neustart <kbd>Eingabe ↵</kbd></button></div>
+<div id="docket"></div><div id="stamp">BUSTED</div><div id="penalty"><span id="charge"></span><div id="evidence"></div></div><div id="escape"><button type="button" id="restart">Restart <kbd>Enter ↵</kbd></button></div>
 </div></div></div>
 <section id="ending" role="dialog" aria-labelledby="billTitle" aria-describedby="prizePoints ledger" hidden>
  <div id="billRig">
@@ -463,7 +466,7 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
  <path d="M175 65Q175 54 187 59M198 58L194 60" fill="none" stroke="#fffde2" stroke-width="3"/>
  <path d="M214 32L217 44L229 47L217 50L214 63L211 50L199 47L211 44Z" fill="#fffadc"/>
 </svg></div>
-   <h2 id="billTitle"><span>FLUCHT GELUNGEN!</span></h2>
+   <h2 id="billTitle"><span>CLEAN GETAWAY!</span></h2>
    <div id="prizeTeeth" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 230" stroke-linejoin="round" stroke-linecap="round">
 <path fill="#f3b335" d="M66 107L8 85L15 74L72 94L30 48L42 38L93 80L69 18L85 15L114 83L150 71L188 12L198 21L169 81L229 34L237 46L183 95L248 70L252 85L199 106L244 112L243 128L193 121L247 154L238 166L182 136L221 191L209 199L166 149L186 211L170 217L142 153L139 226L121 226L118 154L87 219L72 211L94 152L47 203L33 191L83 139L20 172L12 158L67 126L14 133L10 117Z"/>
 <path fill="#ffd960" d="M60 92L47 66L92 79L99 41L130 70L168 36L172 78L216 58L199 109L233 138L185 139L194 190L150 165L129 207L108 169L58 187L75 150L26 143L62 118L32 100Z"/>
@@ -510,7 +513,7 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
      <path d="M28 24Q170 -5 312 24V105Q170 132 28 105Z" fill="none" stroke="#ffc54d" stroke-width="3"/>
      <path d="M51 40H93M247 40H289" stroke="#fdc469" stroke-width="3.5"/>
     </svg>
-    <div><span>PUNKTE</span><b id="billPoints"></b></div>
+    <div><span>SCORE</span><b id="billPoints"></b></div>
    </div>
    <div id="ledger">
     <div class="billRow"><svg viewBox="0 0 64 64" aria-hidden="true">
@@ -522,7 +525,7 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
       <path fill="#9cf9ff" stroke-width="2.1" d="M37 27 41 25 45 27 45 30 41 34 37 30Z"/>
      </g>
      <path fill="#fffde1" stroke="#764439" stroke-width="1.4" d="M53 4 56 12 64 14 56 17 53 26 51 17 42 14 51 12Z"/>
-    </svg><span>GEBISSE</span><b id="billSets"></b></div>
+    </svg><span>DENTURES</span><b id="billSets"></b></div>
     <div class="billRow"><svg viewBox="0 0 64 64" aria-hidden="true">
      <g stroke="#613620" stroke-width="3.3" stroke-linejoin="round" transform="rotate(-12 32 32)">
       <path fill="#f3a322" d="M31 9C10 -1 0 12 9 32Q13 62 23 57C30 54 26 39 32 39S35 58 43 58Q51 56 54 32C66 5 48 1 31 9Z"/>
@@ -531,12 +534,12 @@ body:has(#ending:not([hidden])) #corner{top:auto;bottom:3vh;right:2vw}
       <path fill="#fff5a2" stroke="none" d="M16 25Q9 11 25 12L19 16Z"/>
      </g>
      <path fill="#fff8d5" stroke="#996024" stroke-width="1.6" d="M48 1 51 12 62 16 51 19 48 31 44 19 33 16 44 12Z"/>
-    </svg><span>GOLDZÄHNE</span><b id="billGold"></b></div>
-    <div class="billRow" id="billClock"><svg viewBox="0 0 44 44" aria-label="Zeit"><g stroke="currentColor" stroke-width="3.7"><path d="M22 2V9M15 3H29M35 12L39 8"/><circle cx="22" cy="25" r="16.5" fill="#fff8d7"/><path d="M22 13V25L31 29" fill="none"/></g></svg><span>SPIELZEIT</span><b id="billTime"></b></div>
+    </svg><span>GOLD TEETH</span><b id="billGold"></b></div>
+    <div class="billRow" id="billClock"><svg viewBox="0 0 44 44" aria-label="Time"><g stroke="currentColor" stroke-width="3.7"><path d="M22 2V9M15 3H29M35 12L39 8"/><circle cx="22" cy="25" r="16.5" fill="#fff8d7"/><path d="M22 13V25L31 29" fill="none"/></g></svg><span>TIME</span><b id="billTime"></b></div>
    </div>
-   <button type="button" id="playAgain" aria-label="Neuen Raubzug starten" aria-keyshortcuts="Enter">
+   <button type="button" id="playAgain" aria-label="Start new heist" aria-keyshortcuts="Enter">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" d="M6 12a11 11 0 1 1 .1 9"/><path fill="currentColor" d="M1 2.4 15.4 15H1Z"/></svg>
-    Neustart <kbd aria-hidden="true">EINGABE</kbd>
+    Restart <kbd aria-hidden="true">ENTER</kbd>
    </button>
   </div>
  </div>
@@ -566,16 +569,16 @@ const center=C.vaultZ-2*C.pitch;
 const game={shelterPose:0,prelude:null,watchTime:0,watchIndex:-1,foreground:[],cutaways:[],closeup:0,pulse:0,dogs:[],prizes:[],duct:{active:false,time:0,port:0,x:0,z:0,puff:5,safe:0},storm:{},startedAt:0,elapsed:0,drive:{time:0,speed:0,miles:0,away:0,snap:0},corners:[],sweat:{age:0,strength:0},lastLot:null,mayor:{time:0,x:0,z:0,yaw:0,lx:0,ly:0,lz:0,reach:C.poolAt+C.poolDepth,bay:-2*C.pitch,exposure:0},rigs:[],screens:[],timber:[],underfoot:null,boardNear:false,woodHeight:0,creak:{age:5,x:0,z:0},floor:0,ride:0,door:0,lifts:[],throw:{age:10,x:0,z:0,tx:0,tz:0,guard:0},desks:[],stash:0,glint:0,phase:'title',cop:-1,noise:{age:5,x:0,y:0,z:0,side:1,radius:0,front:0,heard:false,soft:false},beatTicks:0,pillars:[],ferns:[],fern:null,nearFern:null,dive:0,fromX:0,fromZ:0,t:0,clock:0,last:0,lag:0,x:.35,z:0,vx:0,vz:0,yaw:-.31,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,recover:false,gasp:0,keys:{},targets:[],guards:[],bits:[],message:0,mute:false,audio:null,beat:0,next:0,slow:0,low:false,near:null,lootAge:10};
 const $=id=>document.getElementById(id),pi=Math.PI,{sin,cos,abs,min,max}=Math;
 const floors=[
- {name:'RATHAUS',tile:0x485680,light:0x8795ba,rug:0x983969,panel:0x138e8a,ink:0x143348,sign:'#173949'},
- {name:'STEUERARCHIV',tile:0x5d664e,light:0xb8b896,rug:0x465627,panel:0x818b3e,ink:0x313a22,sign:'#394727'},
+ {name:'CITY HALL',tile:0x485680,light:0x8795ba,rug:0x983969,panel:0x138e8a,ink:0x143348,sign:'#173949'},
+ {name:'TAX ARCHIVE',tile:0x5d664e,light:0xb8b896,rug:0x465627,panel:0x818b3e,ink:0x313a22,sign:'#394727'},
  {name:'PENTHOUSE',tile:0x64213f,light:0xc3677b,rug:0xc21139,panel:0x9d1536,ink:0x4c1026,sign:'#651229'}
 ];
 function bayZ(i){return -Math.floor(i/2)*C.pitch-(i%2)*C.span}
 function landing(){return C.exit-game.floor*C.pitch}
 function cleared(){return game.count===2*(game.floor+1)}
 function localBay(i){return (i>>1)===game.floor}
-const departments=['BUCHHALTUNG','GRÜNFLÄCHENAMT','STEUERARCHIV','MAHNSTELLE','PENTHOUSE','AMTSZIMMER'];
-const receipts=['Als Bürobedarf verbucht.','Eine Brücke ganz ohne Fluss.','Zahnseide zum Kilometerpreis.','Entsorgungsgebühr pro Zahn.','Eine Krone für den Steuerzahler.','Alles bezahlt. Jetzt zum Ausgang!'];
+const departments=['ACCOUNTING','PARKS DEPT.','TAX ARCHIVE','COLLECTIONS','PENTHOUSE','MAYOR\'S OFFICE'];
+const receipts=['Billed as office supplies.','A bridge to nowhere.','Floss billed by the mile.','Disposal fee per tooth.','A crown on the taxpayer\'s dime.','Paid in full. Now to the exit!'];
 // Stage and light
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,.1,95),renderer=new T.WebGLRenderer({antialias:true});
 document.body.append(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.outputColorSpace=T.SRGBColorSpace;
@@ -1273,7 +1276,7 @@ function archive(p,side,z){
   }
  }
  box(shelf,gold,0,3.99,.23,4,.1,.76);
- sign(shelf,'AKTEN  •  '+(side>0?'N – Z':'A – M'),0,3.68,.6,2.99,.47,'#303a1b')
+ sign(shelf,'FILES  •  '+(side>0?'N – Z':'A – M'),0,3.68,.6,2.99,.47,'#303a1b')
 }
 function velvet(p,side,z){
  const frame=group(p,side*7.25,0,z);frame.rotation.y=-side*pi/2;
@@ -2838,7 +2841,7 @@ function buildLift(f){
  }
  box(frame,f===1?0x17606a:style.ink,0,6.73,-.4,6.1,2.83,.88);
  for(let j=0;j<3;j++)box(frame,j===1?deep:gold,0,5.22+j*.13,.16,5.97+j*.27,.14,.55);
- sign(frame,f===2?'AUSGANG':'▲  '+floors[f+1].name,0,6.37,f===0?.34:f===1?.392:.25,5.65,1.03,f===1?"#104243":style.sign);
+ sign(frame,f===2?'EXIT':'▲  '+floors[f+1].name,0,6.37,f===0?.34:f===1?.392:.25,5.65,1.03,f===1?"#104243":style.sign);
  box(frame,gold,0,7,.17,6.3,.12,.46);
  for(let j=-4;j<=4;j++)box(frame,brass,j*.42,7.1,.14,.29,1.61-.32*abs(j),.25);
  box(frame,lit,0,4.52,-3.36,3.64,.15,.13);
@@ -3900,7 +3903,7 @@ function exhibit(i){
  box(base,ink,0,1.39,0,3.46,.234,3.14,.074);
  box(base,0x65132b,0,1.52,0,3.19,.079,2.9,.034);
 
- sign(base,'LOS 0'+(i+1),0,.8,1.25,1.47,.5);
+ sign(base,'LOT 0'+(i+1),0,.8,1.25,1.47,.5);
  batch(base);
  const pad=add(base,velvetPad.clone(),0,1.56,0);
  const rail=group(base),lip=group(base);
@@ -4254,10 +4257,10 @@ function moveMayor(){
  const side=dx*cos(m.yaw)-dz*sin(m.yaw),along=dz*cos(m.yaw)+dx*sin(m.yaw);
  const inside=(side/C.poolWidth)**2+((along-C.poolAt)/C.poolDepth)**2<1;
  if(!game.fern&&inside&&!behindDesk(game.x,game.z)&&!inPillarShadow(m,game.x,game.z)){
-  if(++m.exposure===1){guardGasp();report('Raus aus dem Licht des Bürgermeisters!')}
-  if(m.exposure*C.dt>=C.mayorTime){busted(4);$('docket').textContent='VORFALL 032  /  SUCHSTRAHL DES BÜRGERMEISTERS'}
+  if(++m.exposure===1){guardGasp();report('Get out of the Mayor\'s light!')}
+  if(m.exposure*C.dt>=C.mayorTime){busted(4);$('docket').textContent='CASE 032  /  MAYOR\'S SEARCHLIGHT'}
   }else{
-  if(m.exposure&&$('note').textContent.startsWith('Raus aus dem Licht'))game.message=0;
+  if(m.exposure&&$('note').textContent.startsWith('Get out of the Mayor\'s'))game.message=0;
   m.exposure=0
  }
  if((t%C.snorePeriod)<C.dt){
@@ -4440,11 +4443,11 @@ function behindDesk(x,z){
 function paperSquall(){
  const invoice=paint(192,256,(c,w,h)=>{
   c.fillStyle='#ffedc3';c.fillRect(0,0,w,h);
-  c.fillStyle='#20384f';c.font='bold 23px Georgia';c.fillText('RATHAUS',20,39);
+  c.fillStyle='#20384f';c.font='bold 23px Georgia';c.fillText('CITY HALL',20,39);
   c.fillRect(18,50,154,5);
   for(let i=0;i<11;i++)c.fillRect(19,72+13*i,100+46*abs(sin(i*3.4)),4);
   c.translate(127,174);c.rotate(-.43);c.strokeStyle=c.fillStyle='#be2734';c.lineWidth=8;
-  c.beginPath();c.arc(0,0,42,0,pi*2);c.stroke();c.font='bold 36px Impact';c.fillText('AMT',-27,14)
+  c.beginPath();c.arc(0,0,42,0,pi*2);c.stroke();c.font='bold 36px Impact';c.fillText('SEAL',-27,14)
  });
  const plane=new T.PlaneGeometry(.46,.61,4,6),p=plane.attributes.position;
  for(let j=0;j<p.count;j++)p.setZ(j,.073*sin(11*p.getY(j)+p.getX(j)*5)+.19*p.getX(j));
@@ -4562,7 +4565,7 @@ function board(){
  if(game.floor===2){finish();return}
  for(const a of game.guards)a.exposure=0;game.ride=C.dt;clearDrops();cancelSpace();game.vx=game.vz=0;
  $('liftName').textContent=floors[game.floor+1].name;
- $('liftNumber').textContent='▲  ETAGE 0'+(game.floor+2);
+ $('liftNumber').textContent='▲  FLOOR 0'+(game.floor+2);
  $('liftRide').hidden=false;
  tone(3,117,.094,.72,0,57);tone(4,830,.105,.62,.48)
 }
@@ -4583,7 +4586,7 @@ function rideStep(){
  }
  if(game.ride>=C.rideTime){
   game.ride=0;$('liftRide').hidden=true;
-  report(game.floor===2?'Stiehl beide Gebisse. Auf der Matte bist du sicher.':'Halte die Leertaste auf knarrenden Dielen gedrückt.')
+  report(game.floor===2?'Steal both sets. You\'re safe on the mat.':'Hold Space on creaky floorboards.')
  }
 }
 function updateHUD(){$('goldCount').textContent=game.stash+' / '+(game.desks.length*2+game.prizes.length*C.wisdomGold);$('score').textContent=(game.count-2*game.floor)+' / 2'}
@@ -4657,7 +4660,7 @@ function buildRoadster(){
  box(p,gold,0,1.884,1.53,1.13,.14,.67,.06);
  box(p,leather,0,1.961,1.53,1.02,.105,.63,.05);
  batch(p);
- sign(coach,'BEISS ZU',0,.93,-2.347,1.02,.38,'#ffcb51','#271331').rotation.y=pi;
+ sign(coach,'BITE ME',0,.93,-2.347,1.02,.38,'#ffcb51','#271331').rotation.y=pi;
  shadow(ride,0,0,4.4,7.3);
  for(const w of wheels)shadow(ride,w.position.x,w.position.z,1.35,1.9);
 }
@@ -4864,7 +4867,7 @@ function printBill(){
  $('billGold').textContent=result.gold+' / '+totalGold;
  const pad=n=>String(n).padStart(2,'0');
  $('billTime').textContent=pad(Math.floor(result.seconds/60))+':'+pad(result.seconds%60);
- $('billPoints').textContent=result.points.toLocaleString('de-DE')
+ $('billPoints').textContent=result.points.toLocaleString('en-US')
 }
 // Papier, Scharnier und Federklemme folgen dem Aufklappen.
 $('ending').addEventListener('animationstart',e=>{
@@ -4900,7 +4903,7 @@ function start(){game.shelterPose=0;game.eyes.shut=game.eyes.look=game.eyes.leve
  stopMotor();$('ending').hidden=true;
  bloom.strength=.235;composer.passes[0].scene=scene;composer.passes[0].camera=camera;composer.passes[1].enabled=true;
  clearDrops();game.lastLot=null;game.mayor.time=game.mayor.exposure=0;sound();resetWood();game.ride=game.floor=game.door=0;$('liftRide').hidden=true;lightFloor();game.stash=game.glint=0;game.throw.age=10;for(const d of game.desks)d.taken=false;game.cop=-1;$('bust').hidden=true;game.keys={};game.beat=0;for(const b of game.bits)b.life=0;game.noise.age=5;game.beatTicks=0;for(let i=0;i<6;i++)resetPatrol(game.guards[i],i);Object.assign(game,{phase:'playing',x:0,z:0,t:0,vx:0,vz:0,yaw:pi,walk:0,count:0,air:1,holding:false,squeeze:0,pressTime:0,recover:false,gasp:0,fern:null,nearFern:null,dive:0,next:0,near:null,lootAge:10});for(let t of game.targets){t.taken=false;t.opened=0}
-$('paper').hidden=true;$('hud').hidden=false;updateHUD();report('Stiehl beide Gebisse. Auf dem türkisen Läufer gehst du leise.',true);tone(3,240,.12,.24,0,650);camera.position.set(0,C.hallView.height,C.hallView.back);
+$('paper').hidden=true;$('hud').hidden=false;updateHUD();report('Steal both sets. You walk quietly on the teal runner.',true);tone(3,240,.12,.24,0,650);camera.position.set(0,C.hallView.height,C.hallView.back);
 }
 // Recessed watchman's nook. Bake the warm paper shading into moving pieces.
 const felt=new T.MeshBasicMaterial({map:grain,vertexColors:true});
@@ -5175,11 +5178,11 @@ function stepPrize(){
  const x=p.root.position.x+p.x,z=p.root.position.z+p.z;
  if(Math.hypot(game.x-x,game.z-z)>C.prizeReach){if(d)d.hint=false;return}
  if(d&&d.alert>0){
-  if(!d.hint){d.hint=true;report('Er lauscht! Halte die Leertaste, bis er einschläft.')}
+  if(!d.hint){d.hint=true;report('He\'s listening! Hold Space till he falls asleep.')}
   return
  }
  p.taken=true;p.age=0;game.stash+=C.wisdomGold;game.glint=.55;updateHUD();
- report('Weisheitszahn!  +'+C.wisdomGold+' Gold');
+ report('Wisdom tooth!  +'+C.wisdomGold+' Gold');
  burst(x,p.y-.3,z,26);
  tone(23,784,.076,.25);tone(24,1175,.064,.34,.1);tone(25,1568,.057,.38,.2)
 }
@@ -5319,7 +5322,7 @@ function closestFern(){
 function jump(){
  if(!game.fern&&portNear()>=0){enterDuct(portNear());return}
  const leaving=!!game.fern,f=game.fern||closestFern();
- if(!f){report('Drücke Z neben einem Farn oder Lüftungsschacht.');return}
+ if(!f){report('Press Z near a fern or air vent.');return}
  game.vx=game.vz=0;cancelSpace();
  game.near=null;game.message=0;game.dive=0;
  if(leaving){
@@ -5360,13 +5363,13 @@ function stealLot(){
  b.taken=true;b.opened=0;b.jaw.visible=false;game.count++;
  displayRemains(b,0,game.clock);
  if(game.keys.Space&&game.pressTime>=C.tap&&!game.recover&&!game.gasp)game.holding=true;
- $('pocketed').textContent='LOS 0'+(b.index+1)+'  +1 GEBISS';
+ $('pocketed').textContent='LOT 0'+(b.index+1)+'  +1 SET';
  $('steal').hidden=true;updateHUD();
- burst(b.x,3.8,b.z,42);report(b.index===5?'Der Bürgermeister beruft sich auf Immunität.':receipts[b.index]);
+ burst(b.x,3.8,b.z,42);report(b.index===5?'The Mayor claims immunity.':receipts[b.index]);
  if(game.count===6){finish();return true}
- if(game.count===1){game.beatTicks=C.clackTicks-C.windTicks-1;report('Dreht sich der Schlüssel? Halte die Leertaste zum Dämpfen!')}
+ if(game.count===1){game.beatTicks=C.clackTicks-C.windTicks-1;report('Key turning? Hold Space to muffle it!')}
  if(cleared()){
-  report('Die Wache ist abgelenkt. Nächster Halt · '+floors[game.floor+1].name+'.');
+  report('Guard\'s distracted. Next stop · '+floors[game.floor+1].name+'.');
   ringLift()
  }
  tone(3,260,.14,.15,0,1250);tone(4,1046,.096,.37,.09);tone(5,1568,.081,.38,.16);tone(6,2093,.061,.32,.23);
@@ -5422,7 +5425,7 @@ function lungs(dt){
  game.squeeze=T.MathUtils.clamp(game.squeeze+(game.holding?6:-9)*dt,0,1)
 }
 function airGauge(){
- const label=!game.count?'ATEM':game.gasp?'KEUCH!':game.recover?'ERHOLUNG':game.holding?(game.air<.24?'LOSLASSEN!':'GEDÄMPFT'):winding()?'LEERTASTE HALTEN':game.keys.Space&&game.pressTime>=C.tap?'LOSLASSEN':'ATEM';
+ const label=!game.count?'BREATH':game.gasp?'GASP!':game.recover?'RECOVER':game.holding?(game.air<.24?'LET GO!':'MUFFLED'):winding()?'HOLD SPACE':game.keys.Space&&game.pressTime>=C.tap?'RELEASE':'BREATH';
  if($('airLabel').textContent!==label)$('airLabel').textContent=label;
  $('air').style.transform='scaleX('+game.air+')';
  $('air').style.background=game.air<.24?'#ff5743':game.air<.5?'#ffcb42':'#67edcc';
@@ -5441,7 +5444,7 @@ onkeydown=e=>{
   if(game.phase==='won')replayEscape();else if(game.phase==='title')openBook();else start();
   return
  }
- if(k==='Space'&&game.phase==='playing'){e.preventDefault?.();pressCoat()}if(k==='KeyX'&&game.phase==='playing')tossGold();if(k==='KeyZ'&&game.phase==='playing')jump();if(k==='KeyM'){game.mute=!game.mute;if(game.mute)stopMotor();$('music').textContent=game.mute?'M   ♪ AUS':'M   ♪ AN'}};
+ if(k==='Space'&&game.phase==='playing'){e.preventDefault?.();pressCoat()}if(k==='KeyX'&&game.phase==='playing')tossGold();if(k==='KeyZ'&&game.phase==='playing')jump();if(k==='KeyM'){game.mute=!game.mute;if(game.mute)stopMotor();$('music').textContent=game.mute?'M   ♪ OFF':'M   ♪ ON'}};
 onkeyup=e=>{game.keys[e.code]=false;if(e.code==='Space')cancelSpace()};onblur=()=>{game.keys={};cancelSpace()};
 // Resolve against a rounded footprint. Keep tangent momentum, remove inward
 // pressure, and guide direct approaches toward the nearer open corner.
@@ -5677,7 +5680,7 @@ function drawWood(){
  }
  if(game.floor===2&&game.phase==='playing'&&!game.fern&&!game.ride){
   if(woodRipples.visible){
-   const msg='DIELE KNIRSCHT  ·  WEITERGEHEN ODER LEERTASTE HALTEN';
+   const msg='BOARD CREAKING  ·  KEEP MOVING OR HOLD SPACE';
    h.hidden=false;
    if(h.textContent!==msg){h.textContent=msg;h.className=''}
    return
@@ -5687,7 +5690,7 @@ function drawWood(){
   if(onEntryMat(game.x,game.z)){
    const windy=s.eta>-C.blast||s.age>=C.snorePeriod-C.inhale-.6;
    const clear=!windy&&entryOpen();
-   const msg=clear?'↑  JETZT ÜBER DEN TEPPICH':windy?'SICHERE MATTE  ·  BÖE ABWARTEN':'SICHERE MATTE  ·  LICHT ABWARTEN';
+   const msg=clear?'↑  CROSS THE RUG NOW':windy?'SAFE MAT  ·  WAIT OUT GUST':'SAFE MAT  ·  WAIT FOR LIGHT';
    h.hidden=false;
    if(h.textContent!==msg){h.textContent=msg;h.className=clear?'entry soft':'entry'}
    return
@@ -5695,7 +5698,7 @@ function drawWood(){
   if(shielded&&coverAlert()){h.hidden=true;return}
   if(shielded||(s.eta<2.8&&s.eta>-C.blast)){
    h.hidden=false;
-   const msg=shielded?'IN DECKUNG  ·  SICHER VOR WACHEN':s.eta<=0?'PAPIERSTURM  ·  HINTER DEN TISCH!':'SCHNARCHEN  ·  HINTER DEN TISCH!';
+   const msg=shielded?'IN COVER  ·  SAFE FROM GUARDS':s.eta<=0?'PAPER STORM  ·  BEHIND THE DESK!':'SNORING  ·  BEHIND THE DESK!';
    if(h.textContent!==msg){h.textContent=msg;h.className=shielded?'soft':''}
    return
   }
@@ -5706,7 +5709,7 @@ function drawWood(){
  const quiet=!!game.keys.Space;
 
 
- const label=n.age<1.3?'KNARR!  ·  WACHE ALARMIERT':alley?'LEISER GANG':quiet?'LEISE SCHRITTE':'LOSE DIELEN  ·  LEERTASTE HALTEN';
+ const label=n.age<1.3?'CREAK!  ·  GUARD ALERTED':alley?'QUIET AISLE':quiet?'QUIET STEPS':'LOOSE BOARDS  ·  HOLD SPACE';
  if(h.textContent!==label){h.textContent=label;h.className=(quiet||alley)&&n.age>=1.3?'soft':''}
 }
 function move(dt){
@@ -5734,7 +5737,7 @@ stepWood(dt);stepPrize();
 let v=Math.hypot(game.vx,game.vz);if(v>.1){let a=Math.atan2(game.vx,game.vz)-game.yaw;game.yaw+=Math.atan2(sin(a),cos(a))*.24;let old=game.walk;game.walk+=dt*v*C.pace;if(!game.underfoot&&Math.floor(old/pi)!==Math.floor(game.walk/pi))tone(9,115,.027,.09,0,56)}
 let t=nearestLot();game.nearFern=closestFern();
 if(!t&&cleared()&&game.door>=.96&&game.z<front+.22&&abs(game.x)<=1.73){board();return}
-if(t&&game.z<front+1.6&&abs(game.x)<2.65&&game.message<=0)report('Verschlossen. Finde beide Gebisse auf dieser Etage.')
+if(t&&game.z<front+1.6&&abs(game.x)<2.65&&game.message<=0)report('Locked. Find both sets on this floor.')
 game.message-=dt;music()}
 // Printed sound waves. The outside edge of the leading band is the hearing test.
 const floorSheet=new T.PlaneGeometry(2,2,96,96);
@@ -6371,12 +6374,12 @@ function drawClack(){
  const n=game.noise,pop=$('clack'),live=game.phase==='playing'&&!game.ride&&n.age<C.waveLife;
  waves.visible=live;pop.hidden=!live||(game.floor===2&&game.fern)||n.age>1.49||windKey.mount.visible||!doc.root.visible;
  if(!live)return;
- const text=n.gasp?'KEUCH!':'KLACK!';
+ const text=n.gasp?'GASP!':'CLACK!';
  if(pop.firstChild.textContent!==text)pop.firstChild.textContent=text;
  pop.style.color=n.gasp?'#fff5cd':'#ffdf21';
  printWave(waves,n.x,n.z,n.radius,n.front,min(1,(C.waveLife-n.age)/.42),n.heard);
  if(pop.hidden)return;
- const label=!n.gasp&&n.heard?n.radius+' m  •  GEHÖRT!':n.radius+' m'+(n.heard?'  •  GEHÖRT!':'');
+ const label=!n.gasp&&n.heard?n.radius+' m  •  HEARD!':n.radius+' m'+(n.heard?'  •  HEARD!':'');
  if(pop.lastChild.textContent!==label)pop.lastChild.textContent=label;
  pop.classList.toggle('heard',n.heard);
  const t=n.age;
@@ -6399,8 +6402,8 @@ pingLabel.renderOrder=10;
 function tossGold(){
  const q=game.throw;
  if(q.age<C.flight+.38)return;
- if(!game.stash){report('Kein Gold mehr! Hol dir welches am Schreibtisch.');return}
- if(game.fern){report('Verlass dein Versteck, um einen Zahn zu werfen.');return}
+ if(!game.stash){report('Out of gold! Grab some at a desk.');return}
+ if(game.fern){report('Leave cover to toss a tooth.');return}
  let nearest=Infinity;
  for(let i=game.floor*2;i<game.floor*2+2;i++){
   const a=game.guards[i],distance=Math.hypot(a.x-game.x,a.z-game.z);
@@ -6664,9 +6667,9 @@ function busted(i){resetCloseup();
  hushStorm();
  game.phase='over';game.cop=i;game.vx=game.vz=0;
  whistle();
- $('docket').textContent='VORFALL 032  /  '+departments[i];
- $('charge').textContent='GEFASST';
- $('evidence').textContent=game.count+' / 6 GEBISSE BESCHLAGNAHMT';
+ $('docket').textContent='CASE 032  /  '+departments[i];
+ $('charge').textContent='CAUGHT';
+ $('evidence').textContent=game.count+' / 6 SETS CONFISCATED';
  $('hud').hidden=true;$('bust').hidden=false
 }
 // A short intake of breath, independent of the dentist's noise pulses.
@@ -6849,7 +6852,7 @@ const t=nearestLot(),m=$('mark'),bubble=$('steal'),got=$('pocketed');
  if(behind&&game.floor===2)point.x=T.MathUtils.clamp((t.x-game.x)/C.caseWing,-.8,.8);
  if(!game.near){
   const off=game.floor===2&&abs(point.x)>.8;
-  const label=(behind?'↓ ':off?(point.x<0?'← ':'→ '):point.y>.7?'↑ ':'')+(t?'LOS 0'+(t.index+1):game.floor===2?'AUSGANG':'▲ AUFZUG');
+  const label=(behind?'↓ ':off?(point.x<0?'← ':'→ '):point.y>.7?'↑ ':'')+(t?'LOT 0'+(t.index+1):game.floor===2?'EXIT':'▲ ELEVATOR');
   if(m.textContent!==label)m.textContent=label;
   tags.goalX=innerWidth*(.5+.5*point.x);
   tags.goalY=innerHeight*(behind?.785:T.MathUtils.clamp(.47-.5*point.y,.15,.78))
@@ -7547,12 +7550,12 @@ function makePopBook(root){
    c.fillStyle=white?'#fff4c9':grad(0,-size*.9,0,4,'#ffb32a','#fff2ab','#ffcd57','#ffac29');
    c.fillText(text,0,0);c.restore()
   }
-  title('WER STAHL DEM',200,119,650,true);
-  title('BÜRGERMEISTER',396,181,934,false);
-  title('DIE ZÄHNE?',610,209,868,false);
+  title('WHO STOLE',200,119,540,true);
+  title('THE MAYOR\'S',396,181,934,false);
+  title('TEETH?',610,209,640,false);
   for(const s of [-1,1]){
    c.save();c.translate(638,0);c.scale(s,1);
-   path('M347 159 H416 M344 175 H390 M60 1368 H357 L393 1340 M92 1382 H343',null,gold,7);
+   path('M292 159 H416 M289 175 H390 M60 1368 H357 L393 1340 M92 1382 H343',null,gold,7);
    flare(409,1340,13);c.restore()
   }
   path('M601 1364 L638 1342 L675 1364 L638 1387Z',gold);
@@ -7822,7 +7825,7 @@ function makePaperHall(root,doorInk){
  const plaque=paint(768,128,c=>{
   c.fillStyle='#094946';c.fillRect(0,0,768,128);
   c.fillStyle='#fff0c2';c.font='98px Impact, Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';
-  c.fillText('R A T H A U S',384,70,650);
+  c.fillText('C I T Y   H A L L',384,70,650);
   c.fillStyle='#ffce61';
   for(const x of [36,732]){c.beginPath();c.moveTo(x,43);c.lineTo(x+13,64);c.lineTo(x,85);c.lineTo(x-13,64);c.fill()}
  });

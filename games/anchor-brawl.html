@@ -4,7 +4,10 @@
 <script>
 (() => {
 	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
-	const tell = () => parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	const tell = () => {
+		window.name = JSON.stringify(Object.fromEntries(kept));
+		parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	};
 	const store = {
 		getItem: (key) => kept.get(String(key)) ?? null,
 		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },

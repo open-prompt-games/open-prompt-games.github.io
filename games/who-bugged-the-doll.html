@@ -1,0 +1,979 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data: blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src 'self' data:; worker-src blob: data:; form-action 'none'; base-uri 'none'">
+<script>
+(() => {
+	const kept = new Map(Object.entries(JSON.parse(window.name || "{}")));
+	const tell = () => {
+		window.name = JSON.stringify(Object.fromEntries(kept));
+		parent.postMessage({ kept: Object.fromEntries(kept) }, "*");
+	};
+	const store = {
+		getItem: (key) => kept.get(String(key)) ?? null,
+		setItem: (key, value) => { kept.set(String(key), String(value)); tell(); },
+		removeItem: (key) => { kept.delete(String(key)); tell(); },
+		clear: () => { kept.clear(); tell(); },
+		key: (number) => [...kept.keys()][number] ?? null,
+		get length() { return kept.size; },
+	};
+	Object.defineProperty(window, "localStorage", { value: store });
+})();
+</script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Little Shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;background:#192f27;display:grid;place-items:center;overflow:hidden}
+canvas{display:block;width:min(100vw,177.7777778dvh);height:auto;image-rendering:pixelated}
+#hinweis{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<canvas id="laden" width="480" height="270" aria-label="Serve 24 customers. Keys 1 to 4 hand out the pictured goods. P to pause, M for sound."></canvas>
+<div id="hinweis" role="status"></div>
+<script>
+'use strict';
+const canvas=document.getElementById('laden'),ctx=canvas.getContext('2d',{alpha:false});
+ctx.imageSmoothingEnabled=false;
+const P=['#d5e59a','#98b45e','#506c42','#192f27'],W=480,H=270;
+const names=['DOLL','FISH','ALARM','CACTUS'];
+const goal=24, lives=5;
+const game={time:0,muted:false};
+const round=Math.round,clamp=x=>Math.min(1,Math.max(0,x));
+function rect(x,y,w,h,c){ctx.fillStyle=P[c];ctx.fillRect(round(x),round(y),round(w),round(h))}
+function line(x,y,a,b,c){
+ x=round(x);y=round(y);a=round(a);b=round(b);
+ let dx=Math.abs(a-x),dy=-Math.abs(b-y),sx=x<a?1:-1,sy=y<b?1:-1,e=dx+dy;
+ for(;;){rect(x,y,1,1,c);if(x===a&&y===b)break;let q=e*2;if(q>=dy){e+=dy;x+=sx}if(q<=dx){e+=dx;y+=sy}}
+}
+function dotfill(x,y,w,h,c,step=2){
+ for(let j=0;j<h;j++)for(let i=(j%step);i<w;i+=step)rect(x+i,y+j,1,1,c)
+}
+function bevel(x,y,w,h,r,c){
+ rect(x+r,y,w-2*r,h,c);rect(x,y+r,w,h-2*r,c);
+ for(let i=1;i<r;i++){rect(x+r-i,y+i,w-2*r+2*i,1,c);rect(x+r-i,y+h-1-i,w-2*r+2*i,1,c)}
+}
+function oval(x,y,rx,ry,c){
+ for(let j=-ry;j<=ry;j++){let i=round(rx*Math.sqrt(1-j*j/((ry+.25)**2)));rect(x-i,y+j,2*i+1,1,c)}
+}
+function glyph(x,y,rows,c,k=1){
+ rows.forEach((s,j)=>{for(let i=0;i<s.length;i++)if(s[i]!=='.')rect(x+i*k,y+j*k,k,k,c??+s[i])})
+}
+function glint(x,y,c=0,s=1){glyph(x-2*s,y-2*s,['..x..','..x..','xxxxx','..x..','..x..'],c,s)}
+const font={
+ A:[14,27,27,31,27,27,27],B:[30,27,27,30,27,27,30],C:[15,24,24,24,24,24,15],
+ D:[30,27,27,27,27,27,30],E:[31,24,24,30,24,24,31],F:[31,24,24,30,24,24,24],
+ G:[15,24,24,27,27,27,15],H:[27,27,27,31,27,27,27],I:[31,4,4,4,4,4,31],
+ J:[7,3,3,3,3,27,14],K:[27,27,30,28,30,27,27],L:[24,24,24,24,24,24,31],
+ M:[17,27,31,31,27,27,27],N:[17,25,29,31,23,19,17],O:[14,27,27,27,27,27,14],
+ P:[30,27,27,30,24,24,24],Q:[14,27,27,27,27,30,15],R:[30,27,27,30,28,30,27],
+ S:[15,24,24,14,3,3,30],T:[31,31,4,4,4,4,4],U:[27,27,27,27,27,27,14],
+ V:[27,27,27,27,27,10,4],W:[27,27,27,31,31,27,17],X:[27,27,10,4,10,27,27],
+ Y:[27,27,27,14,4,4,4],Z:[31,3,6,12,24,24,31],
+ Ä:[10,0,14,27,31,27,27],Ü:[10,0,27,27,27,27,14],Ö:[10,0,14,27,27,27,14],
+ 0:[14,27,27,27,27,27,14],1:[4,12,28,12,12,12,31],2:[14,27,3,6,12,24,31],
+ 3:[30,3,3,14,3,3,30],4:[6,14,30,22,31,6,6],5:[31,24,24,30,3,3,30],
+ 6:[14,24,24,30,27,27,14],7:[31,3,3,6,12,12,12],8:[14,27,27,14,27,27,14],9:[14,27,27,15,3,3,14],
+ '/':[1,1,2,4,8,16,16],'!':[4,4,4,4,4,0,4],'?':[14,27,3,6,4,0,4],'.':[0,0,0,0,0,0,4],
+ '-':[0,0,0,31,0,0,0],'+':[0,4,4,31,4,4,0],':':[0,4,4,0,4,4,0]
+};
+function label(s,x,y,k=1,c=3,center=false){
+ s=String(s);if(center)x-=Math.floor((s.length*6-1)*k/2);
+ for(let ch of s){let rows=font[ch];if(rows)for(let j=0;j<7;j++)for(let i=0;i<5;i++)if(rows[j]&(16>>i))rect(x+i*k,y+j*k,k,k,c);x+=6*k}
+}
+function heart(x,y,k=1,c=0){
+ glyph(x,y,['.xxx.xxx.','xxxxxxxxx','xxxxxxxxx','xxxxxxxxx','.xxxxxxx.','..xxxxx..','...xxx...','....x....'],c,k);
+ rect(x+k,y+k,k*2,k,c===0?1:3)
+}
+
+// Sechs Ladenbesucher. Die Fußlinie bleibt beim Atmen stehen.
+function customer(id,x,y,pose,t){
+ const happy=pose==='happy', rage=pose==='angry', moving=pose==='walk';
+ const phase=t*3+id*1.3, blink=(phase%12)>11.53;
+ const step=moving?Math.round(Math.sin(t*16)*4):0;
+ let dx=Math.round(x)-32,dy=Math.round(y)-82;
+ const b=(a,z,w,h,c=3)=>rect(dx+a,dy+z,w,h,c);
+ const l=(a,z,A,Z,c=3)=>line(dx+a,dy+z,dx+A,dy+Z,c);
+ // Runder Saum, in ganzen Pixeln
+ function r(a,z,w,h,k,c=3){
+   k=Math.min(k,w>>1,h>>1);
+   if(h>2*k)b(a,z+k,w,h-2*k,c);
+   for(let j=0;j<k;j++){
+     let f=k-Math.round(Math.sqrt(k*k-(k-j-.5)**2));
+     b(a+f,z+j,w-2*f,1,c);b(a+f,z+h-j-1,w-2*f,1,c);
+   }
+ }
+ function ball(a,z,w,h,k,c,s=2){
+   r(a,z,w,h,k);r(a+2,z+2,w-4,h-4,k-2,s);
+   if(c!==s)r(a+2,z+2,w-5,h-7,k-2,c);
+ }
+ function bow(a,z,c=1){
+    for(let i=0;i<2;i++){
+      const left=a+(i?1:-11);ball(left,z-6,10,12,3,c);
+      b(left+3,z-4,4,2,0);b(left+3,z,4,1);
+    }
+    ball(a-4,z-4,8,9,3,0,1);
+ }
+ function eye(a,z,w=13,h=15){
+   if(happy){
+    for(let i=0;i<3;i++){l(a,z+3+i,a+4,z-1+i);l(a+4,z-1+i,a+w-3,z+2+i)}
+   } else if(blink&&!rage){b(a,z+1,w-1,2)}
+   else{
+     r(a,z-(h>>1),w,h,6);r(a+2,z-(h>>1)+2,w-4,h-4,4,0);
+     r(a+w-7,z-4,6,9,2);b(a+w-6,z-3,2,2,0);
+     if(rage){
+      for(let j=0;j<4;j++)l(a-1,z-10+j,a+w,z-4+j);
+     }
+   }
+ }
+ function mouth(a,z){
+   if(rage){
+     r(a,z-2,14,9,4);b(a+3,z,8,2,0);b(a+6,z+3,5,2,1);
+   }else if(happy){
+     r(a-1,z-2,17,10,5);b(a-1,z-2,17,4);r(a+5,z+3,8,4,2,1);
+   }else{
+     b(a,z,3,3);b(a+2,z+2,9,2);b(a+10,z,3,3);
+   }
+ }
+ function cheeks(a,z){
+   for(let j=0;j<3;j++){l(a+j*3,z+3,a+j*3+2,z,2);l(a+1+j*3,z+3,a+j*3+3,z,2)}
+ }
+ const coat=[2,1,3,0,2,1][id];
+ // Stiefel und Gehrock
+ for(let side of [-1,1]){
+   const u=27+side*10+side*step,v=82-Math.max(0,side*step);
+   b(u-3,66,8,v-67);r(u-5,v-9,17,9,4);b(u-4,v-4,15,4);
+   b(u-1,v-7,8,3,2);b(u+5,v-7,3,2,1);
+ }
+ const lift=moving?Math.abs(step)>>1:happy?2:Math.round((1+Math.sin(phase))*.6);
+ dy-=lift;dx+=rage?Math.round(Math.sin(41*t)):0;
+ if(id===1){
+   r(2,46,9,20,4);r(3,56,19,14,6);r(4,48,5,16,2,2);r(6,58,14,9,4,2);r(4,48,5,7,2,0);
+ }
+ ball(13,44,37,29,12,coat,coat===3?3:2);b(15,64,33,7);b(17,63,29,6,coat);
+ for(let j=0;j<10;j++)b(28+(j>>1),51+j,17-j,1,0);
+ b(36,61,2,7);b(39,62,2,2,0);b(39,66,2,2,0);
+ // Rechte Hand vor dem Körper
+ const hand=happy?42:rage?46:51;
+ ball(42,hand+4,13,12,5,coat);ball(45,hand,14,13,6,0,1);b(48,hand+5,3,2,2);
+ ball(11,51,17,17,8,coat);b(14,58,2,5,1);b(18,64,9,2,0);
+ ball(17,63,13,10,4,0,1);b(24,66,2,3,2);
+ if(id===0||id===4)bow(36,55,1);
+ if(id===1){b(26,52,19,4);ball(33,53,9,10,4,0,1);b(36,58,4,2)}
+ if(id===3){b(28,53,14,5,2);l(28,54,38,61);l(38,61,43,54);b(36,57,4,7)}
+ if(id===2||id===5){b(31,53,12,5,1);b(34,57,7,5,2);b(34,61,5,3,1)}
+ if(id===0){
+   // Froschkönig
+   ball(38,10,21,24,10,1);
+   ball(5,20,55,32,16,1);
+   ball(11,9,25,26,12,1);
+   r(12,21,44,18,8,1);r(17,17,17,18,8,1);r(40,18,16,16,7,1);
+   b(16,14,4,2,0);b(19,12,6,2,0);b(8,31,2,6,0);
+   r(11,33,46,15,7,0);b(17,46,8,2,1);
+   eye(19,23,15,17);eye(44,23,13,16);
+   cheeks(14,34);b(39,31,2,2);b(46,31,2,2);
+   if(!rage&&!happy){b(27,36,3,3);b(29,38,3,2);b(32,40,17,2);b(49,38,3,2)}
+   else mouth(33,38);
+   r(10,26,4,3,1,2);b(14,30,3,2,2);
+   // Kleine Krone
+   b(29,9,16,6);
+   for(let i=0;i<3;i++){let a=28+i*7,z=i===1?2:4;r(a,z,5,5,2);b(a+1,z+4,4,7);b(a+2,z+1,2,2,0);b(a+2,z+5,2,5,1)}
+   b(31,10,12,3,0);b(36,10,3,3,2);
+ }
+ if(id===1){
+   // Katze mit Samtschleife
+   for(let j=0;j<23;j++){
+     let k=Math.floor(j*.8);
+     b(7,6+j,k+5,1);b(50-k,6+j,k+5,1);
+     if(j>=4){b(9,6+j,k,1,2);b(54-k,6+j,k-1,1,2)}
+     if(j>=9){b(11,6+j,k-6,1,1);b(57-k,6+j,k-6,1,1)}
+   }
+   ball(6,15,52,38,16,2);
+   r(9,31,45,17,8,1);r(21,34,32,14,7,0);
+   b(29,17,3,7,1);b(35,17,3,4,1);b(41,17,3,6,1);
+   eye(21,30);eye(42,30);
+   b(19,24,5,3);b(40,24,5,3);
+   b(36,36,6,2);b(37,38,4,2);
+   if(happy||rage)mouth(32,40);
+   else{b(31,41,2,2);b(32,43,6,2);b(37,40,4,3);b(40,43,6,2);b(45,41,2,2)}
+   for(let j=0;j<2;j++){l(4,36+j,21,38+j);l(5,45+j,21,41+j);l(51,39+j,61,37+j);l(51,42+j,60,45+j)}
+   bow(14,17,1);
+ }
+ if(id===2){
+   // Geisterpirat
+   ball(9,16,47,37,15,0,1);
+   r(17,26,17,13,6);b(14,25,39,3);r(38,23,16,12,5,0);
+   eye(40,31);b(22,29,6,2,2);r(33,35,5,4,2);
+   if(happy||rage)mouth(30,40);
+   else{r(25,41,24,6,3);for(let j=0;j<4;j++)b(28+5*j,42,3,3,0)}
+   ball(7,17,50,8,3,1,1);r(3,19,10,9,3);r(4,25,6,10,2,2);
+   ball(11,4,40,18,8,2);r(2,11,56,11,5);b(5,13,50,2,2);b(6,19,49,1,1);
+   l(26,9,46,16,0);l(26,16,46,9,0);
+   r(30,7,12,9,4,0);b(33,15,6,2,0);b(32,11,3,3);b(38,11,3,3);
+   ball(7,34,9,11,4,1,0);b(10,37,3,5);
+ }
+ if(id===3){
+   // Matrosenente
+   ball(8,13,45,40,17,0,1);r(5,32,22,17,8);r(8,30,21,16,7,0);
+   eye(23,29,12,14);eye(39,29,11,14);cheeks(14,36);
+   ball(31,37,27,13,6,1);
+   if(happy||rage){r(36,40,19,8,4);b(40,45,11,2,1)}
+   ball(30,34,32,10,5,1,1);b(41,36,3,2);b(47,36,3,2);
+   b(53,36,5,1,0);r(6,13,15,6,3);r(4,19,12,5,2);
+   ball(7,5,39,13,6,0,1);r(12,14,32,7,3);b(15,16,27,1,1);
+   b(28,8,2,6);b(26,9,6,1);b(25,12,8,2);
+ }
+ if(id===4){
+   // Röhrenfernseher auf Beinen
+   for(let j=0;j<3;j++){l(25+j,17,14+j,5);l(25+j,17,39+j,6)}
+   ball(10,3,8,8,4,0,1);ball(37,3,8,8,4,0,1);
+   ball(4,14,55,39,7,1);
+   r(6,17,14,33,5,2);b(11,16,27,2,0);
+   for(let j=0;j<6;j++)b(8,24+3*j,6,2);
+   r(16,18,40,32,8);r(18,20,36,26,6,2);r(19,21,34,24,5);
+   for(let j=0;j<3;j++)l(20,25+j,23+j,22,2);
+   if(happy||rage){
+      for(let j=0;j<3;j++){
+        l(25,28+j,31,31+j,0);l(25,34+j,31,31+j,0);
+        l(48,28+j,42,31+j,0);l(48,34+j,42,31+j,0);
+      }
+   }else if(blink){
+      b(25,32,8,2,0);b(41,32,8,2,0);
+   }else{r(28,26,5,9,2,0);r(43,26,5,9,2,0)}
+   let v=rage?-1:1;
+   b(33,39+v,11,2,0);b(31,39-v,3,3,0);b(43,39-v,3,3,0);
+   b(8,43,5,4);b(9,43,3,2,0);
+ }
+ if(id===5){
+   // Einäugiger Kobold
+   for(let a of [6,40]){
+     ball(a,6,18,24,8,0,1);
+     b(a+5,4,5,6);b(a+7,6,1,7,0);b(a+5,9,5,7,0);l(a+9,5,a+14,8);l(a+8,6,a+13,9);
+   }
+   ball(7,15,51,38,16,1);
+   for(let i=0;i<15;i++){
+     b(2+(i>>1),24+i,10,1);
+     if(i>2&&i<12)b(4+(i>>1),24+i,10,1,2);
+   }
+   r(21,17,30,25,12);
+   if(happy){r(23,19,26,20,10,1);eye(30,30,15)}
+   else if(blink&&!rage){r(23,19,26,20,10,1);b(24,30,24,3)}
+   else{
+     r(23,19,26,20,10,0);r(32,21,15,17,7);r(35,23,5,6,2,0);b(41,31,3,3,1);
+     if(rage){for(let j=0;j<6;j++)l(21,19+j,50,27+j)}
+   }
+   cheeks(12,33);r(26,42,24,7,3);b(29,43,5,3,0);b(30,46,3,2,0);b(43,43,5,3,0);b(44,46,3,2,0);
+   if(happy)b(34,46,8,2,1);
+ }
+}
+
+
+
+// Puppe, Fisch, Wecker und Kaktus, jeweils 40 × 40 Pixel
+const warenBilder = [
+`........................................
+...............3333333333...............
+............3333333333333333............
+....33333..333332222222233333..33333....
+...3333333333222212222122223333333333...
+...3300333332221112222111222333330033...
+...3300133322111122222211112233310033...
+...3300133322112222222222112233310033...
+...3333300311222222332222221130033333...
+..333333003222222230032222222300333333..
+..332233333222223300003322222333332233..
+.33321133222233300000000333222233112333.
+.33221123223300000000000000332232112233.
+.33221123330000330000003300003332112233.
+.33222223330003330000003330003332222233.
+.33222223331003330000003330013332222233.
+.33332223331223330000003332213332223333.
+..333222333100000130031000001333222333..
+..333222333331100003300001133333222333..
+...3333333333300000000000033333333333...
+....33333333333311111111333333333333....
+.....333333333333333333333333333333.....
+.....333333311333333333333113333333.....
+....33333332111300000000311123333333....
+....33000032222300000000322223000033....
+....33000032223320022002332223000033....
+....33111133333212222221233333111133....
+....33333333333212200221233333333333....
+.....333333333221220022122333333333.....
+..........33331122222222113333..........
+..........33001100222200110033..........
+..........33000000000000000033..........
+..........33333333333333333333..........
+...........330000333333000033...........
+..........33300003333330000333..........
+..........331133333..333331133..........
+..........332222233..332222233..........
+..........333333333..333333333..........
+...........3333333....3333333...........
+........................................`,
+`........................................
+........................................
+........................................
+...3333.......3333333333................
+..333333....33333333333333..............
+..330033...3333222222223333.............
+..330033..333222111111222333............
+..333333.33322112222222233333...........
+...3333.3332221122223322332333..........
+........33223333333333223322333...33333.
+.......333333333333333333222233.33333333
+.....33333333322222222233332333333322233
+....333300000033222222222233333332210233
+...3330000000000300111122222333322210233
+...3300000000000031100111122233221110233
+..33300033330000031111111112223221111233
+..33000300333000003111221111123111111233
+.333003300333300003111112111112311122233
+.333003333333300003111112122112312222233
+.333003333333300003111221111212312222233
+.333003333313300003111111111212322222233
+.333000333333000003333311122112333333233
+.333333033330000033000033111112323333233
+.330003000000000331111113311123222222233
+.330003000000000331111113311123222333233
+.333333300000033333322222311232222222233
+..33311333333300033332223002332222211233
+...3333300000000003333330033333222211233
+....333333000000000000003333333322222233
+.......33333300000000333333...3333222233
+.........332333333333322233....333333333
+.........332222233223322233......333333.
+.........333222233223322333.............
+..........3332223322332333..............
+...........33322222222333...............
+............333222222333................
+.............3333333333.................
+..............33333333..................
+........................................
+........................................`,
+`........................................
+.................333333.................
+.......333......33333333......333.......
+......3333333...33000033...3333333......
+.....3333333333.33333333.3333333333.....
+...3333311113333333333333333111133333...
+..333300012223333333333333322210003333..
+..331100012223311111111233322210001133..
+.33300111113311111111111123331111100333.
+.33100111331111113333331111233311100133.
+.33111111311113330000003331123311111133.
+.33111133111130000033000003112333111133.
+.33333331101300000033000000311233333333.
+.33333331013220000033000002231223333333.
+..333331103000000000000000000312333333..
+....3331030000000003300003000032233.....
+....33110300000000033003330000312333....
+....33100300000000033003300000312233....
+....33103000000000033333300000032233....
+....33103000000000033330000000032233....
+....33113033300000313330000333032233....
+....33113033300000333300000333032233....
+....33113000000000033000000000032233....
+....33113000000000000000000000032233....
+....33211300000000000000000000322233....
+....33311300000000000000000000322333....
+.....332130000000000000000000032233.....
+.....333113000000000000000000322333.....
+......3321132200000330000022322233......
+......3332113000000330000003222333......
+.......33321130000033000003222333.......
+.......33332213330000003332223333.......
+.......33333222113333332222233333.......
+.......33113332222222222223331133.......
+.......33113333322222222333331133.......
+......3331133333333333333333311333......
+......33333333.3333333333.33333333......
+......3333333..............3333333......
+.......33333................33333.......
+........................................`,
+`........................................
+....................3333................
+...................333333...............
+.................3333003333.............
+...............3333330033333............
+..............33330000000033............
+.............333230001200033............
+............3332113332233333............
+............332200300000033...333333....
+...........33332003000111333.33333333...
+......33333333220013333332333331112333..
+.....333333333220011323222333310112233..
+....3331112333220011123223333310122233..
+....3310112233233011123222333310122233..
+....33101122332200111232223333101222333.
+....3310132233220012123222333311132233..
+...33311112233220012123222333311122233..
+....3311112233220012123321121111122233..
+....3321112333221112123221121111122233..
+....3321111112221112123222222222222333..
+....333211111223311212322222222222233...
+.....33222222222111212322222222223333...
+.....3333222222211321232223333333333....
+......3333333333333333333333333333......
+.......33310000000000000000121333.......
+.......33000111111111111111122233.......
+.......33000111111111111111122233.......
+.......33111111111111111111122233.......
+.......33333333333333333333333333.......
+........333222222222222222222333........
+.........3310011111111111122233.........
+.........3310033113331133322333.........
+.........3331003331133311333333.........
+..........33100131111311113233..........
+..........33100111111111112233..........
+..........33311111111111122333..........
+...........332222222222222233...........
+...........333333333333333333...........
+............3333333333333333............
+........................................`
+]
+.map(bild => {
+  const reihen = [];
+  bild.split('\n').forEach((zeile, y) => {
+    for(let x=0, ende; x<zeile.length; x=ende){
+      ende=x+1;
+      while(zeile[ende]===zeile[x]) ende++;
+      if(zeile[x]!=='.') reihen.push(x-20,y-20,ende-x,+zeile[x]);
+    }
+  });
+  return reihen;
+});
+function item(id,x,y){
+  const daten=warenBilder[id];
+  x=Math.round(x); y=Math.round(y);
+  for(let i=0;i<daten.length;i+=4) rect(x+daten[i],y+daten[i+1],daten[i+2],1,daten[i+3]);
+}
+
+
+// Ton der Ladentheke. Die kurzen Klänge werden beim ersten Gebrauch erzeugt.
+const sound = (() => {
+  let ctx, bus, muted = false;
+  const clips = new Map(), last = new Map();
+  // Start und Dauer in ms, Anfangs- und Endfrequenz, Pegel, Klangform
+  const effects = {
+    give: [
+      [0, 49, 420, 95, .15, 'p'], [6, 40, 0, 0, .13, 'n'],
+      [36, 80, 275, 626, .12, 't']
+    ],
+    correct: [
+      [0, 52, 192, 65, .18, 'p'], [0, 56, 0, 0, .105, 'n'],
+      [32, 127, 879, 880, .09, 'p'], [80, 308, 1320, 1318, .14, 't'],
+      [80, 122, 2660, 2650, .04, 't']
+    ],
+    wrong: [
+      [0, 106, 181, 139, .14, 'p'], [99, 215, 136, 73, .17, 'p'],
+      [107, 124, 145, 84, .075, 'p']
+    ],
+    next: [
+      [0, 64, 125, 68, .14, 't'], [0, 44, 0, 0, .05, 'n'],
+      [122, 72, 152, 74, .11, 't'], [122, 36, 0, 0, .043, 'n']
+    ],
+    hurry: [
+      [0, 44, 783, 763, .082, 'p'], [155, 44, 783, 763, .075, 'p']
+    ],
+    won: [
+      [0, 120, 310, 98, .16, 'p'], [0, 130, 0, 0, .12, 'n'],
+      [61, 514, 659, 659, .13, 't'], [68, 393, 990, 988, .115, 't'],
+      [75, 218, 1984, 1980, .054, 'p'], [198, 606, 1319, 1318, .106, 't']
+    ],
+    lost: [
+      [0, 390, 285, 58, .14, 'p'], [33, 387, 140, 49, .15, 't'],
+      [374, 122, 0, 0, .16, 'n'], [374, 230, 94, 41, .15, 'p']
+    ],
+    title: [
+      [0, 96, 0, 0, .12, 'n'], [2, 147, 106, 43, .22, 't'],
+      [83, 223, 1240, 1200, .065, 'p'], [83, 766, 605, 603, .13, 't']
+    ]
+  };
+  function render(layers) {
+    const rate = ctx.sampleRate / 1000;
+    const end = Math.max(...layers.map(l => l[0]+l[1]));
+    const out = ctx.createBuffer(1, Math.ceil(rate*end)+32, ctx.sampleRate);
+    const data = out.getChannelData(0);
+    let seed = 193;
+    for (const [at, ms, f0, f1, level, wave] of layers) {
+      const offset = Math.floor(at*rate), count = Math.floor(ms*rate);
+      let phase = 0;
+      for (let i=0; i<count; i++) {
+        const t = i/count;
+        phase += (f0+(f1-f0)*t)/ctx.sampleRate;
+        phase -= Math.floor(phase);
+        let x;
+        if (wave==='n') {
+          seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+          x = seed/2147483648-1;
+        } else if (wave==='p') x = phase<.375 ? 1 : -.6;
+        else x = Math.round((4*Math.abs(phase-.5)-1)*8)/8;
+        data[offset+i] += x*level*Math.min(1,i/(rate*2))*(1-t)*(1-t);
+      }
+    }
+    let low = 0;
+    const coeff = 1-Math.exp(-19/rate);
+    for (let i=0; i<data.length; i++) data[i] = low += coeff*(data[i]-low);
+    return out;
+  }
+  return function sound(event) {
+    if (event==='mute') muted = !muted;
+    try {
+      if (event==='mute') {
+        if (bus) bus.gain.setTargetAtTime(muted ? 0 : .78, ctx.currentTime, .005);
+      } else if (!muted && Object.hasOwn(effects,event)) {
+        const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+        if (!AC) return muted;
+        if (!ctx) {
+          ctx = new AC();
+          bus = ctx.createGain();
+          bus.gain.value = .78;
+          bus.connect(ctx.destination);
+        }
+        if (ctx.state==='suspended') ctx.resume().catch(()=>{});
+        const now = ctx.currentTime;
+        if (now-(last.get(event) ?? -1) < .07) return muted;
+        last.set(event,now);
+        if (!clips.has(event)) clips.set(event,render(effects[event]));
+        const src = ctx.createBufferSource();
+        src.buffer = clips.get(event);
+        src.connect(bus);
+        src.start();
+      }
+    } catch { /* Auch ohne Tonausgabe bleibt der Laden spielbar. */ }
+    return muted;
+  };
+})();
+
+
+// Schaufenster und die Häuser gegenüber
+function shopWindow(){
+ rect(0,30,174,103,2);rect(0,31,168,97,0);
+ for(let i=0;i<8;i++){
+  let h=[31,22,34,27,19,35,27,38][i],x=i*23-5;
+  rect(x,126-h,19,h,1);rect(x+3,122-h,5,6,1);
+  for(let j=0;j<3;j++)for(let r=0;r<3;r++)rect(x+3+j*5,130-h+r*8,3,5,0);
+  rect(x-1,126-h,21,2,1)
+ }
+ for(let x=0;x<168;x++){let y=71+Math.sin(x*.019)*9;rect(x,y,1,1,1);if(x%23===0)rect(x,y,2,3,1)}
+ for(let x of [37,122,134])for(let i=0;i<(x===122?6:2);i++)line(x+i,57,x+i-32,89,1);
+ rect(77,42,6,85,2);rect(78,55,2,70,1);
+ rect(162,42,6,85,2);rect(164,55,2,70,1);
+ rect(0,123,176,3,2);rect(0,126,176,2,0);rect(0,128,176,6,2);
+ // Schild an zwei Schnüren
+ line(69,52,47,70,2);line(69,52,91,70,2);
+ bevel(40,68,58,18,2,2);bevel(42,70,54,14,1,0);label('OPEN',69,74,1,2,true);
+ for(let x of [45,92])rect(x,76,2,2,2);
+ // Stoffmarkise
+ for(let x=-7,i=0;x<170;x+=23,i++){
+  let c=i%2?0:1;
+  bevel(x,28,24,31,6,3);bevel(x+1,28,22,29,5,c);
+  bevel(x+1,28,22,26,4,c+1);rect(x+1,28,22,22,c);rect(x+1,30,3,19,c+1);
+  rect(x+1,30,22,3,c+1);rect(x+5,35,2,11,c?0:1)
+ }
+}
+function jar(x,y,w,h,t){
+ let c=t%2;
+ bevel(x,y-h,w,h,2,2);bevel(x+1,y-h+1,w-2,h-2,2,c);
+ rect(x+2,y-h-3,w-4,4,2);rect(x+3,y-h-2,w-7,1,1);
+ rect(x+1,y-h+6,w-2,h-8,1);rect(x+2,y-h+3,2,5,0);
+ rect(x+3,y-h+8,w-6,5,0);rect(x+5,y-h+10,w-10,1,2);
+ rect(x+w-4,y-h+2,2,h-4,2)
+}
+function shelves(){
+ rect(284,28,196,116,2);rect(288,32,192,109,1);
+ for(let x=291;x<480;x+=13)rect(x,35,1,100,2);
+ for(let x of [287,363,456]){rect(x,28,6,113,2);rect(x+1,28,2,113,0)}
+ for(let y of [71,109]){
+  rect(282,y,198,8,2);rect(282,y+1,198,2,0);rect(282,y+3,198,2,1);
+  for(let x of [304,349,402,444]){rect(x,y+1,11,7,0);rect(x+2,y+4,6,1,2)}
+ }
+ for(let i=0;i<4;i++)jar(370+21*i,71,18,20+(i%2)*4,i);
+ for(let i=0;i<3;i++)jar(298+21*i,109,17,19+(i==1?4:0),i+1);
+ for(let x of [440,459,474]){
+  bevel(x,88,14,21,3,2);rect(x+3,82,8,8,2);rect(x+2,81,10,3,2);
+  rect(x+2,93,9,10,1);rect(x+3,95,7,6,0);rect(x+4,86,2,6,1)
+ }
+ for(let x of [332,345,461,474]){
+  rect(x,46,12,25,2);rect(x+1,47,10,22,1);rect(x+2,51,8,9,0);
+  rect(x+4,54,4,3,2);rect(x+2,64,7,2,2)
+ }
+ // Hängelampe
+ rect(310,26,3,19,3);bevel(305,41,13,9,2,3);
+ oval(311,59,9,9,3);oval(311,59,7,7,0);
+ for(let j=0;j<12;j++){rect(304-j,46+j,15+j*2,1,3);if(j>1)rect(306-j,46+j,11+j*2,1,2)}
+ rect(290,57,43,4,3);rect(292,57,39,1,1);line(304,49,298,55,0);line(305,49,299,55,0);
+ line(293,64,288,69,0);line(328,64,333,69,0);rect(310,70,2,4,0)
+}
+function room(){
+ rect(0,0,W,H,1);
+ for(let j=0;j<7;j++){
+  let y=31+j*16;rect(0,y,310,1,2);rect(0,y+1,285,1,0);
+  for(let x=j%2*25;x<285;x+=50){rect(x,y,1,16,2);rect(x+1,y+2,1,14,0);rect(x+5,y+5,7,1,0)}
+ }
+ rect(0,130,480,26,2);
+ for(let x=0;x<480;x+=13)rect(x,132,11,20,1);
+ rect(0,131,480,2,0);rect(0,151,480,2,3);
+ shopWindow();shelves();
+ rect(0,156,W,40,0);
+ for(let y=156,i=0;i<3;i++){
+  let h=[9,13,17][i];
+  for(let j=0;j<h;j++)for(let k=-8;k<8;k++){
+   let f=32+(y+j-156)*.57;
+   rect(218+k*f,y+j,f+1,1,(k+i)%2?1:0)
+  }
+  rect(0,y,W,1,2);y+=h
+ }
+}
+function counter(){
+ rect(284,152,196,45,3);
+ for(let x=288;x<480;x+=16){
+  rect(x,155,15,38,2);rect(x,160,1,28,1);
+  rect(x+5,167+x%7,2,10,1);rect(x+9,174+x%5,1,7,1)
+ }
+ for(let x of [293,387]){
+  bevel(x,163,88,26,3,3);bevel(x+2,165,84,21,2,1);rect(x+4,165,80,2,0);
+  rect(x+5,183,77,3,2);rect(x+4,170,2,2,2);rect(x+82,170,2,2,2);
+  bevel(x+32,172,24,9,2,2);bevel(x+32,171,24,8,2,3);bevel(x+34,172,20,4,1,0);
+  rect(x+36,175,16,1,1)
+ }
+ bevel(277,141,215,17,3,3);rect(279,144,210,8,0);rect(279,149,210,5,2);
+ rect(279,148,210,4,1);rect(285,145,35,1,1);rect(420,145,43,1,1);
+ for(let x=284;x<480;x+=16)rect(x,150,7,1,2)
+}
+function till(){
+ bevel(297,99,44,27,3,3);bevel(299,101,40,21,2,1);rect(302,103,34,15,3);
+ label(String(game.count).padStart(2,'0').slice(-5),319,107,1,0,true);
+ rect(328,113,2,2,1);rect(293,120,52,19,3);rect(295,122,48,13,1);rect(295,122,48,2,0);
+ for(let x=299;x<343;x+=7)for(let y of [126,131]){rect(x,y,5,4,3);rect(x,y,4,2,0)}
+ bevel(288,135,61,9,2,3);rect(291,137,55,4,2);rect(294,137,14,1,0);rect(314,138,10,2,0)
+}
+
+
+// Herr Wuff hinter der Registrierkasse
+function keeper(){
+ const t=game.time, cheerful=game.phase==='happy', upset=game.phase==='angry';
+ const blink=t%4.7>4.54;
+ const hop=round(Math.sin(t*3)+(cheerful?Math.sin(game.age*7)*2:0));
+ // Schwanz, Hemd, gestreifte Schürze und Fliege
+ let wag=round(Math.sin(t*(cheerful?17:5))*5);
+ oval(441,132,15,7,3);oval(453,126+wag,8,11,3);oval(454,123+wag,5,7,1);
+ bevel(363,109,75,38,12,3);bevel(366,111,69,32,12,0);
+ rect(379,113,40,30,3);rect(383,113,32,30,1);
+ for(let x=385;x<=413;x+=6)rect(x,116,2,26,2);
+ for(let x of [381,397]){bevel(x,116,15,13,3,3);bevel(x+2,118,11,8,2,1);rect(x+4,119,4,2,0)}
+ bevel(391,118,10,9,2,3);rect(393,120,6,4,0);
+ ctx.save();ctx.translate(0,hop);
+ // Schlappohren und geflecktes Fell
+ oval(395,87,37,33,3);oval(395,87,34,30,1);oval(393,84,33,29,0);
+ for(let x of [359,428]){
+  oval(x,86,13,23,3);oval(x-1,86,9,19,2);oval(x+2,83,8,19,3);
+  rect(x-7,88,2,7,1)
+ }
+ oval(410,85,14,18,2);oval(408,86,12,17,1);
+ // Augen
+ for(let x of [374,404]){
+  if(cheerful){glyph(x-7,82,['..xxx..','.xxxxx.','xx...xx'],3,2)}
+  else if(blink){rect(x-5,87,12,3,3)}
+  else {oval(x,85,5,9,3);rect(x-2,79,4,4,0);rect(x-4,85,2,2,0)}
+ }
+ for(let x of [363,413])for(let i=0;i<3;i++)line(x+i*3,96,x+2+i*3,93,2);
+ oval(387,105,9,8,3);
+ if(!upset){bevel(383,105,9,9,3,1);rect(387,108,1,6,2)}
+ oval(381,99,13,9,3);oval(395,99,13,9,3);
+ oval(381,98,12,8,0);oval(395,98,12,8,0);rect(387,96,2,9,3);
+ bevel(377,90,20,10,3,3);bevel(381,94,12,8,3,3);rect(380,92,7,2,1);
+ for(let x of [373,397]){rect(x,101,2,1,2);rect(x+4,99,2,1,2)}
+ // Schirmmütze mit einer Pfote
+ oval(397,59,32,18,3);oval(397,58,29,15,1);oval(396,43,6,4,3);
+ oval(395,58,17,15,0);rect(365,62,62,9,3);rect(368,64,56,3,2);
+ bevel(351,65,58,9,4,3);bevel(354,66,50,5,2,2);rect(360,66,25,2,1);
+ glyph(388,49,['...x...','.x.x.x.','.x...x.','...x...','..xxx..','.xxxxx.','.xx.xx.'],3,2);
+ ctx.restore();
+ counter();
+ for(let x of [372,424]){
+  let y=game.phase==='give'&&x===372?128:140;
+  oval(x,y,12,8,3);oval(x,y-1,10,6,1);oval(x-1,y-2,9,5,0);
+  for(let i of [-4,2])rect(x+i,y,2,5,3)
+ }
+ till()
+}
+
+// n zählt nur die im Endlosmodus bereits bedienten Kunden.
+function pace(n){
+ const f=20/(20+n);
+ return {limit:1.65+2.35*f,thank:.46+.42*f,step:.21+.17*f};
+}
+function points(n){
+ return 10;
+}
+
+
+// Ablauf eines Ladentags
+const toss=.36;
+const hint=document.getElementById('hinweis');
+function phase(p){game.phase=p;game.age=0}
+function nextOrder(){
+ const timing=game.endless?pace(game.count-goal):{
+  limit:14-9*clamp((game.elapsed-30)/40),thank:1.22,step:.56
+ };
+ Object.assign(game,timing);
+ game.left=game.limit;game.urgent=false;
+ game.given=-1;game.want=game.orders[0];
+ phase('wait');
+ hint.textContent='Order: '+names[game.want]+'. Key '+(game.want+1)+'. '+
+  (game.endless?'Endless mode. Customer '+(game.count+1)+'. '+game.score+' points.':game.count+' of '+goal+' served.')
+}
+function appendCustomer(){
+ const recent=game.queue.slice(-3);
+ const choices=[0,1,2,3,4,5].filter(id=>!recent.includes(id));
+ game.queue.push(choices[Math.floor(Math.random()*choices.length)])
+}
+function advanceLine(){
+ game.queue.shift();game.orders.shift();
+ if(game.endless){
+  appendCustomer();
+  game.orders.push((game.last+1+Math.floor(Math.random()*3))%4)
+ }
+ nextOrder();sound('next')
+}
+function openShop(endless=false){
+ Object.assign(game,{endless,score:0,count:endless?goal:0,hp:lives,elapsed:0,guard:0,paused:false,
+  used:endless,orders:endless?[1]:[0,1,3,2],queue:endless?[4,5,0,2,3]:[0,1,2,3,4,5],last:-1});
+ document.title='The Little Shop';
+ if(endless){nextOrder();sound('next');return}
+ while(game.orders.length<goal-1){
+  let pick=(game.orders.at(-1)+1+Math.floor(Math.random()*3))%4;
+  if(game.orders.length===goal-2&&pick===0)pick=2;
+  game.orders.push(pick)
+ }
+ game.orders.push(0);
+ while(game.queue.length<goal)appendCustomer();
+ nextOrder()
+}
+function handOut(id){
+ if(game.phase!=='wait'||game.paused)return;
+ game.used=true;game.given=id;phase('give');sound('give')
+}
+function mistake(){
+ if(game.guard<=0){game.hp--;game.guard=2.75}
+ phase('angry');sound('wrong');
+ hint.textContent='Mad! '+game.hp+' hearts left.'
+}
+function finish(){
+ phase('iris');sound(game.hp?'won':'lost');
+ hint.textContent=game.hp?'Done! All served.':'Shop closed. '+game.count+' served.'
+}
+function update(dt){
+ if(game.paused)return;
+ game.time+=dt;game.age+=dt;if(game.used)game.elapsed+=dt;
+ game.guard=Math.max(0,game.guard-dt);
+ switch(game.phase){
+ case 'wait':
+  if(game.used){
+   game.left=Math.max(0,game.left-dt);
+   const warning=game.endless?Math.min(1.5,game.limit*.65):2.1;
+   if(!game.urgent&&game.left<warning){game.urgent=true;sound('hurry')}
+   if(game.left<=0)mistake()
+  }
+  break;
+ case 'give':
+  if(game.age>=toss){
+   if(game.given===game.want){
+    if(game.endless)game.score+=points(game.count-goal);
+    game.last=game.given;game.count++;phase('happy');sound('correct');
+    hint.textContent=names[game.last]+' handed out! '+(game.endless?game.score+' points.':game.count+' of '+goal+' served.')
+   }else mistake()
+  }break;
+ case 'angry':
+  if(game.age>=1.05)game.hp?nextOrder():finish();break;
+ case 'happy':
+  if(game.age>=game.thank)!game.endless&&game.count===goal?finish():phase('walk');break;
+ case 'walk':
+  if(game.age>=game.step)advanceLine();break;
+ case 'iris':
+  if(game.age>1.1){phase('end');document.title='Who Bugged The Doll?';sound('title')}break
+ }
+}
+function press(e){
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const digit=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
+ if(digit){e.preventDefault();handOut(+digit[1]-1)}
+ else if(e.code==='KeyM')game.muted=sound('mute');
+ else if(e.code==='Enter'||e.code==='NumpadEnter'){
+  if(game.phase==='end')openShop(game.endless||game.hp>0);
+  else if(game.paused)game.paused=false
+ }else if(e.code==='KeyP'&&game.phase!=='end'&&game.phase!=='iris')game.paused=!game.paused
+}
+window.addEventListener('keydown',press);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&game.used&&!['iris','end'].includes(game.phase))game.paused=true
+});
+
+
+// Anzeigen am oberen Bildschirmrand
+function dashboard(){
+ rect(0,0,W,29,3);rect(0,27,W,1,1);
+ if(game.endless){
+  const number=String(game.count+(['happy','walk'].includes(game.phase)?0:1));
+  const score=String(game.score).padStart(5,'0');
+  label('GUEST',40,2,1,1,true);label('SCORE',124,2,1,1,true);
+  rect(79,4,1,19,2);
+  label(number,40,number.length>6?14:11,number.length>6?1:2,0,true);
+  label(score,124,score.length>7?14:11,score.length>7?1:2,0,true)
+ }else{
+  label('SERVED',10,6,2,1);label(String(game.count).padStart(2,'0')+'/'+goal,104,6,2,0)
+ }
+ glyph(184,5,['xxxxxxx','.x...x.','.xxxxx.','..xxx..','...x...','..x.x..','.x.x.x.','.xxxxx.','xxxxxxx'],0,2);
+ bevel(204,7,111,13,2,1);rect(206,9,107,9,3);
+ let n=Math.ceil(game.left/game.limit*103);
+ rect(208,11,n,5,game.urgent&&game.time%0.5<0.24?2:0);
+ for(let i=1;i<=5;i++)rect(208+i*17,11,1,5,2);
+ for(let i=0;i<lives;i++)heart(334+22*i,5,2,i<game.hp?0:2);
+ glyph(450,10,['...x','..xx','xxxx','xxxx','xxxx','..xx','...x'],game.muted?2:1);
+ if(game.muted)glyph(455,11,['x...x','.x.x.','..x..','.x.x.','x...x'],0);
+ else glyph(455,10,['..x','x..x','.x.x','.x.x','.x.x','x..x','..x'],1);
+ label('M',464,10,1,1)
+}
+function tray(){
+ rect(0,193,W,77,3);rect(0,194,W,1,1);
+ for(let i=0;i<4;i++){
+  const down=game.given===i&&game.phase==='give';
+  let x=6+118*i,y=199+(down?3:0);
+  bevel(x,y,114,68,4,2);bevel(x,y,114,65,4,1);bevel(x+1,y,112,63,4,down?1:0);
+  rect(x+2,y+45,110,1,1);
+  // Zifferntaste
+  bevel(x+10,y+8,29,31,3,2);bevel(x+10,y+7,29,29,3,3);
+  label(i+1,x+24,y+11,3,0,true);
+  if(!down)item(i,x+76,y+22);
+  label(names[i],x+57,y+47,2,3,true)
+ }
+}
+function orderBox(){
+ const t=game.time, angry=game.phase==='angry',happy=game.phase==='happy';
+ let x=232,y=62+round(Math.sin(t*3));
+ if(angry)x+=round(Math.sin(game.age*38)*3);
+ let w=happy?108:angry?128:84;
+ bevel(x-w/2,y-27,w,56,9,3);bevel(x-w/2+3,y-24,w-6,49,7,0);
+ for(let i=0;i<12;i++){
+  rect(x-12,y+27+i,19-i*1.45,1,3);
+  if(i<10)rect(x-9,y+23+i,13-i*1.3,1,0)
+ }
+ if(happy){
+  const cheers=['THANKS!','PURR!','AHOY!','QUACK!','BEEP!','HOORAY!'];
+  if(game.endless)label('+'+points(game.count-goal-1),x,y-19,2,2,true);
+  else heart(x-9,y-20,2,3);
+  label(cheers[game.queue[0]],x,y+3,2,3,true)
+ }else if(angry){
+  label(game.given===-1?'TOO LATE!':'WRONG!',x,y-14,2,3,true);
+  label(game.hp?'TRY AGAIN!':'ENOUGH!',x,y+7,1,3,true)
+ }else{
+  item(game.want,x,y-1);
+  for(let i of [-1,1]){
+   glint(x+i*29,y+i*7,2);if((t+i*.35)%1.5<1)glint(x+i*24,y-i*12,1)
+  }
+ }
+}
+function drawQueue(){
+ const walking=game.phase==='walk',happy=game.phase==='happy',angry=game.phase==='angry';
+ let f=walking?clamp(game.age/game.step):0;f=f*f*(3-2*f);
+ const px=[224,155,94,33,-35],py=[182,176,174,172,171];
+ for(let i=4;i>=0;i--){
+  if(i>=game.queue.length)continue;
+  let x=px[i],y=py[i],pose=walking?'walk':'idle';
+  if(i>0){x+=round((px[i-1]-x)*f);y+=round((py[i-1]-y)*f)}
+  else{
+   if(happy||walking)pose='happy';
+   if(happy)y-=round(5*Math.sin(Math.min(1,game.age/.4)*Math.PI));
+   if(angry){pose='angry';x+=round(3*Math.sin(game.age*50)*(1-game.age))}
+   if(walking)y+=round(120*f)
+  }
+  oval(x,y+1,29,4,2);
+  customer(game.queue[i],x,y,pose,game.time);
+  if(!i&&(happy||walking)){
+   item(game.given,x+28,y-29);
+   if(happy){
+    for(let n=0;n<6;n++){
+     let a=n*1.047+game.age,r=22+game.age*14;
+     glint(x+28+round(Math.sin(a)*r),y-29+round(Math.cos(a)*r),n%2?0:3,n%2?2:1)
+    }
+   }
+  }
+ }
+ if(!walking)orderBox();
+}
+function flyingItem(){
+ const angry=game.phase==='angry';
+ if(game.phase==='give'||(angry&&game.given!==-1&&game.age<.42)){
+  const a=angry?1-game.age/.42:game.age/toss;
+  let x0=82+118*game.given;
+  let x=round(x0+(252-x0)*a),y=round(221-68*a-56*Math.sin(Math.PI*a));
+  if(a>.16){oval(x,y,23,23,3);oval(x,y,21,21,0)}
+  item(game.given,x,y)
+ }
+}
+
+
+// Filmende mit Kreisblende
+function closeIris(){
+ let r=round(306*(1-clamp(game.age/.95))**1.45);
+ for(let y=0;y<H;y++){
+  let h=round(Math.sqrt(Math.max(0,r*r-(y-144)**2)));
+  rect(0,y,252-h,1,3);rect(252+h,y,260,1,3)
+ }
+}
+function endCard(){
+ const a=game.age;
+ rect(0,0,W,H,3);
+ for(let x=6;x<480;x+=18)for(let y of [5,257])bevel(x,y,11,8,2,2);
+ const result=game.endless?'ENDLESS  '+game.score+' POINTS':game.hp?'ALL 24 SERVED!':'SHOP CLOSED';
+ label(result,240,21,2,0,true);
+ for(let i=0;i<24;i++){
+  let x=(i<12?25:318)+(i%6)*25+(i*19)%12,y=53+((i%12)>5?40:0)+(i*47)%30;
+  glint(x,y,i%3===0?1:2,Math.sin(i+a*2)>.86?2:1)
+ }
+ let y=85+round(Math.sin(a*3));
+ oval(240,y,51,45,2);oval(240,y,49,43,1);
+ ctx.save();ctx.translate(240,y);ctx.scale(2,2);item(0,0,0);ctx.restore();
+ line(265,y-17,275,y-29,3);rect(273,y-31,5,5,0);
+ for(let j=0;j<3;j++)if(a%1.35>j*.22){
+  let x=283+j*7;for(let i=-1;i<=1;i++){line(x+i,y-35-j*3,x+4+i,y-29,0);line(x+4+i,y-29,x+i,y-23+j*3,0)}
+ }
+ for(let [s,b,k] of [['WHO BUGGED',137,3],['THE DOLL?',167,6]]){
+  label(s,240,b+3,k,2,true);label(s,240,b,k,0,true)
+ }
+ if(a>.45){
+  const prompt=game.hp?'ENTER  ENDLESS MODE':game.endless?'ENTER  RETRY ENDLESS':'ENTER  TRY AGAIN';
+  const width=prompt.length*12+10;
+  bevel(240-width/2,222,width,23,3,1);label(prompt,240,226,2,3,true)
+ }
+}
+function draw(){
+ if(game.phase==='end'){endCard();return}
+ ctx.drawImage(backdrop,0,0);
+ keeper();drawQueue();tray();flyingItem();dashboard();
+ if(game.phase==='iris')closeIris();
+ if(game.paused){
+  bevel(120,94,240,73,6,3);label('PAUSED',240,104,4,0,true);
+  label('ENTER  RESUME',240,140,2,1,true)
+ }
+}
+const backdrop=document.createElement('canvas');
+backdrop.width=W;backdrop.height=H;
+room();backdrop.getContext('2d').drawImage(canvas,0,0);
+openShop();
+let lastTime=performance.now();
+function frame(now){
+ const dt=Math.max(0,Math.min(.1,(now-lastTime)/1000));
+ lastTime=now;update(dt);draw();requestAnimationFrame(frame)
+}
+draw();requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
