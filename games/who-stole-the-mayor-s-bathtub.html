@@ -56,6 +56,8 @@ kbd{font:800 .81em "Trebuchet MS",Arial;display:inline-block;padding:.32em .55em
 #alarm svg{height:2.08em;width:2.26em;color:#ffd37c}
 #alarmName{font-weight:900;font-size:.81em;letter-spacing:.085em;text-transform:uppercase}
 #alarmDetail{font-weight:bold;font-size:.71em;margin-top:.18em;color:#ffcd9d}
+#alarm[data-mode="beam"]{background:#432638f5;border-color:#ffc761;overflow:hidden}
+#alarm[data-mode="beam"]::after{content:"";position:absolute;bottom:0;left:0;height:.2em;width:100%;background:#ffbf48;transform-origin:left;transform:scaleX(var(--dwell,0))}
 #alarm[data-mode="safe"]{background:#102438f2;border-color:#82c3b4}
 #alarm[data-mode="safe"] #alarmDetail{color:#a7e7d5}
 #alarm[data-mode="search"]{background:#382435f5;border-color:#ffb951}
@@ -101,7 +103,7 @@ const PI=Math.PI, TAU=2*PI, cfg={
  step:1/120,startZ:9.6,reach:2.12,follow:5.5,fov:57,pickupTime:.34,quota:6,
  crestAngle:.37,climbBack:5.25,climbLift:2.48,lipLift:3.34,
  roofLift:4.04,roofBack:5.82,maxPitch:1.06,
- turnSpeed:3.85,crateLift:2.55
+ turnSpeed:3.85,crateLift:2.55,nearArm:2.7
 };
 const shops=[], crates=[];
 function shop(x,z,w,h,rot,pipe,name){shops.push({x,z,w,d:8,h,rot,pipe,name})}
@@ -203,8 +205,70 @@ const walks=[
 
 
 const wallSites=shops.slice();
+// Each beam traverses its own stretch of roof in the building's local frame.
+// The exact same center and axes drive the visible footprint and the alarm.
+const beaconPlan=[
+ // shop, mast offset, period, first right turn, sweep depth
+ [0,-.96,12.8,9.5,1.77],[2,1.05,14.4,4.2,.95],[12,.72,13.4,2.1,1.16],
+ [15,-1.62,13.8,8.6,1.23],[18,.82,14.2,5.6,.81],
+ [21,1.34,13.6,7.8,1.28],[23,-.76,14.8,2.76,.94],[25,.82,14.2,4.3,.77],
+ [6,-.81,15.2,6.6,1.24],[9,.94,14.8,2.4,.82],[29,-.92,13.6,9.4,1.17],
+ [32,-.78,14.7,1.7,.74]
+];
+function newBeacon([id,mount,period,turn,depth]){
+ const a=shops[id],rot=a.rot,c=Math.cos(rot),s=Math.sin(rot);
+ const post=localXZ(a,mount,-3.81);
+ return {id,x:a.x,z:a.z,y:a.h,rx:1.26,rz:1.66,rot,c,s,
+   ax:post[0],az:post[1],ay:a.h+4.14,depth,period,turn,span:a.w*.5-1.6}
+}
+function tickBeacons(t){
+ for(let i=0;i<game.beacons.length;i++){
+  const b=game.beacons[i],a=shops[b.id],phase=TAU*(t-b.turn)/b.period;
+  const u=b.span*Math.cos(phase),v=b.depth+.48*Math.sin(phase*2+.69);
+  b.x=a.x+u*b.c+v*b.s;b.z=a.z-u*b.s+v*b.c
+ }
+}
+function roofBeamAt(p){
+ if(p.y<4||p.inBarrel||p.mode==='pipe'||p.mode==='hang'||p.mode==='mantle')return -1;
+ for(let i=0;i<game.beacons.length;i++){
+  const b=game.beacons[i];
+  if(p.y<b.y-.14||p.y>b.y+1.93)continue;
+  const x=p.x-b.x,z=p.z-b.z;
+  if(Math.abs(x)>1.7||Math.abs(z)>1.7)continue;
+  const u=(x*b.c-z*b.s)/b.rx,v=(x*b.s+z*b.c)/b.rz;
+  if(u*u+v*v<=1)return b.id
+ }
+ return -1
+}
+
+ // Outward lamps sit on the front cornice, clear of the roof patrols.
+ // shop, mount, sweep center X and span, Z and drift, radius, period, turn
+const quayPlan=[
+ [21,-1.91,-2.35,4.35,-37.72,.38,1.66,11.8,11.1],
+ [22, 1.48, 5.69,2.4,-38.32,.22,1.48,13.3,11.6],
+ [23,-1.03,21.5,4,-37.15,.22,1.6,14.4,4.7],
+ [25, 1.25,-13.1,4.1,-36.64,.45,1.62,13.9,8.2],
+ [15,-1.22,6.65,4.05,-22.2,.23,1.4,12.4,2.1],
+ [19, 1.53,-24,2.04,-21.48,.21,1.35,14.5,10.3]
+];
+function quayLamp([id,mount,x0,span,z0,drift,radius,period,turn]){
+ const a=shops[id],post=localXZ(a,mount,4+a.over-.12);
+ return {id,ax:post[0],az:post[1],ay:a.h+4.14,x0,span,z0,drift,period,turn,
+  x:x0,z:z0,y:0,rx:radius,rz:radius,c:1,s:0,street:true}
+}
+function sweepQuay(t){
+ for(let i=0;i<game.quayLamps.length;i++){
+  const b=game.quayLamps[i],angle=TAU*(t-b.turn)/b.period;
+  b.x=b.x0+b.span*Math.cos(angle);
+  b.z=b.z0+b.drift*Math.sin(2*angle+.45)
+ }
+}
+
 const game={
- wallFade:new Float32Array(shops.length+10),
+ quayLamps:quayPlan.map(quayLamp),
+ boom:{active:false,length:cfg.follow,blend:0,shiftX:0,shiftZ:0},
+ exposure:0,nextWhistle:0,signalUntil:0,
+ beacons:beaconPlan.map(newBeacon),beamWarning:-1,
  trail:originalTrail.map(pos=>pos.slice()),dropped:0,
  coins:0,sold:0,delivered:0,packed:0,paidAt:-10,payment:0,tradeKind:-1,tradeX:0,tradeY:0,tradeZ:0,tradeYaw:0,
  collected:0,carrying:-1,route:0,grabLoot:false,packedAt:-10,roofPickup:-10,crestView:0,guards:[],watchGrace:0,whistleSound:null,alarmMode:'',alarmUntil:0,alarmAt:-10,alarmTarget:null,bootStep:0,lanterns:[],bias:0,viewYaw:0,turn:0,turnDelay:0,turnTime:0,phase:'title',t:0,time:0,acc:0,last:0,keys:{},yaw:0,p:null,seed:6842,toast:0,shake:0,mute:false,ac:null,beat:0,tick:0,camY:0,camDist:cfg.follow,camX:0,camZ:cfg.startZ,particles:[],sparks:[],quality:2,frames:0,perf:0,winTime:0};
@@ -794,6 +858,8 @@ function dressQuayAlleys(b,light,rod,lantern,pennant,sparks,rings){
 
 // The night watch. Guard headings use +Z as forward, unlike Nimble's rig.
 const WATCH={
+  dwell:1.16,dwellLate:.94,cooldown:7,alertTime:15,reinforce:20,
+  drawTime:2.86,detour:6.5,helmetOn:6.1,helmetOff:7.6,
   range:7.6,half:.355,turn:5.6,sweep:.48,body:.49,
   glimpse:.095,sneakDelay:.36,hidden:.5,high:2,
   charge:3.85,tag:1.24,grace:5,lose:1.35,
@@ -819,7 +885,23 @@ const WATCH={
     [[23.4,-22.2],[11,-22.65],[1,-22.1],[11,-22.65]]
   ]
 };
+// The first four boards are on each patrol's escape route. Moon Pies
+// already has an old portrait. The last board faces the Lantern Lane barrel.
+function wantedSite(shop,u,rear=false){
+ const a=shops[shop],yaw=a.rot+(rear?PI:0),s=Math.sin(yaw),c=Math.cos(yaw);
+ const [x,z]=localXZ(a,u,(rear?-1:1)*(a.d*.5+(rear?.11:.244)));
+ return {shop,x,z,yaw,standX:x+s*.82-c*.32,standZ:z+c*.82+s*.32,progress:0}
+}
+game.posters=[
+ wantedSite(0,3.8),wantedSite(5,2.4),wantedSite(21,3.54),
+ wantedSite(15,-3.58),wantedSite(2,-3.55),wantedSite(0,3.69,true)
+];
+function resetPosters(){
+ for(let i=0;i<game.posters.length;i++)game.posters[i].progress=i===4?1:0
+}
 function initPatrol(){
+ resetPosters();game.beamWarning=-1;
+ game.exposure=game.nextWhistle=game.signalUntil=0;
  game.watchGrace=0;game.checkpoint=-1;game.taken=0;
  game.watchBlocks=shops.concat(crates,fence).map(b=>({
   x:b.x,z:b.z,w:b.w*.5,d:b.d*.5,r:Math.hypot(b.w,b.d)*.5,
@@ -829,9 +911,11 @@ function initPatrol(){
   const a=points[0],b=points[1],yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
   const g={id,x:a[0],z:a[1],y:0,yaw,beamYaw:yaw,lampX:0,lampY:0,lampZ:0,
    range:WATCH.range,half:WATCH.half,speed:0,step:0,mode:'patrol',whistle:0,
+   helmet:false,site:-1,chalkProgress:0,joinX:0,joinZ:0,resume:'patrol',
+   onDuty:id===0?5.8:1+id*.53,alertUntil:0,
    next:1,clock:0,scan:0,tx:a[0],tz:a[1],lost:0,notice:0,rest:0,home:0,
    trailX:new Float32Array(320),trailZ:new Float32Array(320)};
-  aimWatch(g,0);return g
+  guardKit(g);aimWatch(g,0);return g
  })
 }
 // Clip rays in each shop's local frame, including the angled end walls.
@@ -878,6 +962,12 @@ function watchAngle(a,b){
 }
 function aimWatch(g,dt){
  const active=g.mode==='chase',s=Math.sin(g.yaw),c=Math.cos(g.yaw);
+ if(g.mode==='chalk'){
+  // Keep the flame and the beam beside the writing hand, clear of the wall.
+  g.lampX=g.x+.85*c+.17*s;g.lampZ=g.z-.85*s+.17*c;
+  g.lampY=g.y+1.11+.024*Math.sin(2*g.scan);
+  g.beamYaw=g.yaw+1.89+.081*Math.sin(1.7*g.scan);return
+ }
  g.lampX=g.x+.64*c+.6*s;g.lampZ=g.z-.64*s+.6*c;
  g.lampY=g.y+1.38+.035*Math.sin(g.step*5);
  const sweep=(g.mode==='search'?.88:WATCH.sweep)*Math.cos(g.scan*1.25+g.id*1.64);
@@ -981,185 +1071,111 @@ function watchChase(g,p,dt){
   g.home++;g.trailX[g.home]=g.x;g.trailZ[g.home]=g.z
  }
 }
+// Searchlights warn before the whistle. A rooftop sighting puts the closest
+// patrol on alert without letting street guards catch people through a roof.
+function checkRooftops(p,dt){
+ const id=game.watchGrace>0?-1:roofBeamAt(p);
+ if(id!==game.beamWarning){
+  game.exposure=0;game.beamWarning=id;
+  if(id>=0&&game.time>=game.nextWhistle)note(646,.16,.03,'triangle',0,904)
+ }
+ if(id<0||game.time<game.nextWhistle)return;
+ const window=game.time<30?WATCH.dwell:WATCH.dwellLate;
+ game.exposure=Math.min(1,game.exposure+dt*(p.mode==='sneak'?.62:1)/window);
+ if(game.exposure<1)return;
+ game.nextWhistle=game.time+WATCH.cooldown;
+ game.signalUntil=game.time+2.45;
+ let near=null,dist=Infinity;
+ for(const g of game.guards){
+  const d=(g.x-p.x)**2+(g.z-p.z)**2;
+  if(d<WATCH.reinforce**2){g.alertUntil=game.time+WATCH.alertTime;g.helmet=true}
+  if(d<dist){near=g;dist=d}
+ }
+ near.alertUntil=game.time+WATCH.alertTime;
+ near.helmet=true;
+ near.onDuty=Math.min(near.onDuty,game.time);
+ blowWhistle()
+}
+function guardKit(g){
+ if(g.alertUntil>game.time||g.mode==='approach'||g.mode==='chalk'){g.helmet=true;return}
+ if(g.mode==='chase')return;
+ const radius=g.helmet?WATCH.helmetOff:WATCH.helmetOn;
+ for(const site of game.posters){
+  if((g.x-site.x)**2+(g.z-site.z)**2<radius*radius){g.helmet=true;return}
+ }
+ g.helmet=false
+}
+// Only leave the route across a clear stretch of cobbles. Keep the original
+// patrol point or pursuit trail intact so each guard can walk straight back.
+function visitWall(g){
+ const rear=game.posters[5];
+ let i=g.id;
+ if(!i&&rear.progress<1&&g.z< -7)i=5;
+ const site=game.posters[i];
+ if(site.progress>=1)return;
+ const dx=site.standX-g.x,dz=site.standZ-g.z,d=Math.hypot(dx,dz);
+ if(d>WATCH.detour||d>.003&&watchTrace(g.x,g.z,dx/d,dz/d,d,WATCH.body)<d)return;
+ g.site=i;g.resume=g.mode;g.joinX=g.x;g.joinZ=g.z;
+ g.mode='approach';g.clock=g.notice=0;g.helmet=true
+}
+function drawPortrait(g,dt){
+ const site=game.posters[g.site];
+ if(g.mode==='approach'){
+  if(!watchWalk(g,site.standX,site.standZ,WATCH.back,dt))return;
+  g.speed=0;
+  const target=site.yaw+PI,turn=watchAngle(g.yaw,target);
+  g.yaw+=Math.max(-WATCH.turn*dt,Math.min(WATCH.turn*dt,turn));
+  if(Math.abs(turn)>.035)return;
+  g.yaw=target;g.mode='chalk';g.clock=0;g.chalkProgress=site.progress
+ }else if(g.mode==='chalk'){
+  const last=site.progress;
+  site.progress=g.chalkProgress=Math.min(1,g.clock/WATCH.drawTime);
+  if(Math.floor(last*14)!==Math.floor(site.progress*14)&&
+    (g.x-game.p.x)**2+(g.z-game.p.z)**2<40){
+   note(1680+last*390,.065,.008,'triangle',0,1090)
+  }
+  if(g.clock>=WATCH.drawTime+.14){
+   g.mode='rejoin';g.clock=0;g.onDuty=game.time+6
+  }
+ }else if(watchWalk(g,g.joinX,g.joinZ,WATCH.back,dt)){
+  g.mode=g.resume;g.site=-1;g.clock=0
+ }
+}
 function tickPatrol(dt){
  game.watchGrace=Math.max(0,game.watchGrace-dt);
  const p=game.p;
+ checkRooftops(p,dt);
  for(let i=0;i<game.guards.length;i++){
-  const g=game.guards[i];
+  const g=game.guards[i],alerted=g.alertUntil>game.time;
+  g.range=WATCH.range+(alerted?1.7:0);
+  g.half=WATCH.half+(alerted?.08:0);
   g.clock+=dt;g.scan+=dt;g.whistle=Math.max(0,g.whistle-dt);g.rest=Math.max(0,g.rest-dt);
   if(g.mode==='chase'){
    watchChase(g,p,dt);
    if(game.p!==p)return
   }
   else if(g.mode==='search'){
-   if(g.clock>WATCH.search){g.mode='return';g.clock=0}
+   if(g.clock>WATCH.search){g.mode='return';g.clock=0;visitWall(g)}
+  }else if(g.site>=0){
+   drawPortrait(g,dt)
   }else if(g.mode==='return'){
    if(watchWalk(g,g.trailX[g.home],g.trailZ[g.home],WATCH.back,dt)){
     if(g.home>0)g.home--;else {g.mode='patrol';g.clock=0}
    }
   }else{
    const points=WATCH.rounds[g.id],t=points[g.next];
-   if(watchWalk(g,t[0],t[1],.97+.052*g.id,dt))g.next=(g.next+1)%points.length
+   if(watchWalk(g,t[0],t[1],.97+.052*g.id+(alerted?.34:0),dt))g.next=(g.next+1)%points.length;
+   if(game.time>=g.onDuty){
+    g.onDuty=game.time+.4;visitWall(g)
+   }
   }
-  aimWatch(g,dt);
+  guardKit(g);aimWatch(g,dt);
   if(g.mode==='patrol'&&!g.rest&&!game.watchGrace&&watchSees(g,p)){
    g.notice+=dt;
    if(g.notice>=(p.mode==='sneak'?WATCH.sneakDelay:WATCH.glimpse))watchAlert(g,p)
   }else g.notice=0
  }
 }
-
-// The faces in each static batch carry their building number. The same
-// screen pattern fades every layer together, including glass and trim.
-// Only the color pass changes, so shadows and collision shapes stay put.
-function fadeBuildingParts(mesh,owners){
- const geometry=mesh.geometry;
- if(owners)geometry.setAttribute('building',new THREE.Uint8BufferAttribute(owners,1));
- mesh.material.onBeforeCompile=shader=>{
-  shader.uniforms.wallFade={value:game.wallFade};
-  shader.vertexShader='attribute float building; uniform float wallFade['+game.wallFade.length+']; varying float ghost;\n'+
-   shader.vertexShader.replace('#include <project_vertex>',`
-   #include <project_vertex>
-   ghost = building < 0.5 ? 0.0 : wallFade[int(max(0.0,building-1.0))];
-   if(ghost >= .999) gl_Position=vec4(2.,2.,2.,1.);`);
-  shader.fragmentShader='varying float ghost;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
-   #include <clipping_planes_fragment>
-   if(ghost > 0.0 && ghost > fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard;`)
- };
- return mesh
-}
-
-// Trace the architectural features once, leaving out internal triangles,
-// roof tiles and window contents. Each stroke is a soft, screen-width ribbon.
-function drawWallOutlines(){
- const lines=[],info=[];
- let index,house,sn,cs;
- function point(x,y,z){
-  lines.push(house.x+cs*x+sn*z,y,house.z-sn*x+cs*z)
- }
- function edge(x,y,z,X,Y,Z,weight=1){
-  point(x,y,z);point(X,Y,Z);info.push(index,weight)
- }
- function box(x,y,z,w,h,weight=1){
-  const u=x-w/2,v=x+w/2;
-  edge(u,y,z,v,y,z,weight);edge(u,y+h,z,v,y+h,z,weight);
-  edge(u,y,z,u,y+h,z,weight);edge(v,y,z,v,y+h,z,weight)
- }
- function windowAt(x,y,w,h,z,n){
-  box(x,y,z,w,h,.88);
-  edge(x-w/2,y+.67*h,z,x+w/2,y+.67*h,z,.48);
-  for(let k=1;k<n;k++){
-   const u=x-w/2+k*w/n;
-   edge(u,y,z,u,y+h,z,.52)
-  }
-  edge(x-w/2-.1,y-.075,z,x+w/2+.1,y-.075,z,.67)
- }
- function shape(){
-  const {w,d,h,pipe,over,flare}=house;
-  const f=d*.5,a=w*.5,lintel=Math.min(3.42,h*.55);
-  for(const z of [-f,f]){
-   box(0,.1,z,w,lintel-.1);
-   edge(-a,.39,z,a,.39,z,.62);
-   const roof=z<0?z:z+over;
-   box(0,lintel,roof,w+2*flare,h-lintel,.76);
-   edge(-a-flare,h-.16,roof,a+flare,h-.16,roof,.45)
-  }
-  for(const sign of [-1,1]){
-   const x=a*sign,u=(a+flare)*sign;
-   for(const y of [.1,.39,lintel])edge(x,y,-f,x,y,f,y===.39?.64:1);
-   for(const y of [lintel,h])edge(u,y,-f,u,y,f+over,.8);
-   for(let j=1;j<4;j++)edge(x,.39,f-j*d/4,x,lintel,f-j*d/4,.44);
-   edge(x,.39,-f,x-sign*.62,lintel,-f,.57)
-  }
-  if(index>=shops.length){
-   if(w>6)for(let k=0;k<4;k++)windowAt((k-1.5)*1.71,.69,.94,1.43,f+.23,2);
-   return
-  }
-  const left=pipe>=0?-a+.53:pipe+.53,right=pipe>=0?pipe-.53:a-.53;
-  const span=right-left,door=pipe>=0?right-.65:left+.65;
-  const bay=pipe>=0?left+(span-1.96)/2:right-(span-1.96)/2,bw=span-2.03;
-  if(bw>.9){
-   windowAt(bay,.51,bw,1.81,f+.14,Math.max(3,Math.floor(bw/.57)));
-   const l=bay-(bw+.31)*.5,r=bay+(bw+.31)*.5;
-   edge(l,2.38,f+.85,r,2.38,f+.85,.82);
-   edge(l,2.73,f+.11,r,2.73,f+.11,.72);
-   for(const x of [l,r])edge(x,2.38,f+.85,x,2.73,f+.11,.84);
-   const count=Math.floor((bw+.31)/.34)|1;
-   for(let i=0;i<count;i++){
-    const u=l+(r-l)*i/count,v=u+(r-l)/count;
-    edge(u,2.38,f+.85,u,2.24,f+.85,.48);
-    edge(u,2.24,f+.85,(u+v)*.5,2.18,f+.85,.55);
-    edge((u+v)*.5,2.18,f+.85,v,2.24,f+.85,.55)
-   }
-  }
-  box(door,.05,f+.14,1.34,2.5);
-  windowAt(door,1.15,.88,1.12,f+.17,2);
-  box(door,.15,f+.17,.86,.8,.55);
-  box((left+right)*.5,2.71,f+.23,Math.min(3.55,span-.02)+.15,.64,.76);
-  const rest=a-Math.abs(pipe)-1.04;
-  if(rest>.6)windowAt((pipe>=0?1:-1)*(a-.53-rest*.5),.71,rest,1.46,f+.15,2);
-  for(const offset of [-.105,.105]){
-   const x=pipe+offset;
-   edge(x,.18,f+.24,x,2.05,f+.24,.86);
-   for(let j=0;j<10;j++){
-    const y=2.05+j*.132;
-    edge(x,y,f+.24+pipeBend(over,y),x,y+.132,f+.24+pipeBend(over,y+.132),.86)
-   }
-   edge(x,3.37,f+.24+over,x,h,f+.24+over,.86)
-  }
-  for(const y of [.38,1.86,3.48,h-.68])box(pipe,y,f+.24+pipeBend(over,y),.30,.104,.68);
- }
- for(index=0;index<wallSites.length;index++){
-  house=wallSites[index];sn=Math.sin(house.rot);cs=Math.cos(house.rot);
-  shape()
- }
- const geom=new THREE.InstancedBufferGeometry();
- geom.setAttribute('position',new THREE.Float32BufferAttribute([0,-1,0,1,-1,0,0,1,0,1,1,0],3));
- geom.setIndex([0,1,2,2,1,3]);
- const ends=new THREE.InstancedInterleavedBuffer(new Float32Array(lines),6);
- geom.setAttribute('startPoint',new THREE.InterleavedBufferAttribute(ends,3,0));
- geom.setAttribute('endPoint',new THREE.InterleavedBufferAttribute(ends,3,3));
- geom.setAttribute('stroke',new THREE.InstancedBufferAttribute(new Float32Array(info),2));
- geom.instanceCount=info.length/2;
- const mat=new THREE.ShaderMaterial({
-  transparent:true,depthWrite:false,side:THREE.DoubleSide,
-  uniforms:{wallFade:{value:game.wallFade}},
-  vertexShader:`
-    uniform float wallFade[${game.wallFade.length}];
-    attribute vec3 startPoint,endPoint;
-    attribute vec2 stroke;
-    varying float power,across,range;
-    void main(){
-     float fade=wallFade[int(stroke.x)];
-     gl_Position=vec4(2.,2.,2.,1.);
-     if(fade<.001)return;
-     vec4 a=modelViewMatrix*vec4(startPoint,1.),b=modelViewMatrix*vec4(endPoint,1.);
-     if(a.z>-.18&&b.z>-.18)return;
-     if(a.z>-.18)a=mix(a,b,(-.18-a.z)/(b.z-a.z));
-     if(b.z>-.18)b=mix(b,a,(-.18-b.z)/(a.z-b.z));
-     a=projectionMatrix*a;b=projectionMatrix*b;
-     float aspect=projectionMatrix[1][1]/projectionMatrix[0][0];
-     vec2 dir=(b.xy/b.w-a.xy/a.w)*vec2(aspect,1.);
-     vec2 n=vec2(-dir.y/aspect,dir.x)/max(.000001,length(dir));
-     vec4 pp=mix(a,b,position.x);
-     pp.xy+=n*position.y*pp.w*.0041;
-     gl_Position=pp;across=position.y;range=pp.w;
-     power=fade*stroke.y;
-    }`,
-  fragmentShader:`
-    varying float power,across,range;
-    void main(){
-     float width=1.-smoothstep(.20,1.,abs(across));
-     float alpha=width*power*smoothstep(.22,1.32,range)*.34;
-     gl_FragColor=vec4(.26,.65,.95,alpha);
-    }`
- });
- mat.forceSinglePass=true;
- const ink=new THREE.Mesh(geom,mat);
- ink.frustumCulled=false;ink.renderOrder=4;scene.add(ink);
- return ink
-}
-
 
 // --- Cobble Market • the tinsmiths' row -----------------------------------
 function buildShops(scene, shops) {
@@ -1182,7 +1198,7 @@ function buildShops(scene, shops) {
     pen.fillText(s,256,68,400); pen.restore();
   });
   const letters=new THREE.CanvasTexture(enamel); letters.colorSpace=THREE.SRGBColorSpace; letters.anisotropy=4;
-  const batch=()=>({v:[],c:[],uv:[],ids:[]}), solid=batch(), lit=batch(), boards=batch();
+  const batch=()=>({v:[],c:[],uv:[]}), solid=batch(), lit=batch(), boards=batch();
   const palette=new Map();
   function color(col){
     if(typeof col!=='string') return col;
@@ -1192,12 +1208,12 @@ function buildShops(scene, shops) {
   const tone=(col,t)=>color(col).clone().multiplyScalar(t);
   let seed=812;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  let shopNumber,X,Z,S,C,frontOffset=0,frontSlope=0;
+  let X,Z,S,C,frontOffset=0,frontSlope=0;
   function pt(b,p,col){
     const c=color(col);
     const v=p[2]+frontOffset+(p[2]<-1?0:frontSlope*(p[1]-3.45));
     b.v.push(X+p[0]*C+v*S,p[1],Z+v*C-p[0]*S);
-    b.c.push(c.r,c.g,c.b);b.ids.push(shopNumber);
+    b.c.push(c.r,c.g,c.b);
   }
   function quad(a,b,c,d,col,bag=solid,top=col){
     pt(bag,a,col);pt(bag,b,col);pt(bag,c,top);
@@ -1460,7 +1476,6 @@ function buildShops(scene, shops) {
     }
   }
   shops.forEach((s,i)=>{
-    shopNumber=i+1;
     const {w,d,h,pipe:px}=s;
     C=Math.cos(s.rot||0); S=Math.sin(s.rot||0);
     X=s.x+d*.5*S; Z=s.z+d*.5*C;
@@ -1525,7 +1540,7 @@ function buildShops(scene, shops) {
     g.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));
     if(b.uv.length)g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
     if(shadow)g.computeVertexNormals();
-    const o=fadeBuildingParts(new THREE.Mesh(g,m),b.ids);o.castShadow=o.receiveShadow=shadow;
+    const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=shadow;
     scene.add(o);
   }
   addMesh(solid,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.09,side:THREE.DoubleSide}),true);
@@ -1545,12 +1560,12 @@ function makeHero(){
   // An overhanging slate or a wire can still cross the view as the arm
   // swings clear. Reserve a near depth range for Nimble during traversal.
   // This preserves self-occlusion, screen position and the actual shadow.
-  const clearView={value:false};
+  const clearView={value:false},framing={value:new T.Vector3()};
   fabric.onBeforeCompile=shader=>{
-    shader.uniforms.clearView=clearView;
-    shader.vertexShader='uniform bool clearView;\n'+shader.vertexShader.replace(
+    shader.uniforms.clearView=clearView;shader.uniforms.framing=framing;
+    shader.vertexShader='uniform bool clearView;uniform vec3 framing;\n'+shader.vertexShader.replace(
       '#include <project_vertex>',
-      '#include <project_vertex>\nif(clearView) gl_Position.z=.04*gl_Position.z-.96*gl_Position.w;'
+      '#include <project_vertex>\nif(clearView){mvPosition.xyz+=mat3(viewMatrix)*framing;gl_Position=projectionMatrix*mvPosition;gl_Position.z=.04*gl_Position.z-.96*gl_Position.w;}'
     );
   };
   const group=(parent,x=0,y=0,z=0)=>{
@@ -1827,24 +1842,22 @@ function makeHero(){
   }
   const harness=makeHarness(torso,fabric);
   pose(0,0,'walk');
-  return {root,pose,clearView,harness};
+  return {root,pose,clearView,harness,framing};
 }
 
 
 
 // Batch the street furniture and the distant roofline.
-function batch(tagged=false){
-const list=[];let owner=0;
+function batch(){
+const list=[];
 function part(g,x,y,z,w,h,d,color,rx=0,ry=0,rz=0){
  if(g.index)g=g.toNonIndexed();g.deleteAttribute('uv');
  g.scale(w,h,d);g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)));g.translate(x,y,z);
  const c=new THREE.Color(color),n=g.attributes.position.count,buf=new Float32Array(n*3);
  for(let i=0;i<n;i++)c.toArray(buf,3*i);
- if(tagged)g.setAttribute('building',new THREE.Uint8BufferAttribute(new Uint8Array(n).fill(owner),1));
  g.setAttribute('color',new THREE.BufferAttribute(buf,3));list.push(g)
 }
 return {
- building(i){owner=i+1},
  box:(...a)=>part(new THREE.BoxGeometry(),...a),
  orb:(...a)=>part(new THREE.SphereGeometry(1,16,10),...a),
  cyl:(...a)=>part(new THREE.CylinderGeometry(1,1,1,12),...a),
@@ -1854,7 +1867,6 @@ return {
  const g=new THREE.CylinderGeometry(r,r,l.length(),6);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),l.normalize()));part(g,center.x,center.y,center.z,1,1,1,color)},
  finish(parent,lit=false,shadow=true){
  let mesh=new THREE.Mesh(mergeGeometries(list),lit?new THREE.MeshBasicMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.71}));
- if(tagged)fadeBuildingParts(mesh);
  mesh.castShadow=mesh.receiveShadow=shadow;parent.add(mesh);list.length=0;return mesh}
 }}
 function canvasTex(n,paint){
@@ -1866,6 +1878,7 @@ function spot(parent,x,y,z,w,d,color,opacity,add=false){
 const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:haze,color,transparent:true,opacity,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));
 m.rotation.x=-PI/2;m.position.set(x,y,z);parent.add(m);return m
 }
+let quayStones;
 function street(){
  const cobbles=canvasTex(1024,(c,n)=>{
  c.fillStyle='#121a33';c.fillRect(0,0,n,n);
@@ -1879,6 +1892,7 @@ function street(){
  for(let k=0;k<8;k++){c.fillStyle=rand()<.5?'#18264c28':'#f9d9c11b';c.fillRect(x+10+rand()*56,y+8+rand()*29,rand()*8,rand()*4)}
  }
  });cobbles.wrapS=cobbles.wrapT=THREE.RepeatWrapping;cobbles.repeat.set(10,10);cobbles.anisotropy=8;
+ quayStones=cobbles;
  cobbles.repeat.set(16,10); for(const center of [-74,16]){const floor=new THREE.Mesh(quayGeometry(center),new THREE.MeshStandardMaterial({map:cobbles,roughness:.63,bumpMap:cobbles,bumpScale:.09}));
  floor.rotation.x=-PI/2;floor.position.z=center;floor.receiveShadow=true;scene.add(floor)}
  const b=batch(),light=batch();
@@ -1981,11 +1995,10 @@ buildShops(scene,shops);street();const dome=sky();
 
 // The alley behind the market and the old town clock.
 function oldTown(){
- const b=batch(true),lit=batch(true),glints=[];
+ const b=batch(),lit=batch(),glints=[];
  function register(){
   const site=crates[crates.length-1],id=wallSites.length;
   wallSites.push({...site,rot:0,over:0,flare:0,id});
-  b.building(id);lit.building(id)
  }
  function window(x,y,z,sz=1){
  b.box(x,y,z,.98*sz,1.52*sz,.16,0x151d34);
@@ -2043,7 +2056,6 @@ function oldTown(){
  b.box(tx+.47,14.14,tz+2.88,1.18,.13,.11,0x20243a,0,0,.23);
  // Rooftop flashing, warm skylights, trim and glows
  for(let i=0;i<shops.length;i++){
- b.building(i);lit.building(i);
  const a=shops[i],c=Math.cos(a.rot),s=Math.sin(a.rot),h=a.h;
  const at=(u,v)=>[a.x+c*u+s*v,a.z-s*u+c*v];
  let [x,z]=at(0,-3.93);
@@ -2069,12 +2081,11 @@ function oldTown(){
  scene.add(new THREE.Points(hazePoints,new THREE.PointsMaterial({map:haze,size:1.55,opacity:.27,color:0xffb642,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false})));
 }
 oldTown();
-const ghostWalls=drawWallOutlines();
 
 
 // Fruit displays, enamel price tags and the halo around the filament bulbs.
 function marketGoods(){
- const wood=batch(true),oranges=[],lamps=[];
+ const wood=batch(),oranges=[],lamps=[];
  for(const a of crates){
  if(a.h>1.7||a.x===-3||a.z===17)continue;
  const x=a.x,y=a.h,z=a.z;
@@ -2096,7 +2107,6 @@ function marketGoods(){
  scene.add(apples);apples.castShadow=true;
  for(let i=0;i<shops.length;i++){
  const a=shops[i],c=Math.cos(a.rot),s=Math.sin(a.rot);
- wood.building(i);
  let face=(u,v)=>[a.x+c*u+s*v,a.z-s*u+c*v];
  let [x,z]=face(a.pipe,4.24);
  for(let j=0;j<4;j++){
@@ -2322,45 +2332,111 @@ function quayGeometry(center){
  return geo
 }
 
-// The tidal basin. Ripples distort virtual lamp reflections on the water.
+// The tidal basin. The mesh follows both quay walls, with its resting
+// height kept at the rescue line. Only the rendered vertices move.
 function tideSurface(length,width,lights){
  const m=new THREE.ShaderMaterial({
- uniforms:{t:{value:0},lantern:{value:lights}},
- vertexShader:`
- varying vec3 P,world; varying float across;
- void main(){P=position;across=uv.y;world=(modelMatrix*vec4(P,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
- `,
- fragmentShader:`
- varying vec3 P,world;
- uniform float t; varying float across;
- uniform vec2 lantern[${lights.length}];
- void main(){
- vec2 uv=P.xz;
- float a=sin(uv.x*2.7+uv.y*13.+1.8*t+sin(uv.y*6.-t));
- float b=sin(uv.y*28.-uv.x*4.+sin(uv.x*7.+t)-2.5*t);
- float c=sin(17.*uv.y+uv.x*4.2+t+1.6*a);
- float w=.52*a+.31*b+.17*c;
- float shore=min(across,1.-across)*10.;
- vec3 water=mix(vec3(.006,.036,.105),vec3(.035,.173,.298),smoothstep(-.4,.78,w)*.65);
- water*=.48+.52*smoothstep(.03,1.5,shore);
- water+=vec3(.20,.39,.53)*smoothstep(.77,.94,w)*.62;
- water+=vec3(.14,.31,.43)*(1.-smoothstep(.015,.09,shore+.062*w));
- for(int i=0;i<${lights.length};i++){
-  vec2 rel=uv-lantern[i];
-  float l=abs(rel.y),r=rel.x+w*(.34+l*.108)+b*.17;
-  float strength=1./(1.+r*r*5.+.14*l*l);
-  water+=vec3(1.,.36,.052)*strength*(.12+1.1*smoothstep(-.12,.73,w+b*.18));
-  water+=vec3(1.,.69,.24)*smoothstep(.5,.97,strength)*smoothstep(-.54,.9,c);
+  uniforms:{t:{value:0},lantern:{value:lights}},
+  vertexShader:`
+   uniform float t;
+   varying vec3 world;
+   varying vec2 basin;
+   varying float shore,tilt;
+   void main(){
+    vec3 point=position;
+    basin=point.xz;
+    shore=min(uv.y,1.-uv.y)*${width.toFixed(1)};
+    // Crossing swells travel at different speeds. Share their slopes
+    // with the reflected sky so the light rides the wave faces.
+    vec3 phase=vec3(1.43, -2.31, .76)*point.x
+              +vec3(3.13, 5.44, 8.53)*point.z
+              +vec3(-2.01, 2.53, -3.08)*t;
+    float depth=smoothstep(.0,.48,shore);
+    point.y+=dot(sin(phase),vec3(.032,.019,.010))*depth;
+    tilt=dot(cos(phase),vec3(.43,.34,.23));
+    world=(modelMatrix*vec4(point,1.)).xyz;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);
+   }
+  `,
+  fragmentShader:`
+   uniform float t;
+   uniform vec2 lantern[${lights.length}];
+   varying vec3 world;
+   varying vec2 basin;
+   varying float shore,tilt;
+    // Reflect each arched deck and iron parapet in the rippling canal.
+ float bridgeShade(vec2 p, vec3 worldPos, float wave, float detail){
+  float cx=24.*clamp(floor(p.x/24.+.5),-1.,1.);
+  vec2 local=p-vec2(cx,0.);
+  vec2 warp=vec2(.34*wave+.15*detail,.29*detail-.10*wave);
+  float side=abs(local.x+.6*warp.x);
+  float support=smoothstep(2.4,4.7,abs(local.y));
+  // Soft contact darkening remains tucked against the spring of the arch.
+  float shade=1.-smoothstep(2.48,4.16+.38*support,side);
+  // A ray into the mirror meets the deck about one to one and a half
+  // units above the water. Use that station to estimate its crowned profile.
+  vec2 ray=(worldPos.xz-cameraPosition.xz)/max(.8,cameraPosition.y-worldPos.y);
+  ray*=min(1.,3.8/max(.001,length(ray)));
+  vec2 point=local+warp;
+  float station=clamp(abs(point.y+1.25*ray.y)*.2,0.,1.);
+  float crown=.55*(1.-smoothstep(0.,1.,station));
+  vec2 deck=point+(crown+1.)*ray;
+  float span=1.-smoothstep(4.78,5.08,abs(deck.y));
+  float body=span*(1.-smoothstep(2.74,3.04,abs(deck.x)));
+  vec2 rail=point+(crown+1.68)*ray;
+  float iron=(1.-smoothstep(.032,.15,abs(abs(rail.x)-2.775)))*
+             (1.-smoothstep(4.49,4.68,abs(rail.y)));
+  return 1.-(1.-.86*shade)*(1.-.79*body)*(1.-.59*iron);
  }
- float d=distance(cameraPosition,world);
- gl_FragColor=vec4(mix(water,vec3(.0203,.0452,.1274),1.-exp(-.000729*d*d)),1.);
- }`
+   void main(){
+    float x=basin.x,z=basin.y;
+    float curl=sin(3.1*x+1.83*z-.92*t);
+    float detail=sin(14.5*z+2.6*x+1.44*curl+2.38*t+1.8*tilt);
+    float chop=sin(25.1*z-3.68*x-3.32*t+.9*detail+1.7*curl);
+    float fine=1.-smoothstep(.06,.22,fwidth(z));
+    float wave=.71*tilt+.29*detail;
+    float crest=wave+.19*chop*fine;
+    float shade=bridgeShade(basin,world,wave,detail);
+    vec3 water=mix(vec3(.004,.023,.077),vec3(.028,.139,.251),
+                   smoothstep(-.55,.61,crest));
+    water*=.48+.52*smoothstep(.05,1.35,shore);
+    float facets=sin(7.15*x-9.2*z+.92*t+1.6*curl+detail);
+    float broken=smoothstep(-.25,.62,facets+.44*chop);
+    float silver=smoothstep(.49,.71,crest)*smoothstep(.41,.94,detail)*broken;
+    water+=vec3(.34,.58,.73)*silver*fine;
+    water+=vec3(.095,.21,.3)*(1.-smoothstep(.055,.13,shore+.08*wave));
+    // Keep a faint blue ripple inside the arch, even in deep shadow.
+    water=mix(water,water*.115+vec3(.001,.002,.009),shade);
+    // The line from the eye to a mirrored lantern crosses the water at
+    // the brightest glint. Ripples scatter it into short amber strokes.
+    vec3 eye=cameraPosition-world;
+    float gold=0.;
+    float sparkle=smoothstep(.08,.72,crest+detail*.29)*(.2+.8*broken);
+    float heightRatio=3.68/(3.68+max(.2,eye.y));
+    for(int i=0;i<${lights.length};i++){
+     vec2 offset=basin-lantern[i];
+     if(abs(offset.x)>9.)continue;
+     vec2 toEye=eye.xz+offset;
+     float len2=dot(toEye,toEye);
+     vec2 dir=toEye*inversesqrt(max(.01,len2));
+     float along=dot(offset-heightRatio*toEye,dir);
+     float across=dot(offset,vec2(-dir.y,dir.x))+
+                  (.32+.068*abs(along))*wave+.13*chop*fine;
+     float pool=1./(1.+8.5*across*across+.32*along*along);
+     float halo=1./(1.+2.*dot(offset,offset));
+     gold+=(pool*(.035+1.43*sparkle+.84*silver)+halo*(.13+.48*sparkle))
+           *(1.-smoothstep(6.,9.,abs(offset.x)));
+    }
+    water+=vec3(1.,.365,.068)*gold*(1.-.94*shade);
+    gl_FragColor=vec4(mix(vec3(.0203,.0452,.1274),water,exp(-.000729*dot(eye,eye))),1.);
+   }`
  });
- const geo=new THREE.PlaneGeometry(length,width,520,1);
+ const geo=new THREE.PlaneGeometry(length,width,520,48);
  geo.rotateX(-Math.PI/2);
  const p=geo.attributes.position;
  for(let i=0;i<p.count;i++){
-  p.setZ(i,bankZ(p.getX(i),p.getZ(i)>0?1:-1)+29)
+  const x=p.getX(i),v=geo.attributes.uv.getY(i);
+  p.setZ(i,THREE.MathUtils.lerp(bankZ(x,1),bankZ(x,-1),v)+29)
  }
  return new THREE.Mesh(geo,m);
 }
@@ -3181,6 +3257,7 @@ const wagonTick=buildFenceWagon(fence.x,fence.z,fence.rot);
 const lootModels=[makeLoot(0),makeLoot(1),makeLoot(2)];
 const onBack=lootModels.map(m=>m.clone());
 hero.harness.mount(onBack);
+hero.root.traverse(m=>{if(m.isMesh)m.frustumCulled=false});
 const glintMap=canvasTex(64,(c,n)=>{
  c.translate(32,32);c.fillStyle='#ffedac';
  for(let i=0;i<4;i++){
@@ -3323,6 +3400,152 @@ function fx(what){
 
 // The night watch. Each joint is instanced across all the watchmen.
 // A single shared set of matrices poses the whole patrol without frame allocations.
+function chalkSlide(g){return .32+.38*Math.sin(g.chalkProgress*14*Math.PI)}
+function chalkLevel(g){return 1.94-1.09*g.chalkProgress}
+// The left half of this atlas is a washed slate, the right half the
+// constable's drawing. The character is recognizable even across a lane.
+function wantedAtlas(){
+ const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+ canvas.width=1024;canvas.height=576;
+ const gold='#ffc25c',milk='#fff2ca',red='#f65739',rose='#ffbf80',
+       ink='#141e31',skin='#f7a76c',wine='#9c372c';
+ let seed=711;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function oval(x,y,a,b,color,rot=0){
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,rot,0,TAU);c.fill()
+ }
+ function paint(d,color,edge,width){
+  const path=new Path2D(d);
+  if(color){c.fillStyle=color;c.fill(path)}
+  if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke(path)}
+ }
+ function letter(word,y,width,size,color){
+  c.save();c.translate(256,y);c.font='900 '+size+'px Georgia, serif';c.textAlign='center';
+  c.scale(width/c.measureText(word).width,1);c.fillStyle=color;c.fillText(word,0,0);
+  c.lineWidth=3;c.strokeStyle=color;c.strokeText(word,0,0);c.restore()
+ }
+ c.lineJoin='round';c.lineCap='round';
+ box(0,0,512,576,'#301d29');box(6,5,500,561,'#ae5330');
+ box(10,6,492,9,'#ffd174');box(12,553,488,4,'#ffb05b');
+ box(20,18,472,532,'#673132');box(24,22,464,524,'#dfa04b');
+ box(28,26,456,516,'#1c3442');
+ const haze=c.createRadialGradient(252,298,54,252,298,286);
+ haze.addColorStop(0,'#386064');haze.addColorStop(1,'#172a38');
+ box(36,34,440,498,haze);
+ for(const x of [15,497])for(const y of [15,554]){
+  oval(x,y+3,8,8,ink);oval(x,y,7,7,gold);oval(x-2,y-2,3,3,milk)
+ }
+ for(let i=0;i<1300;i++){
+  const y=45+rand()*486;
+  box(46+rand()*362,y,rand()*63,rand()*3,'rgba(239,227,183,.029)')
+ }
+ c.drawImage(canvas,0,0,512,576,512,0,512,576);
+ c.save();c.translate(512,0);c.translate(256,279);c.rotate(-.021);c.translate(-256,-279);
+ letter('WANTED',127,416,107,milk);
+ paint('M56 143 Q254 137 455 146 M65 150 L141 149 M376 149 L449 154',null,gold,5);
+ for(const side of [-1,1]){
+  c.save();c.translate(256+side*167,284);c.scale(side,1);
+  paint('M-16 -46 L9 -60 M-10 -25 L23 -30 M-12 -7 L12 0',null,milk,5);
+  paint('M-3 61 L3 86 L16 93 L3 99 L-3 123 L-10 99 L-24 93 L-10 86Z',gold);
+  c.restore()
+ }
+ // Sweater and loose scarf
+ paint('M134 442 Q157 391 205 391 L322 391 Q371 399 384 443Z',ink,milk,6);
+ paint('M148 421 Q229 409 369 421 L376 436 Q260 424 140 435Z',milk);
+ paint('M178 387 Q202 368 311 372 Q359 372 342 397 Q276 436 182 406Z',red,milk,7);
+ paint('M193 398 Q255 408 314 388',null,wine,8);
+ // Ears, hoop earring and face
+ for(const x of [130,378]){
+  oval(x,313,32,34,milk);oval(x,313,26,27,skin);oval(x,315,14,16,red)
+ }
+ paint('M377 331 C410 345 384 391 361 345',null,gold,9);
+ paint('M134 274 Q157 186 332 242 Q405 269 351 355 C319 411 187 407 154 356 Q128 323 134 274Z',skin,milk,7);
+ paint('M143 297 Q127 351 225 377 Q302 398 355 342 Q320 419 185 381Z',rose);
+ oval(177,348,24,10,'#ed7950',.18);oval(325,348,24,10,'#ed7950',-.18);
+ paint('M219 366 Q249 382 278 360',null,ink,8);
+ // Mask and conspiring eyes
+ paint('M122 277 Q140 222 250 270 Q384 214 387 284 Q372 357 270 331 L247 326 Q130 372 122 277Z',ink);
+ for(const x of [198,300]){
+  oval(x,296,37,32,milk);oval(x-10,295,18,26,ink);oval(x-6,285,6,7,'white')
+ }
+ paint('M159 270 Q186 236 227 277 M273 276 Q304 240 337 264',null,ink,11);
+ oval(246,332,25,17,'#e18352');oval(244,326,22,14,skin);oval(239,321,11,5,milk);
+ // Rolled red watch cap
+ oval(284,166,19,10,milk);oval(283,168,16,8,red);
+ paint('M116 241 Q155 152 283 166 Q381 171 390 244Z',red,milk,7);
+ paint('M153 216 Q188 181 241 182 M186 211 Q222 188 249 187',null,rose,6);
+ paint('M107 247 Q105 218 123 217 Q270 181 386 215 Q403 216 397 257 Q401 267 385 264 Q251 237 122 269 Q102 273 107 247Z',wine,milk,7);
+ paint('M113 246 L118 224 Q269 189 387 221 L389 249 Q243 219 113 257Z',red);
+ for(let i=-6;i<=6;i++){
+  const x=251+i*21,y=213+i*i*.42;
+  paint('M'+x+' '+y+'l-4 18',null,rose,4)
+ }
+ paint('M57 455 Q266 447 452 458',null,gold,4);
+ letter('REWARD',519,303,72,gold);
+ for(const x of [74,438]){
+  c.save();c.translate(x,493);
+  paint('M0 -21 L5 -6 L21 -6 L8 4 L13 20 L0 10 L-14 20 L-9 4 L-21 -6 L-5 -6Z',gold);
+  c.restore()
+ }
+ c.restore();
+ // Broken strokes and grains of chalk
+ for(let i=0;i<17000;i++)box(548+rand()*436,36+rand()*496,1+rand()*2,1+rand()*3,'rgba(22,39,48,.21)');
+ c.save();c.translate(768,287);c.rotate(-.3);
+ for(let j=-150;j<151;j++)box(-124+rand()*35,1.36*j,145+rand()*100,.8,'rgba(31,53,64,.1)');
+ c.restore();
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex
+}
+function buildPosters(){
+ const sites=game.posters,n=sites.length,pose=new THREE.Object3D();
+ const box=new THREE.BoxGeometry(1.34,1.46,.092);
+ for(let i=0;i<box.attributes.uv.count;i++){
+  if(box.attributes.normal.getZ(i)<.9)box.attributes.uv.setXY(i,.01,.025)
+ }
+ const progress=new THREE.InstancedBufferAttribute(new Float32Array(n),1);
+ box.setAttribute('inked',progress);
+ const board=new THREE.MeshBasicMaterial({map:wantedAtlas()});
+ const slates=new THREE.InstancedMesh(box,board,n);
+ board.onBeforeCompile=shader=>{
+  shader.vertexShader='attribute float inked;varying float drawn;\n'+shader.vertexShader.replace('#include <project_vertex>','drawn=inked;\n#include <project_vertex>');
+  shader.fragmentShader='varying float drawn;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec2 atlasUV = vMapUv * vec2(.5,1.);
+   float line = 1.-vMapUv.y + .024*sin(7.*vMapUv.x+drawn*44.) + .009*sin(35.*vMapUv.x);
+   float mark = smoothstep(line-.012,line+.012,drawn*1.1-.05);
+   diffuseColor *= mix(texture2D(map,atlasUV),texture2D(map,atlasUV+vec2(.5,0.)),mark);
+  `)
+ };
+ sites.forEach((r,i)=>{
+  pose.position.set(r.x-.046*Math.sin(r.yaw),1.43,r.z-.046*Math.cos(r.yaw));
+  pose.rotation.y=r.yaw;pose.updateMatrix();slates.setMatrixAt(i,pose.matrix)
+ });
+ scene.add(slates);
+ const dust=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),
+  new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,1.24,.88)}),16*n);
+ dust.frustumCulled=false;scene.add(dust);
+ return function posterTick(){
+  let count=0,dirty=false;
+  for(let i=0;i<n;i++){
+   const r=sites[i],p=Math.fround(r.progress),previous=progress.getX(i);
+   if(previous===p)continue;
+   progress.setX(i,p);dirty=true;
+   if(p<=previous||p>=1)continue;
+   const s=Math.sin(r.yaw),c=Math.cos(r.yaw);
+   for(let j=0;j<16;j++){
+    const t=(p*13+j*.618)%1,age=Math.max(0,p-t*.072);
+    const x=.38*Math.sin(age*14*PI)+t*.15*Math.sin(j*17);
+    const z=.03+t*.16, y=1.94-1.09*age-.38*t*t+.06*Math.sin(j*37);
+    pose.position.set(r.x+c*x+s*z,y,r.z+c*z-s*x);
+    pose.rotation.set(j+t*3,j,5*t);
+    pose.scale.setScalar((1-t)*(.013+.004*(j%4)));
+    pose.updateMatrix();dust.setMatrixAt(count++,pose.matrix)
+   }
+  }
+  if(dirty)progress.needsUpdate=true;
+  dust.count=count;if(count)dust.instanceMatrix.needsUpdate=true
+ }
+}
+const posterTick=buildPosters();
 function buildWatchmen(){
  const T=THREE,M=T.Matrix4,V=T.Vector3,N=game.guards.length;
  const ink=0x141728,navy=0x223966,blue=0x355787,sky=0x5076a4,red=0xc74330,
@@ -3403,22 +3626,63 @@ function buildWatchmen(){
  orb(blush,0,-.041,.354,.092,.084,.107);
  orb(skin,0,-.012,.362,.084,.068,.099);
  orb(ink,0,-.188,.264,.05,.024,.027);
- // Domed helmet with a lacquered peak, ridged brass crest and star badge.
- spun(navy,0,[[.374,.141],[.383,.248],[.345,.393],[.256,.505],[.14,.554],[0,.561]],1,20);
- spun(blue,0,[[.38,.256],[.351,.395],[.268,.506],[.14,.565],[0,.574]],1,20);
- orb(ink,0,.152,.044,.42,.058,.448,.04,0,0,20);
- spun(ink,0,[[.392,.171],[.389,.273]],1,20);
- spun(gold,0,[[.395,.2],[.395,.226]],1,20);
- for(const s of [-1,1]){
-  orb(gold,s*.383,.217,.037,.026,.046,.048);
-  orb(brass,s*.246,.413,.023,.02,.217,.05,0,0,s*.882)
- }
- orb(gold,0,.313,.375,.104,.121,.023,-.18);
- orb(ink,0,.313,.393,.082,.097,.019,-.18);
- for(let j=0;j<4;j++)orb(honey,0,.316,.413,.024,.083,.011,-.18,0,j*Math.PI/4);
- spun(brass,0,[[.13,.554],[.109,.598],[.058,.611],[.041,.64]],1,12);
- orb(gold,0,.652,0,.074,.071,.074);
  const head=joint();
+ // Soft peaked cap on ordinary beats, with a folded crown and a short bill.
+ orb(blue,0,.259,-.018,.392,.137,.354,-.14,0,.09,18);
+ spun(navy,0,[[.354,.142],[.37,.177],[.36,.259],[.348,.282]],.965,20);
+ spun(sky,0,[[.36,.238],[.384,.277],[.373,.295]],.96,20);
+ spun(gold,0,[[.371,.17],[.371,.19]],.97,20);
+ orb(ink,0,.154,.268,.314,.037,.234,.106,0,0,16);
+ orb(brass,0,.229,.351,.071,.061,.023);
+ orb(gold,0,.236,.361,.056,.046,.017);
+ const cap=joint();
+ // Heavy tin helmets have a flared neck guard, brass cheek plates and
+ // a raised cockscomb. The red inlay is visible from either side.
+ const steel=new T.MeshStandardMaterial({vertexColors:true,metalness:.2,roughness:.36,emissive:0x100b16});
+ spun(0x26374d,0,[[0,.127],[.396,.126],[.418,.225],[.391,.346],[.311,.477],[.197,.56],[0,.591]],1,24);
+ spun(0x5f798e,0,[[.415,.24],[.398,.355],[.318,.487],[.204,.572],[.101,.596],[0,.605]],1,24);
+ spun(0x101e33,0,[[.419,.172],[.432,.202],[.425,.252],[.407,.303]],1,24);
+ spun(gold,0,[[.433,.197],[.433,.229]],1,24);
+ orb(ink,0,.155,-.008,.477,.047,.492,.014,0,0,24);
+ orb(brass,0,.146,.007,.487,.034,.507,.014,0,0,24);
+ orb(gold,0,.147,.009,.489,.02,.511,.014,0,0,24);
+ orb(ink,0,.13,.033,.479,.03,.504,.023,0,0,24);
+ for(let j=0;j<12;j++){
+  const u=j*Math.PI/6;
+  orb(honey,.422*Math.sin(u),.261,.422*Math.cos(u),.021,.021,.021)
+ }
+ for(const s of [-1,1]){
+  orb(0x243b52,s*.356,.024,-.017,.085,.181,.143,0,0,-s*.13);
+  orb(brass,s*.419,.024,-.012,.037,.138,.109,0,0,-s*.13);
+  orb(gold,s*.441,.057,-.003,.022,.071,.071);
+  orb(honey,s*.457,.071,.009,.01,.031,.03);
+  orb(0x233349,s*.26,.445,-.022,.023,.174,.059,0,0,s*.86);
+  orb(gold,s*.267,.452,-.019,.016,.177,.024,0,0,s*.86)
+ }
+ orb(brass,0,.347,.392,.139,.161,.037,-.28);
+ orb(gold,0,.349,.404,.129,.15,.033,-.28);
+ orb(0x192139,0,.35,.42,.099,.12,.028,-.28);
+ for(let j=0;j<4;j++)orb(honey,0,.351,.449,.023,.093,.014,-.28,0,j*Math.PI/4);
+ // The crest is extruded across the helmet, beveled and inlaid on both faces.
+ function fin(color,depth,scale){
+  const shape=new T.Shape();
+  shape.moveTo(-.421,.45);
+  shape.bezierCurveTo(-.29,.818,.34,.932,.359,.553);
+  shape.lineTo(.215,.464);
+  shape.quadraticCurveTo(-.061,.563,-.343,.355);
+  shape.closePath();
+  const g=new T.ExtrudeGeometry(shape,{depth,bevelSegments:2,bevelSize:.014,bevelThickness:.012,curveSegments:9});
+  g.translate(0,-.585,-depth*.5);
+  part(g,color,0,.585,0,scale,scale,1,0,-Math.PI/2)
+ }
+ fin(gold,.122,1);fin(0x983020,.133,.76);fin(red,.142,.61);
+ orb(gold,0,.601,.257,.111,.105,.082);
+ orb(honey,0,.633,.313,.056,.046,.036);
+ const armor=joint(1,steel);armor.castShadow=true;
+ // Chalk runs from the center of the glove to the brickwork.
+ part(new T.CylinderGeometry(.025,.037,.168,9),new T.Color(1.7,1.67,1.31),0,0,.121,1,1,1,Math.PI/2);
+ orb(white,0,0,.20,.027,.027,.011);
+ const chalk=joint(1,bright);
  // The sleeves and legs are built pointing down and stretched between joints.
  orb(navy,0,-.45,0,.141,.71,.143);
  spun(blue,0,[[.128,-.97],[.13,-.82],[.127,-.79]]);
@@ -3478,18 +3742,25 @@ function buildWatchmen(){
   mesh.setMatrixAt(i,loc)
  }
  return function animateWatchmen(t){
+  let caps=0,helmets=0,sticks=0;
   for(let i=0;i<N;i++){
    const g=game.guards[i],phase=g.step*3.48+i*1.52;
    const walk=Math.min(1,g.speed/1.1),run=Math.max(0,Math.min(1,(g.speed-1.6)/1.8));
    const swing=Math.sin(phase)*walk,pulse=Math.sin(2*phase)*walk;
    const calling=Math.min(1,Math.max(0,g.whistle*6),Math.max(0,(1-g.whistle)*9));
    const scan=g.beamYaw-g.yaw,look=Math.atan2(Math.sin(scan),Math.cos(scan));
-   const mid=.837+.038*pulse+.009*Math.sin(t*3+i)-.046*run;
+   const marking=g.mode==='chalk',level=marking?chalkLevel(g):1.4;
+   const dip=marking?Math.max(0,1.35-level):0,trace=marking?chalkSlide(g):.32;
+   const mid=.837+.038*pulse+.009*Math.sin(t*3+i)-.046*run-.23*dip;
    world.makeRotationY(g.yaw).setPosition(g.x,g.y,g.z);
    local.copy(world).invert();
    place(shadow,i,world,0,.027,0,-Math.PI/2);
-   torso.copy(place(body,i,world,0,mid,0,.149*run+.025*Math.sin(t*2+i),.085*swing,.042*swing));
-   face.copy(place(head,i,torso,0,.967,.031,-.084*run-.069*calling+.02*pulse,Math.max(-.84,Math.min(.84,look))*.76-.079*swing,-.029*swing));
+   torso.copy(place(body,i,world,marking?.11*(.32-trace):0,mid,0,
+    marking?.082+.18*dip:.149*run+.025*Math.sin(t*2+i),.085*swing,.042*swing));
+   face.copy(place(head,i,torso,0,.967,.031,
+    marking?.43*(1.56-level):-.084*run-.069*calling+.02*pulse,
+    marking?-.27-.29*(trace-.32):Math.max(-.84,Math.min(.84,look))*.76-.079*swing,-.029*swing));
+   if(g.helmet)armor.setMatrixAt(helmets++,face);else cap.setMatrixAt(caps++,face);
    // Keep the whistle pinned to his lips as his head turns.
    place(whistle,i,face,0,-.191,.278,.23-.33*calling);
    place(cage,i,null,g.lampX,g.lampY,g.lampZ,0,g.beamYaw,.047*swing);
@@ -3499,7 +3770,7 @@ function buildWatchmen(){
     const stride=(.302+.111*run)*beat;
     a.set(s*.167,mid+.019,0);
     c.set(s*.183,.161+lift*(.106+.119*run),stride);
-    b.set(s*.201,(a.y+c.y)*.5+.049*beat,.5*stride+.094+.108*lift);
+    b.set(s*.201,(a.y+c.y)*.5+.049*beat,.5*stride+.094+.108*lift+.23*dip);
     link(thigh,k,a,b);link(shin,k,b,c);
     place(shoe,k,world,c.x,c.y,c.z,-.29*lift*beat,s*.083);
     a.set(s*.338,.564,.015).applyMatrix4(torso).applyMatrix4(local);
@@ -3508,6 +3779,10 @@ function buildWatchmen(){
      const dx=g.lampX-g.x,dz=g.lampZ-g.z;
      c.set(Math.cos(g.yaw)*dx-Math.sin(g.yaw)*dz,g.lampY-g.y+.363,Math.sin(g.yaw)*dx+Math.cos(g.yaw)*dz);
      b.set(.569+.041*swing,mid+.416,.268-.046*beat)
+    }else if(marking){
+     c.set(-trace,level,.615);
+     b.set(-.65,mid+.318,.341);
+     place(chalk,sticks++,world,c.x,c.y,c.z)
     }else{
      c.set(-.486,mid+.063+.16*run+.14*beat*beat,.19-.391*beat);
      target.set(-.138,-.204,.408).applyMatrix4(face).applyMatrix4(local);
@@ -3526,15 +3801,250 @@ function buildWatchmen(){
     place(hand,k,world,c.x,c.y,c.z,.176,0,j?-.173:.235)
    }
   }
+  cap.count=caps;armor.count=helmets;chalk.count=sticks;
   for(let j=0;j<group.length;j++)group[j].instanceMatrix.needsUpdate=true
  }
 }
 
 
+// The night watch's roof lamps. Fixed ironwork, swiveling lanterns and
+// their incandescent glass share a single model of each kind.
+function buildBeacons(){
+ const T=THREE,lights=game.beacons.concat(game.quayLamps),n=lights.length,body=batch(),stand=batch(),glass=batch();
+ const gold=0xffbd56,copper=0xc36735,tin=0x202c48,edge=0x5c7794,red=0xc43e31;
+ const g=new T.Group();
+ stand.cyl(0,.14,0,.38,.28,.38,tin);
+ stand.cyl(0,.30,0,.31,.06,.31,gold);
+ stand.cyl(0,1.96,0,.126,3.35,.126,tin);
+ stand.cyl(0,1.82,0,.14,1.56,.14,red);
+ for(const y of [.48,.91,1.65,2.54,3.36,3.55]){
+  stand.cyl(0,y,0,.17,.13,.17,edge);
+  stand.cyl(0,y+.021,0,.178,.038,.178,gold)
+ }
+ stand.box(0,3.6,0,.93,.12,.19,tin);
+ for(const f of [-1,1]){
+  stand.beam(new T.Vector3(f*.33,.19,.015),new T.Vector3(0,1.16,0),.064,copper);
+  stand.box(f*.425,3.86,0,.1,.59,.19,copper);
+  stand.cyl(f*.45,4.14,0,.147,.13,.147,gold,0,0,PI/2);
+  stand.cyl(f*.525,4.14,0,.075,.045,.075,tin,0,0,PI/2)
+ }
+ body.orb(0,0,-.196,.342,.342,.27,tin);
+ body.cyl(0,0,.02,.37,.57,.37,tin,PI/2);
+ body.cyl(0,0,.145,.378,.21,.378,red,PI/2);
+ for(const z of [-.205,-.102,.254,.344]){
+  body.cyl(0,0,z,z>0?.416:.38,.054,z>0?.416:.38,z===.344?gold:copper,PI/2)
+ }
+ body.cyl(0,0,.316,.399,.066,.399,edge,PI/2);
+ body.cyl(0,0,.37,.369,.05,.369,tin,PI/2);
+ glass.cyl(0,0,.398,.333,.024,.333,new T.Color(4.5,2.79,1.25),PI/2);
+ glass.orb(0,0,.411,.262,.262,.079,new T.Color(6.7,5.1,2.45));
+ for(let k=0;k<8;k++){
+  const theta=k*PI/4;
+  body.orb(.385*Math.cos(theta),.385*Math.sin(theta),.38,.023,.023,.016,gold)
+ }
+ function copies(model){
+  const m=new T.InstancedMesh(model.geometry,model.material,n);
+  m.frustumCulled=false;scene.add(m);return m
+ }
+ const supports=copies(stand.finish(g)),casings=copies(body.finish(g)),lenses=copies(glass.finish(g,true,false));
+
+ // A single closed frustum per lamp. Its local Y runs from lens to pool.
+ // The pose flips Y toward the ground, reversing the triangle winding.
+ // Narrow the visible mist independently of the beam footprint and
+ // the stealth check. Use this same taper for the ray test and dust.
+ const lensRadius=.118,mistRadius=.62,spread=mistRadius-lensRadius;
+ const shape=new T.CylinderGeometry(mistRadius,lensRadius,1,48,1,false);
+ shape.translate(0,.5,0);
+ const fog=new T.ShaderMaterial({
+  transparent:true,blending:T.AdditiveBlending,side:T.BackSide,depthWrite:false,
+  uniforms:{clock:{value:0}},
+  vertexShader:`
+   varying vec3 entry,eye;
+   varying vec2 beam;
+   void main(){
+    vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);
+    gl_Position=projectionMatrix*p;
+    entry=position;
+    eye=(inverse(instanceMatrix)*vec4(cameraPosition,1.)).xyz;
+    beam=vec2(-p.z,instanceColor.r);
+   }`,
+  fragmentShader:`
+   uniform float clock;
+   const float lensRadius=${lensRadius.toFixed(4)}, spread=${spread.toFixed(4)};
+   varying vec3 entry,eye;
+   varying vec2 beam;
+   void main(){
+    // Clip the view ray against the far cap and the tapered wall.
+    // The chord through the mist makes a continuous soft edge.
+    vec3 ray=normalize(entry-eye);
+    float h=ray.y>0.?1.-entry.y:entry.y;
+    float len=min(3.,max(0.,h)/max(.00001,abs(ray.y)));
+    float r=lensRadius+spread*entry.y,dr=spread*ray.y;
+    vec2 endXZ=entry.xz+len*ray.xz;
+    float endR=r+dr*len;
+    if(dot(endXZ,endXZ)>endR*endR){
+     float a=dot(ray.xz,ray.xz)-dr*dr;
+     float b=dot(entry.xz,ray.xz)-dr*r;
+     float c=min(0.,dot(entry.xz,entry.xz)-r*r);
+     float root=sqrt(max(0.,b*b-a*c));
+     len=min(len,b>0.?-c/max(.000001,b+root):(root-b)/max(.000001,a));
+    }
+    vec3 mid=entry+ray*(.5*len);
+    float radius=lensRadius+spread*mid.y;
+    vec2 uv=mid.xz/radius;
+    float core=max(0.,1.-dot(uv,uv));
+    float haze=min(1.,.57*len/radius)*(.26+.74*core);
+    float streaks=1.+.045*sin(18.*uv.x+2.2*uv.y+clock*.63);
+    // Confine the strong glow to the lens, leaving distant signs readable.
+    float power=haze*streaks*(.024+.19*exp(-8.*mid.y)+.012*smoothstep(.74,.97,mid.y));
+    vec3 tint=mix(vec3(1.64,.664,.080),vec3(1.79,1.01,.285),core*core);
+    tint=mix(tint,vec3(2.,.18,.026),beam.y);
+    float fade=smoothstep(.35,2.4,beam.x)*(1.-smoothstep(28.,62.,beam.x));
+    gl_FragColor=vec4(tint,power*fade);
+   }`
+ });
+ const cones=new T.InstancedMesh(shape,fog,n);
+ cones.frustumCulled=false;cones.renderOrder=3;scene.add(cones);
+
+
+ // The light pools reuse the exact same instance poses as the shafts.
+ // On the quay the light picks up the cobbles and the dark mortar joints.
+ const footprint=new T.PlaneGeometry(2.44,2.44);
+ footprint.rotateX(-PI/2);footprint.translate(0,1,0);
+ const contact=new T.ShaderMaterial({
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+  uniforms:{stones:{value:quayStones}},
+  vertexShader:`
+   varying vec2 uvPool,paving;
+   varying vec3 info;
+   void main(){
+    vec4 hit=instanceMatrix*vec4(position,1.);
+    vec4 view=modelViewMatrix*hit;
+    uvPool=position.xz;
+    float center=hit.z<-29.?-74.:16.;
+    paving=vec2(hit.x,center-hit.z)*.125;
+    info=vec3(instanceColor.rg,-view.z);
+    gl_Position=projectionMatrix*view;
+   }`,
+  fragmentShader:`
+   uniform sampler2D stones;
+   varying vec2 uvPool,paving;
+   varying vec3 info;
+   void main(){
+    float r=length(uvPool);
+    float aa=clamp(fwidth(r),.005,.14);
+    // The quay gets a soft pool of light without an outline. Only the
+    // rooftop alarm area needs its precise perimeter marked in amber.
+    float face=texture2D(stones,paving).g;
+    float pool,warmth;
+    if(info.y>.5){
+     float d2=r*r;
+     float shoulder=1.-smoothstep(.68,1.20,r);
+     pool=1.08*exp(-2.10*d2)*shoulder;
+     warmth=exp(-3.1*d2);
+    }else{
+     float disc=1.-smoothstep(.914-aa,1.+aa,r);
+     float halo=1.-smoothstep(.92,1.11,r);
+     float rim=1.-smoothstep(.004,.024+aa,abs(r-.958));
+     pool=.18*halo+disc*(.42+.48*max(0.,1.-r*r))+.57*rim;
+     warmth=disc*max(0.,1.-r);
+    }
+    float textureGain=mix(.71,clamp(.24+14.*face,.27,1.45),info.y);
+    float fade=1.-smoothstep(28.,62.,info.z);
+    vec3 amber=mix(vec3(1.45,.378,.009),vec3(1.80,.657,.049),warmth);
+    gl_FragColor=vec4(mix(amber,vec3(2.,.16,.018),info.x),pool*textureGain*fade);
+   }`
+ });
+ const pools=new T.InstancedMesh(footprint,contact,n);
+ pools.frustumCulled=false;pools.renderOrder=2;
+ pools.instanceMatrix=cones.instanceMatrix;
+ cones.setColorAt(0,new T.Color(0,0,0));pools.instanceColor=cones.instanceColor;
+ scene.add(pools);
+
+
+ // A hot halo at each lens and flecks of dust suspended in the haze.
+ const dust=18,specks=new T.BufferGeometry(),total=n*(dust+1);
+ const pos=new T.BufferAttribute(new Float32Array(total*3),3).setUsage(T.DynamicDrawUsage);
+ const sparkle=new T.BufferAttribute(new Float32Array(total*2),2).setUsage(T.DynamicDrawUsage);
+ specks.setAttribute('position',pos);specks.setAttribute('shine',sparkle);
+ const sparks=new T.ShaderMaterial({
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+  uniforms:{pixels:{value:540}},
+  vertexShader:`
+   uniform float pixels;
+   attribute vec2 shine;
+   varying float light;
+   void main(){
+    vec4 p=modelViewMatrix*vec4(position,1.);
+    light=shine.y*smoothstep(.28,1.5,-p.z)*(1.-smoothstep(20.,46.,-p.z));
+    gl_PointSize=clamp(pixels*shine.x/max(.1,-p.z),1.,224.);
+    gl_Position=projectionMatrix*p;
+   }`,
+  fragmentShader:`
+   varying float light;
+   void main(){
+    float f=max(0.,1.-2.*length(gl_PointCoord-.5));
+    gl_FragColor=vec4(1.4,.74,.19,light*f*f*f);
+   }`
+ });
+ const dustCloud=new T.Points(specks,sparks);
+ dustCloud.frustumCulled=false;dustCloud.renderOrder=4;scene.add(dustCloud);
+ const pose=new T.Matrix4(),color=new T.Color(),up=new T.Vector3(0,1,0);
+ const view=new T.Frustum(),bounds=new T.Sphere();
+ const axis=new T.Vector3(),lamp=new T.Vector3(),target=new T.Vector3(),glint=new T.Vector3();
+ return function(t){
+  if(game.phase==='title')tickBeacons(t);
+  sweepQuay(t);
+  fog.uniforms.clock.value=t;sparks.uniforms.pixels.value=renderer.domElement.height;
+  // Cull each lamp and its whole shaft as one unit. Leave space for
+  // the lens halo and the outer edge of the light on the pavement.
+  camera.updateMatrixWorld();
+  view.setFromProjectionMatrix(pose.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  let count=0;
+  for(let index=0;index<n;index++){
+   const b=lights[index];
+   const warning=!b.street&&game.beamWarning===b.id?.73+.19*Math.cos(t*9):0;
+   const x=b.ax,y=b.ay,z=b.az,deck=b.street?.024:b.y+.026;
+   lamp.set(x,y,z);target.set(b.x,deck,b.z);
+   bounds.center.lerpVectors(lamp,target,.5);
+   bounds.radius=lamp.distanceTo(target)*.5+2.25;
+   if(!view.intersectsSphere(bounds))continue;
+   const i=count++;
+   axis.subVectors(target,lamp).normalize();
+   pose.makeRotationY(Math.atan2(axis.x,axis.z)).setPosition(x,shops[b.id].h,z);
+   supports.setMatrixAt(i,pose);
+   pose.lookAt(target,lamp,up).setPosition(lamp);
+   casings.setMatrixAt(i,pose);lenses.setMatrixAt(i,pose);
+   lamp.addScaledVector(axis,.45);
+   pose.set(b.c*b.rx,b.x-lamp.x,b.s*b.rz,lamp.x,0,deck-lamp.y,0,lamp.y,
+    -b.s*b.rx,b.z-lamp.z,b.c*b.rz,lamp.z,0,0,0,1);
+   cones.setMatrixAt(i,pose);cones.setColorAt(i,color.setRGB(warning,b.street?1:0,0));
+   const first=i*(dust+1);
+   glint.subVectors(camera.position,lamp).normalize();
+   pos.setXYZ(first,lamp.x+glint.x*.16,lamp.y+glint.y*.16,lamp.z+glint.z*.16);
+   sparkle.setXY(first,2.35,1.35);
+   for(let j=1;j<=dust;j++){
+    const a=2.4*j+t*.32+index,k=(j*.618+t*.146+index*.733)%1;
+    const r=(lensRadius+spread*k)*(.27+.5*((j*13)%17)/17);
+    const u=r*Math.cos(a),v=r*Math.sin(a);
+    glint.set(u,k,v).applyMatrix4(pose);
+    pos.setXYZ(first+j,glint.x,glint.y,glint.z);
+    sparkle.setXY(first+j,b.street?.085:.073,.56*Math.sin(k*PI))
+   }
+  }
+  supports.count=casings.count=lenses.count=cones.count=pools.count=count;
+  specks.setDrawRange(0,count*(dust+1));
+  supports.instanceMatrix.needsUpdate=casings.instanceMatrix.needsUpdate=lenses.instanceMatrix.needsUpdate=true;
+  cones.instanceMatrix.needsUpdate=cones.instanceColor.needsUpdate=true;
+  pos.needsUpdate=sparkle.needsUpdate=true
+ }
+}
+const beaconFrame=buildBeacons();
+
 // The glass lantern sweeps the same fan of rays used by the watchman's eyes.
 // A pool on the stones, thin nested layers of haze and dancing dust use two draws.
 function buildBeams(){
- const count=game.guards.length,fan=48,rows=14,layers=9,dust=23;
+ const count=game.guards.length,fan=48,rows=18,layers=15,dust=41;
  const stride=rows+1+2*layers,total=count*(fan+1)*stride;
  const geo=new THREE.BufferGeometry(),indices=[];
  function dynamic(g,name,size,n){
@@ -3549,40 +4059,61 @@ function buildBeams(){
   for(let k=0;k<layers;k++)quad(n+rows+1+k*2,n+rows+1+k*2+stride)
  }
  geo.setIndex(indices);
+ // Keep the patrol's sight rays, then let the illuminated dust and the
+ // stones soften independently inside that same sweep.
  const fog=new THREE.ShaderMaterial({
-  uniforms:{danger:{value:1}},
-  transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,depthWrite:false,side:THREE.DoubleSide,
+  uniforms:{danger:{value:1},stones:{value:quayStones},clock:{value:0}},
+  transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,
   vertexShader:`
-   attribute vec4 beam;varying vec4 vBeam;varying float depth;
+   attribute vec4 beam;
+   varying vec4 vBeam;
+   varying vec3 world;
+   varying float depth;
    void main(){
     vec4 p=modelViewMatrix*vec4(position,1.);
-    depth=-p.z;vBeam=beam;
+    depth=-p.z;vBeam=beam;world=position;
     gl_Position=projectionMatrix*p;
    }`,
   fragmentShader:`
-   uniform float danger;
-   varying vec4 vBeam;varying float depth;
+   uniform float danger,clock;
+   uniform sampler2D stones;
+   varying vec4 vBeam;
+   varying vec3 world;
+   varying float depth;
    void main(){
     float u=abs(vBeam.x),t=vBeam.y,w=vBeam.z,alarm=vBeam.w;
+    float side=1.-smoothstep(.20,1.,u);
     float power;
     if(w<0.){
-     float edge=min((1.-u)*max(.15,t)*.35,1.-t);
-     float rim=1.-smoothstep(.0,.009,abs(edge-.009));
-     float body=.20+.26*(1.-t)+.19*(1.-u*u);
-     power=(body*smoothstep(0.,.043,edge)+.41*rim)*smoothstep(0.,.125,t);
+     // The last stretch of each ray fades even when it hits a crate
+     // or the canal. Let the mortar stay dark between lit stones.
+     float reach=1.-smoothstep(.51,1.,t);
+     // Soften the pool where a wall or the canal cuts a patrol ray short.
+     // Longer rays already have distance falloff on the open street.
+     float along=-w-1.;
+     float contact=1.-smoothstep(.60,.997,along);
+     float floorZ=world.z< -29.?-74.:16.;
+     vec2 paving=vec2(world.x,floorZ-world.z)*.125;
+     float face=texture2D(stones,paving).g;
+     float onStreet=max(smoothstep(2.62,2.85,abs(world.x-24.*clamp(floor(world.x/24.+.5),-1.,1.))),smoothstep(4.97,5.04,abs(world.z+29.)));
+     float surface=mix(.81,clamp(.24+14.*face,.27,1.36),onStreet);
+     float falloff=smoothstep(.0,.21,t)*(.18+.43*exp(-2.15*t));
+     power=surface*side*reach*contact*falloff;
     }else{
-     float light=(1.-smoothstep(.58,1.,u))*(1.-smoothstep(.48,1.,t));
-     float rays=1.+.085*sin(17.*u+1.6)+.06*cos(29.*u-1.);
-     power=w*light*(.36+.83*exp(-4.4*t))*rays;
+     // Soft bands drift through the haze independently of the lamp.
+     float streak=sin(10.*vBeam.x+4.*t+.72*clock);
+     float grain=cos(17.*vBeam.x-7.*t-.56*clock);
+     float mist=(.31+.85*exp(-4.3*t))*(1.+.055*streak+.035*grain);
+     power=w*side*(1.-smoothstep(.35,1.,t))*mist;
     }
-    if(danger<1.){
-     power*=1.-.77*smoothstep(danger-.02,danger+.02,t);
-     if(w<0.)power+=.59*(1.-smoothstep(.0,.012,abs(t-danger)));
-    }
-    vec3 tint=mix(vec3(1.19,.36,.008),vec3(1.51,.21,.012),alarm);
+    // Crouching shortens the bright part of the fan. The falloff
+    // stays centered on the same limit used by watchSees.
+    if(danger<1.)power*=1.-.84*smoothstep(danger-.092,danger+.092,t);
+    float honey=side*(1.-smoothstep(.12,.87,t));
+    vec3 glow=mix(vec3(1.29,.365,.039),vec3(1.53,.692,.139),honey);
+    vec3 tint=mix(glow,vec3(1.78,.245,.031),alarm);
     float fade=smoothstep(.35,1.8,depth)*(1.-smoothstep(16.,40.,depth));
-    float intensity=power*fade;
-    gl_FragColor=vec4(tint*intensity,w<0.?min(.75,intensity*1.22):0.);
+    gl_FragColor=vec4(tint,power*fade);
    }`
  });
  fog.forceSinglePass=true;
@@ -3606,7 +4137,7 @@ function buildBeams(){
    varying float light;
    void main(){
     float r=2.*length(gl_PointCoord-.5);
-    float a=pow(max(0.,1.-r),3.);
+    float a=pow(max(0.,1.-r),2.65);
     gl_FragColor=vec4(1.,.45,.085,light*a);
    }`
  });
@@ -3616,6 +4147,7 @@ function buildBeams(){
  return function(time){
   cones.visible=motes.visible=game.phase==='playing';
   if(!cones.visible)return;
+  fog.uniforms.clock.value=time;
   fog.uniforms.danger.value=game.p.mode==='sneak'&&!game.guards.some(isChasing)?WATCH.hidden:1;
   sparkMat.uniforms.pixels.value=renderer.domElement.height;
   for(let i=0;i<count;i++){
@@ -3629,12 +4161,12 @@ function buildBeams(){
     for(let k=0;k<=rows;k++){
      const r=k/rows,d=dist*r,bx=x+dx*d,bz=z+dz*d;
      pos.setXYZ(v,bx,Math.max(0,nimGround(bx,bz))+.048,bz);
-     beam.setXYZW(v++,u,r*t,-1,alarm)
+     beam.setXYZW(v++,u,r*t,-1-r,alarm)
     }
     for(let k=0;k<layers;k++){
-     const h=(k+.5)/layers,w=.143*(1.-Math.abs(h-.5)*1.46);
+     const h=(k+.5)/layers,w=.065*Math.sin(PI*h)**1.35;
      pos.setXYZ(v,x,y,z);beam.setXYZW(v++,u,0,w,alarm);
-     pos.setXYZ(v,x+dx*dist,Math.max(.04,y+t*(h*1.94-1.72)),z+dz*dist);
+     pos.setXYZ(v,x+dx*dist,y+t*(h*3.1-3.18),z+dz*dist);
      beam.setXYZW(v++,u,t,w,alarm)
     }
    }
@@ -3647,11 +4179,13 @@ function buildBeams(){
    for(let k=1;k<=dust;k++){
     const phase=k*17.163+i*2.39,drift=time*.67+phase;
     const f=.5+.4*Math.sin(phase*1.31)+.052*Math.cos(drift);
-    const a=g.beamYaw+(2*f-1)*g.half,t=.14+.72*((phase*.271+time*.094)%1);
+    const a=g.beamYaw+(2*f-1)*g.half,t=.085+.81*((phase*.271+time*.046)%1);
     const d=t*g.range,pulse=.5+.5*Math.sin(drift*4.6);
-    const lit=d<ends[Math.round(f*fan)]-.08;
-    sparks.setXYZ(first+k,x+d*Math.sin(a),y+t*(.81*Math.sin(drift)-.97),z+d*Math.cos(a));
-    radius.setXY(first+k,.052+.021*pulse,lit?pulse*(.98-t)*1.58:0)
+    const hit=ends[Math.round(f*fan)]-d;
+    const edge=1-THREE.MathUtils.smoothstep(Math.abs(2*f-1),.24,1);
+    const lit=edge*THREE.MathUtils.smoothstep(hit,.03,.56)*Math.sin(PI*(t-.085)/.81);
+    sparks.setXYZ(first+k,x+d*Math.sin(a),Math.max(.085,y+t*(1.09*Math.sin(drift)-1.54)),z+d*Math.cos(a));
+    radius.setXY(first+k,.078+.037*pulse,lit*(.39+1.53*pulse)*(1.12-t))
    }
   }
   pos.needsUpdate=beam.needsUpdate=sparks.needsUpdate=radius.needsUpdate=true
@@ -3685,14 +4219,17 @@ function makeWhistle(ac){
  for(let i=samples.length-1;i>=delay;i--)samples[i]+=.122*samples[i-delay];
  return buffer
 }
-function watchEvent(kind,g){
- if(kind==='whistle'){
-  if(game.time-game.alarmAt>.85){
+function blowWhistle(){
    const ac=game.ac;
    if(ac&&game.whistleSound){
     const src=ac.createBufferSource();
     src.buffer=game.whistleSound;src.connect(ac.destination);src.start()
    }
+}
+function watchEvent(kind,g){
+ if(kind==='whistle'){
+  if(game.time-game.alarmAt>.85){
+   blowWhistle();
    game.alarmAt=game.time;game.shake=Math.max(.046,game.shake);
   }
   game.alarmTarget=g;game.alarmMode='chase';game.alarmUntil=0;
@@ -3772,7 +4309,9 @@ function alertHUD(dt){
   const r=Math.hypot(g.x-p.x,g.z-p.z);
   if(!nearest||g.mode==='chase'&&nearest.mode!=='chase'||g.mode===nearest.mode&&r<d){nearest=g;d=r}
  }
- const mode=game.watchGrace>0&&game.time<game.alarmUntil?'caught':nearest?nearest.mode:game.time<game.alarmUntil?game.alarmMode:'';
+ const mode=game.watchGrace>0&&game.time<game.alarmUntil?'caught':
+  game.time<game.signalUntil?'sighted':
+  game.beamWarning>=0&&game.time>=game.nextWhistle?'beam':nearest?nearest.mode:game.time<game.alarmUntil?game.alarmMode:'';
  game.alarmTarget=nearest;
  const alert=$('alarm'),glow=$('alarmGlow'),since=game.time-game.alarmAt;
  alert.hidden=!mode;glow.hidden=mode!=='chase'&&mode!=='caught';
@@ -3790,6 +4329,11 @@ function alertHUD(dt){
     note(148,.124,vol,'triangle',0,49);note(422,.06,vol*.34,'square',.017,196)
    }
   }
+ }else if(mode==='beam'){
+  title='Searchlight!';info='Step out of the beam';
+  alert.style.setProperty('--dwell',game.exposure)
+ }else if(mode==='sighted'){
+  title='Alarm raised!';info='Nearby watchmen are on alert'
  }else if(mode==='search'){
   title='Searching';info='Stay out of sight'
  }else if(mode==='caught'){
@@ -3851,6 +4395,14 @@ function rollMap(p,t){
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,300,300);c.save();c.translate(150,150);
  c.rotate(game.viewYaw);const sc=5.45;
  c.drawImage(paper,(-768/9-p.x)*sc,(-768/9-12-p.z)*sc,1536/9*sc,1536/9*sc);
+ if(p.y>3){
+  for(const b of game.beacons){
+   if(Math.abs(b.x-p.x)+Math.abs(b.z-p.z)>42)continue;
+   c.beginPath();c.ellipse((b.x-p.x)*sc,(b.z-p.z)*sc,b.rx*sc,b.rz*sc,-b.rot,0,TAU);
+   c.fillStyle=b.id===game.beamWarning?'#ff643aee':'#ffc04c9c';c.fill();
+   c.strokeStyle='#ffedab';c.lineWidth=1.5;c.stroke()
+  }
+ }
  // Show the actual light cast on the streets, stopping at solid corners.
  for(const g of game.guards){
   if(Math.abs(g.x-p.x)+Math.abs(g.z-p.z)>51)continue;
@@ -3892,62 +4444,9 @@ function rollMap(p,t){
 }
 
 
-// Intersect the lens-to-burglar sight line with each building in its own
-// rotated frame. A little clearance around the line covers shoulders and the
-// near plane. The cross-axis test excludes corners missed by the actual ray.
-function wallGap(u,v,du,dv,span,w,d,lo,hi){
- if(hi<=lo)return Infinity;
- const mid=(lo+hi)*.5,half=(hi-lo)*.5;
- return Math.max(
-  Math.abs(u+du*mid)-Math.abs(du)*half-w,
-  Math.abs(v+dv*mid)-Math.abs(dv)*half-d,
-  (Math.abs(u*dv-v*du)-w*Math.abs(dv)-d*Math.abs(du))/span
- )
-}
-function updateFades(p,dt){
- const fades=game.wallFade;
- if(game.phase!=='playing'){fades.fill(0);return}
- const eye=camera.position,dx=eye.x-p.x,dz=eye.z-p.z;
- const span=Math.max(.001,Math.hypot(dx,dz)),cut=game.time-game.caughtAt<.03;
- const feet=p.y+p.stair+.14,head=p.y+p.stair+(p.mode==='sneak'?1.5:2.02);
- const rise=Math.max(.001,eye.y-.1-feet),topRise=Math.max(.001,eye.y+.1-head);
- for(let i=0;i<wallSites.length;i++){
-  const a=wallSites[i],x=p.x-a.x,z=p.z-a.z;
-  let amount=0;
-  if(feet<a.h+.04&&Math.abs(x)<a.w*.5+span+4&&Math.abs(z)<a.d*.5+span+4){
-   const c=Math.cos(a.rot),s=Math.sin(a.rot),w=a.w*.5,d=a.d*.5;
-   const u=x*c-z*s,v=x*s+z*c,du=dx*c-dz*s,dv=dx*s+dz*c;
-   // An actor facing a facade or climbing its drainpipe has a wall
-   // behind the actor, not between the actor and the lens.
-   const outward=(Math.abs(u)>w&&u*du>0)||(Math.abs(v)>d&&v*dv>0);
-   if(!outward){
-    const lower=a.over?3.5:a.h;
-    let gap=wallGap(u,v-.09,du,dv,span,w+.12,d+.19,.02,Math.min(1,(lower-feet)/rise));
-    if(a.over){
-     // Awnings, lamps and upper stories extend past the shop footprint.
-     gap=Math.min(gap,wallGap(u,v-d-.42,du,dv,span,w,.44,
-      Math.max(.02,(1.89-head)/topRise),Math.min(1,(2.75-feet)/rise)));
-     gap=Math.min(gap,wallGap(u,v-a.over*.5,du,dv,span,w+a.flare+.08,d+a.over*.5+.12,
-      Math.max(.02,(3.12-head)/topRise),Math.min(1,(a.h+.04-feet)/rise)))
-    }
-    // Once a shoulder is near the edge, finish the dissolve even
-    // if the player stops there. A small dead band prevents flicker.
-    if(gap<.36||(fades[i]>0&&gap<.49)){
-     amount=gap<=.14?1:Math.min(1,fades[i]+dt*12)
-    }
-   }
-  }
-  // Fade by proximity on approach. Restore over a short interval after
-  // clearing a corner, except when the view cuts directly to a barrel.
-  fades[i]=cut?amount:Math.max(amount,fades[i]-dt*7)
- }
-}
-
 // Camera boom and framing
 const aim=new THREE.Vector3(),screenPos=new THREE.Vector3(),dest=new THREE.Vector3();
 function setLens(f){if(f!==camera.fov){camera.fov=f;camera.updateProjectionMatrix()}}
-// Only tall foreground crates need extra height. Shops fade independently,
- // so neither their walls nor their upper floors can shorten the follow arm.
 function stackLift(p,x,z){
  const dx=x-p.x,dz=z-p.z,len=Math.max(.01,Math.hypot(dx,dz));
  const smooth=THREE.MathUtils.smoothstep;
@@ -4017,6 +4516,84 @@ function laneAt(p,pad){
  }
  return null
 }
+// The camera travels on the street side of solid walls. Each test is in
+// the building's rotated frame, in horizontal meters along the camera arm.
+function lensBox(u,v,du,dv,w,back,front,y,slope,bottom,top,limit){
+ const x1=(-w-u)/du,x2=(w-u)/du,z1=(-back-v)/dv,z2=(front-v)/dv;
+ const a=(bottom-y)/slope,b=(top-y)/slope;
+ const entry=Math.max(0,Math.min(x1,x2),Math.min(z1,z2),Math.min(a,b));
+ if(entry>=Math.min(limit,Math.max(x1,x2),Math.max(z1,z2),Math.max(a,b)))return limit;
+ // A tight mantle can begin inside the trim margin. Let the lens travel
+ // out toward the open street instead of pinning it to the handhold.
+ if(entry<.001&&((Math.abs(u)>w-.32&&u*du>0)||
+    (v>front-.52&&dv>0)||(v< -back+.32&&dv<0)||(y>top-.25&&slope>0)))return limit;
+ return entry
+}
+function lensReach(p,angle,len,eye,pad=0){
+ const dx=Math.sin(angle),dz=Math.cos(angle),y=p.y+p.stair+1.15;
+ const slope=(eye-y)/len||1e-8;
+ let reach=len;
+ for(let i=0;i<wallSites.length;i++){
+  const h=wallSites[i],x=p.x-h.x,z=p.z-h.z;
+  if(Math.min(y,eye)>h.h+.16||Math.abs(x)>len+10||Math.abs(z)>len+10)continue;
+  const c=Math.cos(h.rot),s=Math.sin(h.rot),u=c*x-s*z,v=s*x+c*z;
+  const du=c*dx-s*dz||1e-8,dv=s*dx+c*dz||1e-8,w=h.w*.5,d=h.d*.5;
+  reach=lensBox(u,v,du,dv,w+.19+pad,d+.2,d+.32,y,slope,-2,h.over?3.53:h.h+.16,reach);
+  if(!h.over)continue;
+  // Upper floors project past the street walls. Leave room below the
+  // canopy for a low over-the-shoulder view when the player backs up.
+  reach=lensBox(u,v,du,dv,w+h.flare+.22+pad,d+.22,d+h.over+.2,y,slope,3.18,h.h+.16,reach);
+  if(v<d||dv<0)reach=lensBox(u,v,du,dv,w+.21+pad,-d+.03,d+1.02,y,slope,2.01,2.92,reach)
+ }
+ return reach
+}
+// Follow the normal arm straight in toward the player. A padded probe starts
+// the move before the camera reaches a corner. The last test uses the real
+// arm and stops it on the street side, even on a slow frame.
+function fitCamera(p,dt,snap){
+ const smooth=THREE.MathUtils.smoothstep;
+ const dx=dest.x-p.x,dz=dest.z-p.z,full=Math.max(.01,Math.hypot(dx,dz));
+ const yaw=Math.atan2(dx,dz),floor=p.y+p.stair,low=floor+1.53;
+ const follow=game.boom;
+ if(snap){follow.length=full;follow.blend=0;follow.active=false}
+ follow.shiftX=follow.shiftZ=0;
+ const limit=lensReach(p,yaw,full,dest.y,.48);
+ if(limit===full&&(!follow.active||follow.length>=full-.015&&follow.blend<=0)){
+  follow.length=full;follow.active=false;return 0
+ }
+ follow.active=true;
+ const cap=limit<full?Math.max(.04,limit-.14):full;
+ const speed=cap<follow.length?19:5.8;
+ follow.length=snap?cap:follow.length+(cap-follow.length)*(1-Math.exp(-dt*speed));
+ let r=Math.min(full,follow.length);
+ const target=limit<full?1-smooth(cap,cfg.nearArm,5.25):0;
+ follow.blend=snap?target:follow.blend+Math.max(-dt*3.4,Math.min(dt*5,target-follow.blend));
+ let weight=Math.max(follow.blend,1-smooth(r,cfg.nearArm,4.35));
+ if(limit===full&&r>=full-.015)weight=follow.blend;
+ let high=dest.y+(low-dest.y)*weight;
+ let safe=lensReach(p,yaw,r,high);
+ if(safe<r){
+  const k=safe/r;
+  high=floor+1.15+(high-floor-1.15)*k;
+  r=Math.max(.012,safe);follow.length=r
+ }
+ const s=Math.sin(yaw),c=Math.cos(yaw);
+ const focus=floor+(p.mode==='sneak'?.82:1.12);
+ // The street lens can move right up to the actor. Keep a separate,
+ // bounded projection distance for the model, its straps and carried loot.
+ // Walking, collision, lighting, and the actual shadow stay in world space.
+ const extra=cfg.nearArm*Math.pow(Math.max(0,1-r/4.35),1.46);
+ follow.shiftX=-s*extra;follow.shiftZ=-c*extra;
+ if(extra>0)hero.clearView.value=true;
+ const pitch=(high-focus)/(r+extra);
+ const reach=Math.max(r,1);
+ aim.set(aim.x+(p.x+s*(r-reach)-aim.x)*weight,
+  aim.y+(high-pitch*reach-aim.y)*weight,aim.z+(p.z+c*(r-reach)-aim.z)*weight);
+ dest.set(p.x+s*r,high,p.z+c*r);
+ return weight*5
+}
+
+
 function follow(dt){
  const p=game.p,previousView=game.viewYaw;
  const climb=p.mode==='pipe'||p.mode==='hang'||p.mode==='mantle';
@@ -4144,11 +4721,14 @@ function follow(dt){
  const visit=(1-smooth(Math.hypot(p.x-counter[0],p.z-counter[2]),3,6.6))*
    (1-smooth(p.y,.1,2.1))*smooth(Math.cos(game.yaw),.4,.94)*smooth(p.z,fence.z-.1,fence.z+1.25);
  if(visit>0){
-  const ease=(a,b)=>a+(b-a)*visit;
+  // Frame the wagon only when the normal camera has room to turn.
+  const pan=visit*smooth(lensReach(p,game.viewYaw,3,dest.y),.55,2.65);
+  const ease=(a,b)=>a+(b-a)*pan;
   dest.set(ease(dest.x,-2.62),ease(dest.y,2.52),ease(dest.z,-16.29));
   aim.set(ease(aim.x,.58*fence.x+.42*p.x),ease(aim.y,1.51),ease(aim.z,Math.max(-21.05,.56*fence.z+.44*p.z)))
  }
- camera.position.copy(dest);camera.lookAt(aim);setLens(Math.round((cfg.fov+5*quay+8*chase)*10)/10)
+ const widen=fitCamera(p,dt,snap);
+ camera.position.copy(dest);camera.lookAt(aim);setLens(Math.round((cfg.fov+5*quay+8*chase+widen)*10)/10)
 }
 function message(str){
  if(game.hint===str)return;game.hint=str;$('hint').innerHTML=str;$('hint').hidden=!str
@@ -4379,7 +4959,7 @@ function takeLoot(i){
 function update(dt){
  game.t+=dt;music(dt);game.shake*=Math.exp(-14*dt);
  if(game.phase!=='playing')return;
- game.time+=dt;movePlayer(dt);tickPatrol(dt);
+ game.time+=dt;tickBeacons(game.time);movePlayer(dt);tickPatrol(dt);
  if(game.p.inBarrel)game.grabLoot=false;
  if(game.grabLoot){
   game.grabLoot=false;
@@ -4398,15 +4978,15 @@ function animate(now){
  bath.visible=game.delivered>=cfg.quota;hero.root.visible=game.phase!=='won';hero.root.position.set(p.x,p.y+p.stair,p.z);hero.root.rotation.y=p.yaw;
  for(let i=0;i<barrelLids.length;i++)barrelLids[i].visible=!(p.inBarrel&&game.checkpoint===i+1&&p.exitTime<WATCH.hopTime*.4);
  hero.pose(game.t,Math.hypot(p.vx,p.vz),p.mode,p.vy,p.side);
- follow(dt);updateFades(p,dt);
- ghostWalls.visible=false;
- for(let i=0;i<game.wallFade.length;i++)if(game.wallFade[i]>0){ghostWalls.visible=true;hero.clearView.value=true;break}
+ follow(dt);
+ hero.framing.value.set(game.boom.shiftX,0,game.boom.shiftZ);
+ beaconFrame(game.phase==='title'?game.t:game.time);
  dome.position.copy(camera.position);dome.rotation.x=game.phase==='playing'?-.089:0;
- tradeFrame();watchmenTick(game.time);beamTick(game.time);signalTick();
+ tradeFrame();posterTick();watchmenTick(game.time);beamTick(game.time);signalTick();
  if(game.phase==='playing')interfaceFrame(dt);
  const ground=nimGround(p.x,p.z);
  shade.visible=hero.root.visible&&ground>=0;
- shade.position.set(p.x,nimFooting(p)+.024,p.z);
+ shade.position.set(p.x+game.boom.shiftX,nimFooting(p)+.024,p.z+game.boom.shiftZ);
  shade.rotation.x=-PI/2-Math.atan(ground>0?bridgeSlope(p.z):0);
  sun.position.set(p.x-8,p.y+14,p.z+10);sun.target.position.set(p.x,p.y,p.z);
  fill.intensity=p.inBarrel?15:12-9*hideoutShade(p);
@@ -4428,6 +5008,11 @@ function animate(now){
  }
  requestAnimationFrame(animate)
 }
+// Prepare the carried loot materials with the same lighting and color
+// space as the compositor before the first rooftop pickup.
+renderer.setRenderTarget(composer.readBuffer);
+renderer.compile(hero.root,camera,scene);
+renderer.setRenderTarget(null);
 game.p=newPlayer(0,cfg.startZ);progress();requestAnimationFrame(animate);
 
 
