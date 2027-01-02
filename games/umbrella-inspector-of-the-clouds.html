@@ -126,6 +126,60 @@ kbd{font:800 .81em "Trebuchet MS",Arial,sans-serif;display:inline-block;backgrou
  #wardrobeStrip article strong{font-size:1.29em}
  #wardrobeStrip article small{font-size:.92em}
 }
+/* Thunderhead, shield and action prompt */
+#hud.inStorm :is(#weather,#route,#warning,#notice,#wardrobeTag){display:none}
+#chiefBar,#counter{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(165deg,#343562,#171e3c 76%);color:#fff4d3;box-shadow:0 .2em 0 #141930,0 .34em .8em #16152a57;border:.15em solid #ffc66a}
+#chiefBar{top:3%;width:26em;padding:.57em 1.02em .72em 4.12em;border-radius:1em;font-size:min(1em,1.66vw)}
+#chiefBar svg{width:4.7em;height:4.7em;position:absolute;top:50%;left:-.87em;transform:translateY(-49%);filter:drop-shadow(0 .15em 0 #161624)}
+#chiefBar div{display:flex;align-items:center;justify-content:space-between;gap:.45em}
+#chiefBar strong{font:900 1.33em/1.26 Georgia,serif;letter-spacing:-.03em}
+#chiefBar b{font-size:.92em;color:#ffdd85}
+#chiefBar section{display:flex;margin-top:.38em;gap:.22em;background:#14112b;padding:.19em;border-radius:.5em;box-shadow:0 .05em 0 #7776a0}
+#chiefBar i{height:.64em;flex:1;background:linear-gradient(#ffab7b 0 16%,#ff5757 17% 70%,#db3561 71%);border-radius:.23em;transition:opacity .2s,filter .2s}
+#chiefBar i.off{opacity:.17;filter:grayscale(1)}
+#chiefBar.struck{border-color:white;box-shadow:0 0 1.5em #ff815e}
+#counter{display:flex;align-items:center;gap:.83em;bottom:3.6%;padding:.6em 1.32em .6em .68em;border-radius:2.8em;font-size:min(1em,2.52vh,2.8vw);white-space:nowrap;min-width:19em}
+#counter b{font:900 1.35em/1.18 Georgia,serif;letter-spacing:-.022em}
+#counter small{display:block;color:#ffdb8a;font-size:.925em;font-weight:800;margin-top:.19em}
+#counter kbd,#counter svg{width:2.19em;height:2.19em;font-size:1.42em}
+#counter kbd{display:grid;place-items:center;background:#ffca56;border:.115em solid #fff3bb;box-shadow:0 .13em 0 #9d531d;border-radius:.54em;color:#251f45;margin-bottom:.09em}
+#counter section{flex:1}
+#counter.catch{background:linear-gradient(165deg,#563574,#241540);border-color:#ffde7d}
+#counter.throw{background:linear-gradient(165deg,#15665c,#123843);border-color:#91f5d3}
+#counter.catch kbd,#counter.throw kbd{animation:charged .52s ease-in-out infinite alternate}
+#catchTime{margin-top:.34em;height:.31em;background:#120d29;border-radius:1em;overflow:hidden}
+#catchTime i{display:block;height:100%;background:#ffcb5c;transform-origin:left center}
+@keyframes charged{to{box-shadow:0 .13em 0 #a56219,0 0 .72em #ffe767ad}}
+#hud.calm #complete{border:.18em solid #17414a;padding:1.1em 2em;line-height:1.8}
+#hud.calm #complete strong{font-size:1.55em;margin-bottom:.13em}
+#hud.calm #complete span{display:block;font-weight:bold;margin-bottom:.36em}
+@media(max-aspect-ratio:4/3){
+ #chiefBar{font-size:min(.92em,2.1vw)}
+ #hud.inStorm #pay{display:none}
+ #hud.inStorm #book{font-size:min(.92em,1.65vw)}
+}
+@media(max-aspect-ratio:1/1){
+ #chiefBar{top:15%;font-size:3vw}
+ #hud.inStorm #book{font-size:3vw}
+ #counter{font-size:3.2vw}
+}
+@media(min-aspect-ratio:4/3){
+ #counter{right:2.4%;left:auto;transform:none;font-size:min(1em,2.52vh,1.56vw)}
+ #chiefBar{top:2.1%;padding-top:.42em;padding-bottom:.53em}
+}
+/* A brass-edged sign over the striker, using the same marker as the wardrobe. */
+#bellTag{background:linear-gradient(145deg,#2c365c,#17203e);padding:.43em .91em .43em .55em;border-radius:1em;gap:.67em;font-size:min(.97em,2.4vh,2.18vw)}
+#bellTag b{display:block;font:900 1.26em/1.1 Georgia,serif;letter-spacing:-.03em}
+#bellTag small{display:block;font-weight:800;font-size:.95em;color:#ffda8b;line-height:1.28;margin-top:.11em}
+#bellTag kbd{font-weight:900;font-size:1.21em;padding:.47em .57em;background:#ffc657;color:#232944;border:.09em solid #ffeaae;box-shadow:0 .12em #ae6228}
+#bellTag:not(.ready){padding:.43em .88em;font-size:.9em}
+#bellTag:not(.ready) :is(kbd,small){display:none}
+#bellTag:not(.ready) b{font:800 1.06em "Trebuchet MS",Arial,sans-serif}
+#hud.bellReady #release{display:none}
+#windStored{display:none;color:#ffda8b}
+#hud.bellReady #release:not([hidden])+#windStored{display:block}
+#hud.inStorm #bellTag,#hud.fitting #bellTag{display:none}
+@media(max-aspect-ratio:1/1){#bellTag{font-size:3.1vw}}
 </style></head>
 <body><main id="view"></main>
 <div id="ui">
@@ -207,6 +261,7 @@ kbd{font:800 .81em "Trebuchet MS",Arial,sans-serif;display:inline-block;backgrou
  </svg>
  <div><strong id="weatherName"></strong>
  <div id="release"><kbd>E</kbd> <span id="action">Release</span></div>
+ <div id="windStored">Collected</div>
  <div id="repair" hidden><kbd>E</kbd> Repair</div>
  <div id="empty">Find weather</div>
  <div id="spent">Released</div></div>
@@ -255,6 +310,7 @@ kbd{font:800 .81em "Trebuchet MS",Arial,sans-serif;display:inline-block;backgrou
   <ellipse cx="38" cy="30" rx="3.3" ry="4.3" fill="#222b38"/><circle cx="39" cy="28.5" r="1.3" fill="#fff"/><ellipse cx="31" cy="36" rx="4" ry="2.3" fill="#ffa289"/>
  </symbol>
 </svg>
+<div id="bellTag" class="placard" hidden><kbd>E</kbd><div><b>Storm Bell</b><small>Summon the Chief</small></div></div>
 <div id="wardrobeTag" class="placard" hidden><svg><use href="#hanger"/></svg>Wardrobe</div>
 <div id="wardrobeStrip" hidden>
  <header><svg><use href="#hanger"/></svg><b>Wardrobe</b><i></i><kbd>E</kbd> Switch character</header>
@@ -275,8 +331,29 @@ kbd{font:800 .81em "Trebuchet MS",Arial,sans-serif;display:inline-block;backgrou
  <path d="M23 27q-2 3 2 5" stroke="#fff7d5" stroke-width="2" fill="none" stroke-linecap="round"/>
 </svg>
 
-<div><strong id="place">Breezy Meadow</strong><div>Fix all machines &nbsp;<span id="score">0 / 6</span></div></div></div>
-<div id="complete" class="paper" hidden><strong>All six machines repaired!</strong><kbd>Enter</kbd> Play again</div>
+<div><strong id="place">Breezy Meadow</strong><div><span id="objective">Fix boilers</span> &nbsp;<span id="score">0 / 3</span></div></div></div>
+<div id="chiefBar" hidden>
+ <svg viewBox="0 0 80 80" aria-hidden="true">
+  <g stroke-linejoin="round" stroke="#181935" stroke-width="3">
+   <path d="M40 3Q56 14 74 13V36Q74 57 40 77Q6 57 6 36V13Q25 14 40 3Z" fill="#ffb947"/>
+   <path d="M40 11Q53 19 67 19V37Q67 54 40 68Q13 54 13 37V19Q26 19 40 11Z" fill="#37325f"/>
+   <path d="M25 47C11 45 14 29 26 30Q29 19 40 22Q51 19 54 30C66 29 69 45 55 47Z" fill="#8988bb"/>
+   <path fill="#ffe071" stroke-width="2.1" d="M38 31 26 47H37L32 62 55 40H45L51 31Z"/>
+  </g>
+ </svg>
+ <div><strong>Chief Cloud Officer</strong><b id="chiefLife">3 / 3</b></div>
+ <section role="meter" aria-label="Chief's health" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3"><i></i><i></i><i></i></section>
+</div>
+<div id="counter" hidden>
+ <svg viewBox="0 0 48 48" aria-hidden="true">
+  <circle cx="24" cy="24" r="22" fill="#594489" stroke="#aaa1e4" stroke-width="2"/>
+  <path d="M25 7 11 28H22L18 41 37 19H26L32 7Z" stroke="#fff4b1" stroke-width="1.7" fill="#ffc354" stroke-linejoin="round"/>
+ </svg>
+ <kbd hidden>E</kbd>
+ <section aria-live="polite"><b></b><small></small><div id="catchTime" hidden><i></i></div></section>
+</div>
+<div id="complete" class="paper" hidden><strong>Chief Cloud Officer defeated!</strong><span>The skies are clear again.</span><kbd>Enter</kbd> Play again</div>
+
 <div id="notice" class="dark" style="opacity:0"></div>
 </div>
 </div>
@@ -291,6 +368,9 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 
 // Movement, lift and chase camera tuning
+// The last repair opens a separate encounter. Three returns break the storm.
+const DUEL={life:3,arrival:1.55,windup:1.12,flight:2.65,faster:.28,lock:.65,
+ radius:2.32,throwTime:.76,stun:1.15,rest:1.34,clear:2.24,range:10.15,height:6.45};
 const CFG={step:1/120,stepUp:.38,bodyRadius:.24,pace:1.13,turnRate:19,run:5.7,fly:6.7,boost:3.1,riseTime:1.41,gravity:18,jump:7.6,sink:1.4,approach:9,settle:1.75,catch:0.22,spawnZ:3,
  hardSpeed:8.15,softTime:.78,rollTime:1.0,rollDistance:2.68,rollEnd:.70,foldStart:.32,foldEnd:.78,
  ledgeMargin:1.55,catchDepth:2.4,glideDepth:2.9,toss:2.45,rescueTime:1.65};
@@ -301,6 +381,7 @@ const CREW=[
  {name:'Boss',fly:CFG.fly,sink:1.62,recoil:.54},
  {name:'Goose',fly:7.6,sink:1.05,recoil:1}
 ];
+const BELL={x:3.55,y:3,z:2.57,angle:-.66,reach:3.76};
 const CABINET={x:-4.65,y:3,z:1.88,angle:.8,reach:3.34};
 // Positive angles look down. The upper stop keeps the near rim above the cap.
 const VIEW={walk:6.42,flight:7.18,walkTarget:2.08,airTarget:2.14,
@@ -309,7 +390,7 @@ const VIEW={walk:6.42,flight:7.18,walkTarget:2.08,airTarget:2.14,
 // Weather IDs follow the island list. Zero is the dry canvas.
 const islandWeather=[4,1,3,2,1,4,2];
 const WEATHER={duration:1.8,rim:1.38,height:11,spread:.955,pitch:[0,521,327,698,393]};
-const REPAIR={across:[0,-2.94,2.88,-2.9,2.94,2.9,2.92],depth:-.42,
+const REPAIR={goal:3,across:[0,-2.94,2.88,-2.9,2.94,2.9,2.92],depth:-.42,
  needs:[0,4,1,3,2,1,4],payout:12,range:13.6,near:6.25,width:3.26,signRange:42};
 // Includes the handwheel, chimney rim and the full sweep of the cups.
 const BOILER={radius:1.46,top:3.19,pad:.46,shoulder:1.48,angle:1.12,rise:9,settle:6.5,foldAt:2.84,dial:1.14};
@@ -349,7 +430,9 @@ function advanceSun(g,time){
  paintSky(solarDirection,a[5],b[5],blend);
  updateDaylight(g,solarDirection,a[5],b[5],blend);
 }
-const game={actor:0,fitting:false,fitView:0,sunrise:null,daySeconds:0,bearing:0,elevation:0,phase:'title',
+const game={chief:{fromBell:false,bellTurn:0,stage:'idle',live:false,age:0,time:0,round:0,hp:DUEL.life,
+ x:0,y:0,z:0,blend:0,flash:0,mode:0,ox:0,oy:0,oz:0,side:1,size:0,
+ fromX:0,fromY:0,fromZ:0,tx:0,ty:0,tz:0,duration:0,queued:false},actor:0,fitting:false,fitView:0,sunrise:null,daySeconds:0,bearing:0,elevation:0,phase:'title',
  hazards:[],stormTime:0,hearts:3,lastFixed:0,hurt:0,push:0,pushX:0,pushZ:0,returning:0,fadeIn:0,nearPatrol:false,warning:0,watchDelay:0,hunter:-1,
  charge:0,request:0,source:-1,castSource:-1,local:-1,level:1,coins:0,soak:0,displayOpen:0,cast:0,castAge:0,castX:0,castY:0,castZ:0,castYaw:0,
  jet:-1,climb:0,peak:0,entryY:0,t:0,acc:0,keys:new Set(),press:false,x:0,y:3,z:3,vx:0,vy:0,vz:0,yaw:0,lean:0,step:0,ground:true,glide:false,open:1,land:0,impact:0,progress:0,strength:0,grace:0,saveX:0,saveY:3,saveZ:3,checkpoint:0,count:0,
@@ -2530,6 +2613,295 @@ function buildWardrobe(scene,x,y,z,angle){
  };
 }
 
+// The storm bell hangs from a horizontal pin. Its clapper and red pull
+// travel independently so the strike carries on as the thunder rolls in.
+function buildBell(scene,x,y,z,angle){
+ const T=THREE,{PI,sin,cos,exp}=Math,root=new T.Group();
+ root.name='Meadow storm bell';root.position.set(x,y,z);root.rotation.y=angle;scene.add(root);
+ const wood=0xb65a28,oak=0xd88842,walnut=0x6c351d,edge=0xffbc69;
+ const teal=0x157882,navy=0x123c4b,light=0x58b8ad,brass=0xf49b23,gold=0xffc33e,shine=0xffea9e;
+ const painted=new T.MeshStandardMaterial({vertexColors:true,roughness:.71});
+ const cast=new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.27,emissive:0xff9d13});
+ sceneryLens(painted);sceneryLens(cast);
+ const pieces=[];
+ function add(geo,c,X=0,Y=0,Z=0,rz=0,rx=0,lathed=false){
+  if(geo.index)geo=geo.toNonIndexed();
+  geo.deleteAttribute('uv');
+  geo.rotateX(rx);geo.rotateZ(rz);geo.translate(X,Y,Z);
+  const p=geo.attributes.position,n=geo.attributes.normal,rgb=new Float32Array(p.count*3),tone=new T.Color(c);
+  for(let i=0;i<p.count;i++){
+   const h=p.getY(i),u=p.getX(i),v=p.getZ(i);
+   let k=1+.06*n.getY(i)+.046*sin(h*22+5*sin(7*u)+v*9);
+   if(lathed){
+    // Wide, brushed bands of light along the spun bronze, with a dark hollow.
+    const facing=u*n.getX(i)+v*n.getZ(i);
+    const a=Math.atan2(u,v);
+    k=facing<0?.29:.84+.54*exp(-19*(a+.53)**2)+.32*exp(-38*(a-.91)**2)+.018*sin(h*118);
+   }
+   rgb[i*3]=k*tone.r;rgb[i*3+1]=k*tone.g;rgb[i*3+2]=k*tone.b;
+  }
+  geo.setAttribute('color',new T.BufferAttribute(rgb,3));pieces.push(geo);
+ }
+ function finish(parent,name,material=painted){
+  const mesh=islandProp(new T.Mesh(mergeGeometries(pieces),material),name);
+  for(const geo of pieces)geo.dispose();pieces.length=0;parent.add(mesh);return mesh;
+ }
+ const bar=(c,u,h,v,w,H,d,r=.02,a=0)=>add(new RoundedBoxGeometry(w,H,d,1,r),c,u,h,v,a);
+ const oval=(c,u,h,v,w,H,d)=>add(new T.SphereGeometry(1,w<.09?9:16,w<.09?6:10).scale(w,H,d),c,u,h,v);
+ const hoop=(c,u,h,v,r,t,rx=0)=>add(new T.TorusGeometry(r,t,5,r<.17?14:32),c,u,h,v,0,rx);
+ function line(c,r,pts,n=10){
+  const path=new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a)));
+  add(new T.TubeGeometry(path,n,r,6,false),c);
+ }
+ function plate(c,shape,v,depth,bevel=.012){
+  add(new T.ExtrudeGeometry(shape,{depth,bevelSegments:2,bevelThickness:bevel,bevelSize:bevel}),c,0,0,v);
+ }
+ // Twin timber piers on splayed feet and pinned, curved knee braces.
+ for(const s of [-1,1]){
+  const u=s*.99;
+  bar(walnut,u,.088,0,.444,.185,.902,.045);
+  bar(oak,u,.184,0,.401,.115,.833,.033);
+  bar(wood,u,1.435,0,.255,2.526,.313,.031);
+  bar(oak,u,1.381,.151,.185,2.331,.035,.01);
+  bar(edge,u-.069*s,1.381,.174,.017,2.239,.011,.004);
+  for(const h of [.402,2.347]){
+   bar(navy,u,h,0,.316,.311,.374,.019);
+   bar(teal,u,h,.013,.323,.215,.382,.018);
+   for(const a of [-1,1])bar(gold,u,h+.122*a,0,.332,.033,.403,.01);
+   oval(brass,u,h,.214,.067,.067,.025);
+   oval(shine,u,h,.231,.039,.039,.02);
+  }
+  for(const q of [-1,1]){
+   line(wood,.073,[[u,.239,q*.333],[u,.35,q*.273],[u,.617,q*.098]]);
+   oval(brass,u,.26,q*.294,.053,.042,.053);
+  }
+  bar(walnut,u,2.747,0,.304,.298,.352);
+  bar(gold,u,2.896,0,.324,.066,.381);
+  oval(brass,u,2.954,0,.086,.093,.086);
+  const brace=new T.Shape();
+  brace.moveTo(.909*s,1.82);brace.lineTo(.909*s,2.612);
+  brace.lineTo(.208*s,2.612);brace.quadraticCurveTo(.794*s,2.464,.849*s,1.82);
+  plate(walnut,brace,-.084,.165);
+  line(oak,.033,[[.837*s,1.907,.1],[.782*s,2.178,.1],[.635*s,2.379,.1],[.343*s,2.527,.1]]);
+  for(let j=0;j<3;j++)bar(j===1?teal:brass,u,1.277+j*.165,.179,.088,.088,.022,.007,PI/4);
+ }
+ bar(walnut,0,2.676,0,2.495,.342,.413,.041);
+ bar(teal,0,2.685,.159,2.444,.244,.154,.025);
+ bar(oak,0,2.853,0,2.528,.096,.479,.03);
+ for(const h of [2.59,2.78])bar(gold,0,h,.237,2.395,.024,.021,.006);
+ for(const s of [-1,1]){
+  bar(gold,.959*s,2.686,.235,.12,.12,.024,.009,PI/4);
+  bar(light,.589*s,2.683,.237,.371,.038,.019,.008);
+  bar(brass,.245*s,2.472,0,.103,.313,.165,.025);
+ }
+ // Cast cloud crest over the crossbar.
+ oval(navy,0,2.761,.237,.429,.335,.072);
+ oval(gold,0,2.761,.278,.39,.298,.061);
+ oval(teal,0,2.761,.309,.356,.264,.058);
+ oval(shine,-.014,2.798,.38,.124,.119,.041);
+ oval(shine,-.147,2.745,.38,.105,.079,.041);
+ oval(shine,.126,2.748,.38,.127,.082,.041);
+ bar(shine,0,2.704,.38,.405,.076,.067,.032);
+ add(new T.CylinderGeometry(.064,.064,.604,12),walnut,0,2.457,0,PI/2);
+ finish(root,'Carved bell arch');
+ const pivot=new T.Group();root.add(pivot);pivot.position.y=2.459;
+ // Revolved, closed shell with a flared lip and recessed underside.
+ const profile=[[.668,-1.401],[.724,-1.373],[.731,-1.329],[.718,-1.291],[.655,-1.249],
+  [.593,-1.183],[.536,-1.088],[.482,-.928],[.448,-.746],[.426,-.537],
+  [.397,-.429],[.337,-.359],[.249,-.314],[.115,-.295],[0,-.294],
+  [0,-.402],[.176,-.408],[.264,-.432],[.329,-.519],[.367,-.761],[.402,-.961],
+  [.453,-1.132],[.519,-1.251],[.605,-1.359],[.629,-1.399],[.668,-1.401]];
+ add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),48),gold,0,0,0,0,0,true);
+ for(const [h,r,w,c] of [[-.374,.344,.024,shine],[-.478,.421,.018,brass],[-.519,.428,.016,shine],
+  [-1.093,.541,.026,brass],[-1.137,.572,.016,shine],[-1.253,.665,.026,brass],
+  [-1.328,.716,.027,shine],[-1.386,.688,.019,brass]])hoop(c,0,h,0,r,w,PI/2);
+ bar(brass,0,-.161,0,.269,.353,.194,.039);
+ bar(gold,0,-.319,0,.384,.075,.335,.021);
+ oval(walnut,0,-.119,.094,.069,.069,.023);
+ oval(shine,0,-.119,.11,.041,.041,.021);
+ for(let j=0;j<20;j++){
+  const a=j*PI/10;
+  oval(gold,.615*sin(a),-1.205,.615*cos(a),.024,.028,.024);
+ }
+ // Raised enamel thunderbolt, with a matching emblem on the reverse.
+ for(const s of [-1,1]){
+  oval(brass,0,-.795,s*.456,.311,.31,.077);
+  oval(navy,0,-.795,s*.499,.275,.279,.062);
+  hoop(shine,0,-.795,s*.537,.266,.016);
+  const flash=new T.Shape([[-.055,.217],[.131,.217],[.026,.041],[.123,.041],[-.071,-.216],[-.026,-.036],[-.128,-.036]]
+   .map(([u,h])=>new T.Vector2(u*s,h-.795)));
+  plate(shine,flash,s*.564-.014,.031,.009);
+ }
+ finish(pivot,'Spun brass storm bell',cast);
+ // The dark striker is fixed to a striped rope with a loop big enough to grab.
+ bar(walnut,0,-.816,0,.067,1.278,.067);
+ oval(navy,0,-1.466,0,.142,.171,.142);
+ hoop(gold,0,-1.507,0,.137,.018,PI/2);
+ const red=0xe52e1b;
+ const braid=[[0,-1.555,0],[0,-1.782,.033],[-.127,-1.935,.042],[-.133,-2.083,.042],
+  [0,-2.177,.042],[.133,-2.083,.042],[.127,-1.935,.042],[.003,-1.779,.033]];
+ line(red,.045,braid,38);
+ for(let j=0;j<3;j++)hoop(j===1?shine:brass,0,-1.769+.043*j,.034,.057,.024,PI/2);
+ const pull=finish(pivot,'Storm bell rope');
+ return function drawBell(t,secondsSinceStrike,near){
+  const age=Math.max(0,secondsSinceStrike),swing=age<4?exp(-2.04*age):0;
+  const pulse=near?.5+.5*sin(4.6*t):0;
+  pivot.rotation.x=-.69*sin(12.3*age)*swing;
+  pivot.rotation.z=.092*sin(13.4*age)*swing;
+  pull.rotation.x=.93*sin(13.7*age)*swing;
+  pull.rotation.z=-.194*sin(15.6*age)*swing+.022*sin(2.94*t);
+  cast.emissiveIntensity=.053+.119*pulse+.78*swing*swing;
+ };
+}
+
+
+// A pair of sound waves and a handful of gilded flecks rise from the bell.
+// Both effects share one batch. The encounter clock also resets the animation.
+function buildChime(scene,x,y,z){
+ const T=THREE,pos=[],codes=[],faces=[],elapsed={value:0};
+ function point(a,b,c,u,v,kind){
+  pos.push(a,b,c);codes.push(u,v,kind);
+ }
+ function quad(i){faces.push(i,i+1,i+2,i+1,i+3,i+2)}
+ for(let j=0;j<2;j++){
+  const tilt=j?.145:-.206;
+  for(let i=0;i<=80;i++){
+   const a=i*Math.PI/40,c=Math.cos(a),s=Math.sin(a);
+   if(i)quad(pos.length/3-2);
+   point(c,s*tilt,s,-1,tilt,j);
+   point(c,s*tilt,s,1,tilt,j);
+  }
+ }
+ for(let i=0;i<26;i++){
+  const a=i*2.39996,seed=i*.618034%1;
+  quad(pos.length/3);
+  for(const v of [-1,1])for(const u of [-1,1]){
+   point(Math.cos(a),seed,Math.sin(a),u,v,2+i);
+  }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geo.setAttribute('signal',new T.Float32BufferAttribute(codes,3));
+ geo.setIndex(faces);
+ const mat=new T.ShaderMaterial({
+  uniforms:{elapsed},transparent:true,depthWrite:false,side:T.DoubleSide,
+  vertexShader:`
+   attribute vec3 signal;
+   uniform float elapsed;
+   varying vec4 brush;
+   void main(){
+    float n=signal.z;
+    vec4 p;
+    if(n<1.5){
+     float f=clamp((elapsed-.185*n)/.86,0.,1.);
+     float r=.49+(2.93-.54*n)*f*(1.72-.72*f);
+     p=modelViewMatrix*vec4(position*r+vec3(0.,-.16+.51*f+.18*n,0.),1.);
+     vec3 tangent=vec3(-position.z,signal.y*position.x,position.x);
+     vec2 t=(mat3(modelViewMatrix)*tangent).xy;
+     vec2 side=vec2(-t.y,t.x)*inversesqrt(dot(t,t)+.0001);
+     p.xy+=side*signal.x*(.112+.075*f);
+     float alpha=smoothstep(.0,.08,f)*(1.-smoothstep(.19,1.,f));
+     brush=vec4(signal.x,0.,alpha,0.);
+    }else{
+     float seed=position.y;
+     float f=clamp((elapsed-.24*seed)/(.79+.37*fract(n*.381)),0.,1.);
+     float r=.46+(.74+.86*seed)*f*(2.-f);
+     vec3 q=vec3(position.x*r,-.23+f*(1.59+2.01*seed),position.z*r);
+     q.x+=.23*f*sin(7.*f+2.*n);
+     p=modelViewMatrix*vec4(q,1.);
+     float spin=.42*sin(4.*f+2.*n);
+     float size=(.083+.072*fract(n*.417))*(1.-.41*f)*(.80+.2*sin(17.*f+n));
+     p.xy+=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*(signal.xy*vec2(.81,1.31))*size;
+     brush=vec4(signal.xy,smoothstep(.0,.09,f)*(1.-smoothstep(.48,1.,f)),1.);
+    }
+    brush.z*=smoothstep(.9,2.4,-p.z);
+    gl_Position=projectionMatrix*p;
+   }`,
+  fragmentShader:`
+   varying vec4 brush;
+   void main(){
+    vec2 p=abs(brush.xy);
+    float d=p.x;
+    if(brush.w>.5)d=max(p.x,p.y)+5.6*p.x*p.y;
+    float core=1.-smoothstep(.01,.27,d);
+    float glow=1.-smoothstep(.0,1.,d);
+    vec3 gold=mix(vec3(1.87,.52,.025),vec3(3.2,2.24,.68),core);
+    float cover=mix(.55*core+.28*glow,.61*core+.39*glow,brush.w);
+    gl_FragColor=vec4(gold,brush.z*cover);
+   }`
+ });
+ mat.forceSinglePass=true;
+ const echo=new T.Mesh(geo,mat);
+ echo.name='Storm bell resonance';echo.position.set(x,y,z);
+ echo.visible=false;echo.frustumCulled=false;echo.renderOrder=2;
+ scene.add(echo);
+ return function drawChime(secondsSinceStrike){
+  echo.visible=secondsSinceStrike>=0&&secondsSinceStrike<1.4;
+  if(echo.visible)elapsed.value=secondsSinceStrike;
+ };
+}
+
+
+// Two entrances to the same fight. The bell never awards repair credit.
+const animateBell=buildBell(scene,BELL.x,BELL.y,BELL.z,BELL.angle);
+const bellStand=scene.getObjectByName('Meadow storm bell');
+const bellWave=buildChime(scene,BELL.x,BELL.y+1.62,BELL.z);
+function addBellCollision(){
+ const {x,y,z,angle}=BELL;
+ for(const u of [-.99,0,.99]){
+  const bx=x+u*Math.cos(angle),bz=z-u*Math.sin(angle),r=u?.33:.57;
+  blockers.push({x:bx,y,z:bz,r,h:3.1,w:r});
+  sightStop(bx,y,bz,r+.13,3.1);
+ }
+}
+function inBellRange(g){
+ if(g.phase!=='playing'||g.chief.stage!=='idle'||g.checkpoint!==0||!g.ground||g.returning||g.rescue||g.impact===2)return false;
+ const dx=BELL.x-g.x,dz=BELL.z-g.z,d2=dx*dx+dz*dz;
+ // At arm's length either side works. Further away, keep the weather
+ // command available as the player turns or runs away from the bell.
+ return d2<=2.45**2||d2<=BELL.reach**2&&dx*Math.sin(g.camYaw)+dz*Math.cos(g.camYaw)<.12;
+}
+function besideBell(g){
+ return (g.x-BELL.x)**2+(g.z-BELL.z)**2<2.45**2;
+}
+function ringStormBell(g){
+ if(!inBellRange(g))return;
+ g.receiver=-1;g.cast=g.castAge=g.castRange=0;
+ summonChief(g,true);
+ // Strike, hum and inharmonic brass partials decay at different rates.
+ tone(167,.082,.14,0,'triangle',.46);
+ tone(246,2.81,.085,0,'sine',.999);
+ tone(491,2.37,.092,0,'sine',1);
+ tone(493.6,2.02,.054,0,'sine',1);
+ tone(588,1.66,.047,0,'sine',1);
+ tone(739,1.13,.034,0,'sine',1);
+ tone(981,.92,.047,0,'sine',1);
+ tone(1325,.53,.026,0,'sine',1);
+}
+function showBell(g,title){
+ const tag=by('bellTag'),ready=inBellRange(g);
+ const age=g.chief.fromBell?g.chief.age:99;
+ bellStand.visible=!title;
+ if(!title)animateBell(g.t,age,ready);
+ bellWave(age);
+ by('hud').classList.toggle('bellReady',ready);
+ tag.hidden=true;
+ if(title||g.chief.stage!=='idle'||g.checkpoint!==0||!g.ground||g.fitting)return;
+ signPoint.set(BELL.x,BELL.y+3.26+.034*Math.sin(g.t*2.7),BELL.z).project(camera);
+ const x=signPoint.x*.5+.5,y=.5-signPoint.y*.5;
+ const inView=signPoint.z>0&&signPoint.z<1&&x>.012&&x<.988&&y>.09&&y<.81;
+ if(!ready&&(!inView||x<.31&&y<.36||x>.72&&y<.23))return;
+ tag.hidden=false;
+ tag.classList.toggle('ready',ready);
+ const u=clamp(inView?x:.81,.14,.86),v=clamp(inView?y:.36,u<.31?.39:.26,.76);
+ tag.style.transform='translate3d('+Math.round(u*innerWidth)+'px,'+Math.round(v*innerHeight)+'px,0) translate(-50%,-100%)';
+}
+function showBoilerGoal(g){
+ const before=g.chief.stage==='idle',won=g.phase==='won'||g.chief.stage==='won';
+ by('objective').textContent=before?'Fix boilers':won?'Storm cleared':g.chief.fromBell?'Storm bell rung':'Boilers fixed';
+ by('score').textContent=(before||(!won&&!g.chief.fromBell))?g.count+' / '+REPAIR.goal:'';
+}
+
 // The wardrobe is a walk-up station, never a pause or a checkpoint.
 const drawWardrobe=buildWardrobe(scene,CABINET.x,CABINET.y,CABINET.z,CABINET.angle);
 const closet=scene.getObjectByName('Meadow wardrobe');
@@ -2549,7 +2921,7 @@ function addWardrobeCollision(){
  }
 }
 function atWardrobe(g){
- if(g.phase!=='playing'||!g.ground||g.returning||g.rescue||g.push||g.impact===2)return false;
+ if(g.chief.live||g.phase==='title'||!g.ground||g.returning||g.rescue||g.push||g.impact===2)return false;
  const dx=g.x-CABINET.x,dz=g.z-CABINET.z;
  return dx*dx+dz*dz<CABINET.reach**2&&dx*Math.sin(CABINET.angle)+dz*Math.cos(CABINET.angle)>.48;
 }
@@ -2580,7 +2952,7 @@ function showWardrobe(g,title){
  tag.hidden=true;
  if(title)return;
  drawWardrobe(g.t,g.actor,near);
- if(near||!g.ground||g.checkpoint!==0||g.count===6)return;
+ if(near||!g.ground||g.checkpoint!==0||g.chief.live)return;
  signPoint.set(CABINET.x,CABINET.y+3.26+.034*Math.sin(g.t*2.7),CABINET.z).project(camera);
  const x=signPoint.x*.5+.5,y=.5-signPoint.y*.5;
  if(signPoint.z>1||signPoint.z<0||x<.02||x>.98||y<.1||y>.76)return;
@@ -2615,6 +2987,9 @@ function paintFootings(posts,paths){
     if(falloff>0)data[j*size+i]*=1-strength*falloff*falloff;
    }
   }
+ }
+ for(const u of [-.99,.99]){
+  shade(BELL.x+u*Math.cos(BELL.angle),BELL.z-u*Math.sin(BELL.angle),.59,.77,BELL.angle,.74);
  }
  shade(CABINET.x,CABINET.z,2.14,1.15,CABINET.angle,.84);
  for(const [x,,z] of posts)shade(x,z,.44,.44,0,.68);
@@ -3055,9 +3430,11 @@ const banks=new THREE.InstancedMesh(shape,new THREE.ShaderMaterial({
  }
  banks.count=count;banks.name='Weather clouds';banks.frustumCulled=false;scene.add(banks);
  curtains();trails();
- return t=>{clock.value=t;titleFade.value=game.phase==='title'?1:0};
+ return t=>{clock.value=t;titleFade.value=game.phase==='title'?1:game.chief.blend;banks.visible=game.chief.blend<.6};
 }
 const drawIslandWeather=makeIslandWeather();
+const weatherSprites=scene.getObjectByName('Falling weather');
+const weatherRibbons=scene.getObjectByName('Crosswinds and lightning');
 
 // Island checkpoints stay at the center. The machines sit by the paths.
 // One patrol per crossing. Keep the entrances open and vary the sideways
@@ -3112,8 +3489,9 @@ function hitByStorm(g,h){
  if(!g.hearts)g.returning=STORM.returnTime;
 }
 function backAtMachine(g){
- const m=g.lastFixed?g.machines[g.lastFixed-1]:null;
- const i=g.lastFixed,a=islands[i];
+ // A bell challenge starts and resumes on Breezy Meadow.
+ const i=g.chief.live&&g.chief.fromBell?0:g.lastFixed,a=islands[i];
+ const m=i?g.machines[i-1]:null;
  // Stand on the grass just in front of the boiler, clear of the pipes.
  const x=m?m.x+Math.sin(m.angle)*2.95:0;
  const z=m?m.z+Math.cos(m.angle)*2.95:CFG.spawnZ;
@@ -3189,7 +3567,7 @@ function beginSweep(h,phase){
 }
 // Only the sentry on the approaching route may pursue this delivery.
 function findHunter(g,pressure){
- if(g.hunter>=0||!g.charge||!g.glide||g.rescue||g.returning||g.hurt||g.count===6)return;
+ if(g.hunter>=0||!g.charge||!g.glide||g.rescue||g.returning||g.hurt||g.chief.stage!=='idle')return;
  const speed=Math.hypot(g.vx,g.vz);
  if(speed<2)return;
  let best=Infinity,index=-1;
@@ -3217,7 +3595,7 @@ function breakAway(g,h){
  beginSweep(h,3);
 }
 function sweep(g,h,f,dt,x,y,z){
- if((h.attack===1||h.attack===2)&&(!g.charge||!g.glide||g.rescue||g.hurt||g.returning||g.count===6))breakAway(g,h);
+ if((h.attack===1||h.attack===2)&&(!g.charge||!g.glide||g.rescue||g.hurt||g.returning||g.chief.stage!=='idle'))breakAway(g,h);
  if(h.attack===1){
   // Wind up on the flank of the clerk's current heading, within view
   // even when the island across the gap is much higher.
@@ -3282,9 +3660,9 @@ function patrolStep(g,dt){
    g.nearPatrol=true;
    const ahead=-dx*g.vx-dz*g.vz;
    const miss=Math.abs(dx*g.vz-dz*g.vx)/Math.max(.1,Math.hypot(g.vx,g.vz));
-   if(!h.attack&&ahead>0&&(g.glide||!g.charge)&&!g.hurt&&!h.escape&&miss<r+.39&&g.count<6)warning=h.kind;
+   if(!h.attack&&ahead>0&&(g.glide||!g.charge)&&!g.hurt&&!h.escape&&miss<r+.39&&g.chief.stage==='idle')warning=h.kind;
   }
-  if(!g.ground&&!g.rescue&&!g.hurt&&!h.escape&&!g.returning&&g.count<6&&
+  if(!g.ground&&!g.rescue&&!g.hurt&&!h.escape&&!g.returning&&g.chief.stage==='idle'&&
      (!h.attack||diving)&&h.seen>=1&&d2<r*r&&Math.abs(height)<(cloud?2.36:2.03)){
    hitByStorm(g,h);
    if(diving)breakAway(g,h);
@@ -3311,7 +3689,7 @@ function stormView(g,title){
   const h=g.hazards[i];
   const dx=h.x-cam.x,dz=h.z-cam.z,dy=h.y-cam.y;
   const d=Math.sqrt(dx*dx+dy*dy+dz*dz);
-  h.scale=title?0:clamp((d-2.9)*.45)*clamp((58-d)/12);
+  h.scale=title?0:(1-g.chief.blend)*clamp((d-2.9)*.45)*clamp((58-d)/12);
  }
  if(!title){
   const badge=by('warning');
@@ -3417,7 +3795,7 @@ function deliveryRoute(g){
 // The compass points to the updraft before it points to the machine.
 function showRoute(g){
  const route=by('route');
- if(g.phase==='title'||g.count===g.machines.length||!g.charge&&g.cast){
+ if(g.phase!=='playing'||g.chief.live||!g.charge&&g.cast){
   route.hidden=true;return;
  }
  const r=deliveryRoute(g);
@@ -3429,7 +3807,7 @@ function showRoute(g){
  const swap=!ready&&local===r.need&&g.charge&&g.charge!==r.need;
  const action=swap?'Swap':'Release';
  if(by('action').textContent!==action)by('action').textContent=action;
- const text=ready?'Press E to repair':swap?'Press E to collect':
+ const text=swap&&inBellRange(g)?'Step away to collect':ready?'Press E to repair':swap?'Press E to collect':
   r.via!==(r.deliver?r.goal:r.source)?'Fly through':
   r.deliver?'Deliver '+weatherWords[r.need]+' to':'Find '+weatherWords[r.need]+' at';
  const goal=ready?islands[m.index].name:swap?weatherNames[r.need]:islands[r.via].name;
@@ -3460,7 +3838,7 @@ function payClerk(g){
 // The spray fans out as it travels. At arm's length the inlets also
 // collect weather from the sides, so walking past a dial is forgiving.
 function repairTarget(g){
- if(g.rescue)return null;
+ if(g.rescue||g.chief.live)return null;
  const sx=-Math.sin(g.yaw),sz=-Math.cos(g.yaw);
  for(let i=0;i<g.machines.length;i++){
   const m=g.machines[i];
@@ -3493,12 +3871,11 @@ function completeRepair(g,m){
  if(m.done)return;
  m.done=true;m.age=0;g.count++;g.lastFixed=m.index;if(g.request===m.index)g.request=0;payClerk(g);
  g.shake=Math.max(g.shake,.066);
- by('score').textContent=g.count+' / '+g.machines.length;
+ showBoilerGoal(g);
  tone(143,.16,.12,0,'triangle',.47);
  tone(393,.22,.085,.084,'triangle',1.45);
- if(g.count===g.machines.length){
-  chime(4);
-  by('complete').hidden=false;
+ if(g.count===REPAIR.goal&&g.chief.stage==='idle'){
+  summonChief(g);
  }else{
   chime(3);
  }
@@ -3790,6 +4167,7 @@ const drawSignals=(()=>{
 })();
 function updateSky(t){
  drawWind(t);drawIslandWeather(t);
+ weatherSprites.visible=weatherRibbons.visible=game.chief.blend<.6;
  cloudSea.position.x=4*Math.sin(t*.051);
  for(let i=0;i<balloons.length;i++){
   const b=balloons[i];b.mesh.position.x=b.x+1.9*Math.sin(t*.19+i);b.mesh.position.y=b.y+Math.sin(t*.55+i)*.65;b.mesh.rotation.z=Math.sin(t*.7+i)*.06;b.mesh.rotation.y=t*.087;
@@ -4018,6 +4396,7 @@ function canMoveTo(g,x,z){
 const blockers=typeof ruinBlockers==="undefined"?[]:ruinBlockers.slice();
 for(const b of blockers)sightStop(b.x,b.y,b.z,b.w,b.h);
 addWardrobeCollision();
+addBellCollision();
 // The boilers have a separate camera sweep, independent of foot collisions.
 for(const m of game.machines){
  // The gauge protrudes into the gap between the two side tanks.
@@ -4168,16 +4547,17 @@ function followClerk(g,dt){
  const focus=g.impact?Math.sin(Math.PI*g.progress)**2:0;
  const dip=focus*(g.impact===2?.46:.12);
  const lag=clamp(g.camY-g.y,-.32,.19)*(1-lock);
- const pivot=g.y+mix(VIEW.walkTarget,VIEW.airTarget,air)+lag-dip+g.shake*Math.cos(102*g.t);
+ const duel=g.chief.blend;
+ const pivot=g.y+mix(VIEW.walkTarget,VIEW.airTarget,air)+lag-dip+1.57*duel+g.shake*Math.cos(102*g.t);
  const limit=VIEW.pitch+VIEW.tiltDown;
- const desired=clamp(mix(VIEW.pitch,VIEW.flightPitch,air)+g.tilt,-VIEW.tiltUp,limit);
- const length=mix(VIEW.walk,VIEW.flight,air);
+ const desired=mix(clamp(mix(VIEW.pitch,VIEW.flightPitch,air)+g.tilt,-VIEW.tiltUp,limit),.006,duel);
+ const length=mix(mix(VIEW.walk,VIEW.flight,air),8.32,duel);
  const target=length*Math.cos(desired);
  const ceiling=Math.tan(limit);
  const reach=clearArm(g,cx,cz,dx,dz,pivot,Math.tan(desired),target);
  const rate=reach<g.camLen?VIEW.pullRate:VIEW.returnRate;
  const arm=mix(g.camLen,reach,1-Math.exp(-dt*rate));
- const offset=brassOrbit(g,cx,cz,dx,dz,pivot,desired,arm);
+ const offset=brassOrbit(g,cx,cz,dx,dz,pivot,desired,arm)*(1-duel);
  const speed=offset>g.boilerPitch?BOILER.rise:BOILER.settle;
  g.boilerPitch=mix(g.boilerPitch,offset,1-Math.exp(-dt*speed));
  const angle=Math.min(BOILER.angle,desired+g.boilerPitch);
@@ -4197,10 +4577,10 @@ function followClerk(g,dt){
  // Ease the framing toward the display, with clearance for the selection strip.
  g.fitView=mix(g.fitView,atWardrobe(g)?1:0,1-Math.exp(-dt*9));
  if(g.fitView<.0005)g.fitView=0;
- const pan=clamp(((CABINET.x-cx)*dz-(CABINET.z-cz)*dx)*.43,-1.34,1.34)*g.fitView;
+ const pan=clamp(((CABINET.x-cx)*dz-(CABINET.z-cz)*dx)*.43,-1.34,1.34)*g.fitView+1.15*duel;
  camera.lookAt(cx+dz*pan,aim-.65*g.fitView,cz-dx*pan);
  // Keep both boots and canopy framed if the arm contracts near a terrace.
- const fov=mix(54,52,air)-focus*(g.impact===2?4:1.75);
+ const fov=mix(mix(54,52,air),58.5,duel)-focus*(g.impact===2?4:1.75);
  const zoom=Math.max(1,.69/Math.max(.1,camera.aspect))*Math.pow(target/arm,.74);
  camera.fov=Math.min(108,360/Math.PI*Math.atan(Math.tan(fov*Math.PI/360)*zoom));
  // At contact distance the hero may stand inside a rail. Let the
@@ -4257,7 +4637,7 @@ function drawSigns(g){
   const distant=d>REPAIR.signRange;
   signPoint.set(m.x,m.y+3.46+.075*Math.sin(g.t*2.35+i),m.z).project(camera);
   let x=signPoint.x*.5+.5,y=.5-signPoint.y*.5;
-  const visible=!g.nearPatrol&&!distant&&signPoint.z<1&&signPoint.z>0&&x>.035&&x<.965&&y>0&&y<.83&&
+  const visible=!g.chief.live&&!g.nearPatrol&&!distant&&signPoint.z<1&&signPoint.z>0&&x>.035&&x<.965&&y>0&&y<.83&&
     (y>.23||x>.31&&x<.84)&&(!m.done||d<18)&&g.count<g.machines.length;
   labels.fixed.hidden=!visible||!m.done||m.age<1.46;
   labels.tag.hidden=!visible||m.done;
@@ -4292,7 +4672,7 @@ function sampleWeather(g,dt){
  }
  g.local=weatherIslandAt(g);
  const local=g.local<0?0:islandWeather[g.local];
- if(!g.charge&&local&&(!g.cast||g.castAge>(g.castRange?1.26:.52)&&g.cast!==local)){
+ if(!g.chief.live&&!g.charge&&local&&(!g.cast||g.castAge>(g.castRange?1.26:.52)&&g.cast!==local)){
   g.source=g.local;g.charge=local;g.soak=0;
   showWeather(g);
   const pitch=WEATHER.pitch[local];
@@ -4305,7 +4685,8 @@ function sampleWeather(g,dt){
  // The folded umbrella keeps its weather color and can discharge normally.
  const booth=g.local>0?g.machines[g.local-1]:null;
  const beside=booth&&(g.x-booth.x)**2+(g.z-booth.z)**2<BOILER.foldAt**2;
- const target=ready&&g.ground&&g.impact!==2&&!beside&&!atWardrobe(g)?WEATHER.spread:0;
+ const target=g.chief.live&&g.chief.stage==='caught'?1:
+  ready&&g.ground&&g.impact!==2&&!beside&&!atWardrobe(g)&&!besideBell(g)?WEATHER.spread:0;
  g.displayOpen+=clamp(target-g.displayOpen,-dt*5.2,dt*5.4);
 }
 function discharge(g){
@@ -4346,6 +4727,7 @@ function weatherSound(g,k){
 function start(){
  // A blocked audio device must never prevent the first input from starting play.
  try{initAudio()}catch{game.audio=null}
+ resetDuel(game);
  wear(game,0);
  game.phase='playing';game.acc=0;game.count=game.checkpoint=game.notice=0;
  by('place').textContent=islands[0].name;game.saveX=0;game.saveY=3;game.saveZ=CFG.spawnZ;
@@ -4354,7 +4736,7 @@ function start(){
  game.charge=game.cast=game.castAge=game.displayOpen=game.soak=0;
  sampleWeather(game,0);showWeather(game);
  resetRepairs(game);resetPatrols(game);
- by('score').textContent='0 / 6';by('notice').style.opacity=0;
+ showBoilerGoal(game);by('notice').style.opacity=0;
  by('intro').hidden=true;by('hud').hidden=false;
  chime(0);
 }
@@ -4711,7 +5093,7 @@ function resetMouse(){
 }
 resetMouse();
 addEventListener('mousemove',e=>{
- if(game.phase!=='playing'||document.hidden)return;
+ if(game.phase==='title'||document.hidden)return;
  const owner=document.pointerLockElement;
  if(owner&&owner!==renderer.domElement)return;
  let dx=e.movementX||0,dy=e.movementY||0;
@@ -4730,7 +5112,7 @@ addEventListener('mouseout',e=>{if(!e.relatedTarget)forgetCursor()});
 addEventListener('click',e=>{
  if(e.button!==0)return;
  if(game.phase==='title'&&e.target?.closest?.('#start'))start();
- else if(game.phase!=='playing'||e.target!==renderer.domElement)return;
+ else if(game.phase==='title'||e.target!==renderer.domElement)return;
  if(document.pointerLockElement)return;
  try{
   const request=renderer.domElement.requestPointerLock?.();
@@ -4751,13 +5133,16 @@ addEventListener('keydown',e=>{
  e.preventDefault();
  if(direction)game.keys.add(code);
  if(e.repeat)return;
- if((code==='Enter'&&(game.phase!=='playing'||game.count===6))||
+ if((code==='Enter'&&game.phase!=='playing')||
     (game.phase==='title'&&(direction||code==='Space')))start();
- if(code==='Space'&&game.phase==='playing')game.press=true;
- if(code==='KeyE'&&game.phase==='playing'){
-  if(atWardrobe(game))changeInspector(game);else discharge(game);
+ if(code==='Space'&&game.phase!=='title')game.press=true;
+ if(code==='KeyE'&&game.phase!=='title'){
+  if(game.chief.live)grabOrThrow(game);
+  else if(atWardrobe(game))changeInspector(game);
+  else if(inBellRange(game))ringStormBell(game);
+  else discharge(game);
  }
- if(code==='KeyR'&&game.phase==='playing')returnHome();
+ if(code==='KeyR'&&game.phase!=='title')returnHome();
  if(code==='KeyM'){
    game.muted=!game.muted; by('waves').setAttribute('d',game.muted?'M16 9L22 15M16 15L22 9':'M15 8Q19 12 15 16M18 5 Q25 12 18 19');
    if(game.audio)game.volume.gain.value=game.muted?0:.65;
@@ -5475,14 +5860,656 @@ const drawHazards=(()=>{
  };
 })();
 
+// The Chief Cloud Officer. Each moving part uses one merged, hand-painted mesh.
+function createChief(){
+ const T=THREE,{PI,sin,cos}=Math,root=new T.Group();
+ root.name='Chief Cloud Officer';
+ const suit=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ const glow=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+ const ink=0x1e1837,blue=0x343354,deep=0x262548,violet=0x665996,mist=0x938ccc;
+ const brass=0xe69526,gold=0xffc143,cream=0xffedb5,braid=0xffda73;
+ const spark=new T.Color(3.32,1.96,.29),ember=new T.Color(2.02,.246,.035);
+ const pieces=[];
+ function add(geo,tint,x=0,y=0,z=0,rx=0,ry=0,rz=0){
+  if(geo.index)geo=geo.toNonIndexed();
+  geo.deleteAttribute('uv');
+  geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);
+  const c=new T.Color(tint),p=geo.attributes.position,n=geo.attributes.normal,rgb=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){
+   const k=.985+.11*n.getY(i)+.026*sin(14*p.getY(i)+1.4*cos(11*p.getX(i)));
+   rgb[i*3]=c.r*k;rgb[i*3+1]=c.g*k;rgb[i*3+2]=c.b*k;
+  }
+  geo.setAttribute('color',new T.BufferAttribute(rgb,3));pieces.push(geo);
+ }
+ function finish(parent,name,material=suit){
+  const part=new T.Mesh(mergeGeometries(pieces),material);
+  for(const geo of pieces)geo.dispose();
+  pieces.length=0;part.name=name;parent.add(part);return part;
+ }
+ function oval(c,x,y,z,w,h,d,angle=0,n=14){
+  add(new T.SphereGeometry(1,n,Math.ceil(n*.625)).scale(w,h,d),c,x,y,z,0,0,angle);
+ }
+ function drum(c,y,top,bottom,h,depth=1){
+  add(new T.CylinderGeometry(top,bottom,h,32).scale(1,1,depth),c,0,y,0);
+ }
+ function panel(c,pts,z,d=.085,b=.026){
+  const shape=new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)));
+  add(new T.ExtrudeGeometry(shape,{depth:d,bevelSegments:2,bevelThickness:b,bevelSize:b}),c,0,0,z);
+ }
+ function line(c,r,pts){
+  const path=new T.CatmullRomCurve3(pts.map(([x,y,z])=>new T.Vector3(x,y,z)));
+  add(new T.TubeGeometry(path,pts.length*3,r,7,false),c);
+ }
+ function bolt(c,x,y,z,k,side=1){
+  panel(c,[[-.073,.51],[.276,.51],[.052,.106],[.293,.106],[-.181,-.552],[-.052,-.079],[-.302,-.079]]
+   .map(([u,v])=>[x+side*u*k,y+v*k]),z,.066*k,.016*k);
+ }
+ // A dark thunderhead with a lavender upper rim and scalloped base.
+ const body=new T.Group();root.add(body);
+ oval(0x443d71,0,-.055,0,2.77,1.96,1.86,0,26);
+ oval(mist,-.07,1.11,-.52,2.16,1.12,1.29);
+ oval(deep,.07,-1.7,-.04,1.53,.81,1.34);
+ for(const s of [-1,1]){
+  oval(0x695f9b,1.57*s,1.02,-.26,1.48,1.25,1.34,-s*.2);
+  oval(0x8e88c4,2.58*s,.88,-.347,.935,.846,.972);
+  oval(0x554d83,2.75*s,.23,-.063,1.16,1.07,1.051);
+  oval(0x4a4176,2.023*s,-.467,.484,1.18,1.067,.99);
+  oval(0x382d5d,2.73*s,-.695,.047,1.127,.864,.965);
+  oval(0x342c60,1.696*s,-1.347,.054,1.284,.882,1.24);
+  oval(0x282749,.938*s,-1.816,.404,.854,.69,.926);
+  oval(0x514774,s*1.518,-.527,1.067,.944,.85,.633);
+  oval(0x95618d,s*1.689,-.49,1.679,.273,.076,.045,s*.06);
+ }
+ finish(body,'Rolling thunder');
+ // A dark visor, flared crown, gold braid, winged lightning badge and oak leaves.
+ oval(ink,0,-.129,.708,1.885,.215,1.35,0,28);
+ oval(brass,0,-.064,.723,1.903,.156,1.379,0,28);
+ oval(blue,0,-.007,.72,1.935,.154,1.334,0,28);
+ drum(ink,.224,1.768,1.84,.522,.8);
+ drum(gold,.04,1.843,1.847,.069,.806);
+ drum(brass,.408,1.814,1.81,.086,.81);
+ drum(0xb36922,.643,2.042,1.72,.408,.828);
+ oval(gold,0,.853,0,2.143,.632,1.789,0,28);
+ oval(braid,-.13,1.257,0,1.454,.245,1.251,.039,24);
+ drum(cream,.788,2.125,2.11,.047,.837);
+ for(const s of [-1,1]){
+  line(gold,.062,[[s*1.609,.246,.709],[s*1.24,.103,1.139],[s*.55,.077,1.478],[0,.126,1.53]]);
+  oval(cream,s*1.637,.223,.638,.141,.136,.123);
+  for(let i=0;i<4;i++){
+   const u=.705+.235*i;
+   oval(cream,s*u,.596+.055*i,1.73-.166*i,.185,.084,.093,s*(.42+.049*i));
+  }
+ }
+ oval(brass,0,.556,1.644,.642,.632,.172,0,24);
+ oval(cream,0,.565,1.743,.567,.551,.11,0,24);
+ oval(ink,0,.565,1.798,.489,.481,.105,0,24);
+ bolt(gold,0,.587,1.918,.718);
+ const hat=finish(body,'Chief’s cap');
+ // The eye sockets pitch with the brows. Backlit irises sit inside their dark rims.
+ const eyes=[],whiskers=[],arms=[],flashes=[];
+ for(const s of [-1,1]){
+  const pivot=new T.Group();body.add(pivot);eyes.push(pivot);
+  oval(ink,0,0,0,.75,.541,.201,0,20);
+  panel(ink,[[-.76,-.028],[-.694,.193],[.303,.198],[.932,.294],[.811,-.013],[.452,-.099],[-.346,-.101]]
+   .map(([x,y])=>[s*x,y+.333]),.142,.142,.054);
+  oval(0x504277,s*.147,.489,.296,.539,.046,.039,s*.057);
+  finish(pivot,'Thunder brow');
+  oval(ember,0,-.028,.138,.624,.421,.134,0,20);
+  oval(spark,-.015*s,-.059,.208,.552,.332,.116,0,19);
+  oval(0x220f28,-s*.097,-.037,.321,.135,.252,.038,0,15);
+  oval(0xffffff,-s*.064,.051,.365,.05,.058,.022);
+  finish(pivot,'Furnace eyes',glow);
+  // Swept silver handlebar whiskers, tapering into an upward curl.
+  oval(0x978bb9,s*.795,-.112,0,.946,.366,.291,-s*.103,21);
+  oval(0xf4e2c6,s*.683,-.027,.073,.828,.315,.274,-s*.155,22);
+  line(0xe4d6dc,.163,[[.922*s,-.148,.063],[1.349*s,-.148,.01],[1.765*s,.016,-.228],[1.973*s,.318,-.378]]);
+  oval(0xe4d6dc,s*1.953,.309,-.376,.169,.207,.158,-s*.427);
+  line(0xffefd7,.052,[[.315*s,.075,.334],[.637*s,.084,.343],[1.17*s,-.047,.298],[1.472*s,-.055,.128]]);
+  whiskers.push(finish(body,'Silver whiskers'));
+ }
+ oval(ink,0,0,0,1.022,.615,.244,0,22);
+ oval(0xa63647,0,-.262,.188,.538,.223,.073);
+ for(let i=-2;i<=2;i++)
+  add(new RoundedBoxGeometry(.292,.292,.097,1,.057),cream,.302*i,.175-.027*i*i,.237,0,0,-.127*i);
+ const mouth=finish(body,'Thunderous orders');
+ oval(0x7f5a8e,0,-.441,2.044,.451,.329,.367,0,22);
+ oval(0xb187a5,-.083,-.368,2.357,.193,.089,.056);
+ finish(body,'Stormy nose');
+ // Puffy fists connect to the cloud by a rolling pair of elbows.
+ for(const s of [-1,1]){
+  oval(0x474172,-1.152*s,-.484,-.733,.92,.767,.928);
+  oval(blue,-.453*s,-.856,-.486,.779,.793,.729);
+  oval(0x73669e,0,.061,.071,.798,.774,.712);
+  for(let i=0;i<3;i++){
+   const shift=(i-1)*s;
+   oval(i===1?0xb7b6dc:0x9e9bd0,.439*shift,.349-.097*shift*shift,.241,.331,.495,.438,-shift*.123);
+   oval(0x7f79ae,.431*shift,.032,.458,.304,.286,.29);
+  }
+  oval(0xa6a0cf,-.462*s,-.026,.653,.475,.266,.264,s*.35);
+  drum(ink,-.572,.714,.698,.527);
+  drum(gold,-.362,.748,.738,.112);
+  drum(brass,-.817,.717,.704,.097);
+  drum(braid,-.687,.721,.72,.041);
+  oval(gold,0,-.56,.723,.304,.293,.074);
+  oval(blue,0,-.56,.79,.246,.235,.047);
+  bolt(cream,0,-.55,.855,.356,s);
+  arms.push(finish(body,'Storm gauntlet'));
+  bolt(ember,.108*s,0,0,1.29,s);
+  bolt(spark,.112*s,.013,.104,1.036,s);
+  flashes.push(finish(body,'Gathering electricity',glow));
+ }
+ function pose(t,charge=0,hurt=0,defeat=0,anger=0){
+  const sway=sin(2.49*t),roar=sin(13.13*t),d=defeat,shock=hurt*hurt;
+  const drop=d*d,burst=sin(PI*d),vanish=1-drop,tense=charge*charge;
+  const quake=sin(49*t)*(shock+.22*tense);
+  body.position.set(.192*quake,.109*sway+.21*charge+.37*shock-.73*drop,-.56*shock);
+  body.scale.set((1+.13*shock-.046*tense+.24*burst)*vanish,
+   (1+.028*sway-.17*shock+.093*tense-.38*burst)*vanish,vanish);
+  body.rotation.set(.052+.097*tense-.235*shock+.28*burst,.091*shock*roar,
+   .034*sin(1.75*t)+.06*quake+.23*burst*sin(17*d)+.38*drop);
+  suit.emissive.setRGB(.018+.094*tense+.725*shock+.42*burst,
+   .012+.034*tense+.209*shock+.22*burst,.039+.052*tense+.102*shock+.51*burst);
+  glow.color.setRGB(1+.48*tense,1+.18*charge-.227*anger,1-.42*anger);
+  hat.position.set(.064*sin(2*t)+1.2*drop,1.367+.047*sway+.43*hurt+2.7*burst,-.087);
+  hat.rotation.set(-.064+.073*sway+.31*hurt+.56*burst,.05*sway,.091+.135*shock-1.6*drop);
+  mouth.position.set(0,-1.269-.102*charge,1.532);
+  mouth.scale.set(1-.38*shock-.27*burst,.684+.464*charge+.055*roar+.36*shock+.168*burst,1);
+  for(let i=0;i<2;i++){
+   const s=i?1:-1,eye=eyes[i],m=whiskers[i],arm=arms[i],flash=flashes[i];
+   const flex=sin(3.2*t+s*1.1),flicker=.8+.2*sin(t*24+s*1.3);
+   eye.position.set(.889*s,.276+.051*flex+.067*shock,1.756);
+   eye.rotation.set(.033,.135*s,s*(.337+.141*anger+.123*charge-.673*shock-.409*burst));
+   eye.scale.y=1+.168*tense-.661*shock+.22*burst;
+   m.position.set(s*.139,-.747-.047*charge+.027*flex,1.973);
+   m.rotation.set(-.13-.22*charge-.19*shock,s*.084,s*(.039*flex+.216*charge-.236*shock-.53*burst));
+   arm.position.set(s*(4.029+.125*flex-.299*charge+.226*shock+.47*burst),
+    -.296+.179*flex+1.226*charge-.437*hurt-1.53*burst,1.189+.139*sway+.675*tense);
+   arm.rotation.set(.096+.063*flex-.23*charge,-.166*s,s*(.246-.52*charge+.117*flex-.53*burst));
+   const energy=.656+.139*anger+.413*charge+.107*roar;
+   flash.position.set(s*(2.45+.13*flex),-1.989-.129*sway,1.063);
+   flash.scale.set(energy,energy*flicker,energy);
+   flash.rotation.z=s*(-.183-.116*flex);
+   flash.visible=d<.5;
+  }
+ }
+ pose(0);
+ return {root,pose};
+}
+
+// Chief Cloud Officer: distant forked lightning, local rain and a single
+// charge that can be incoming, caught or on its way back to the Chief.
+function buildTempest(scene){
+ const T=THREE,{cos,sin,PI}=Math;
+ const weather=new T.Group(),orb=new T.Group();
+ weather.name='Chief thunderstorm';orb.name='Bottled lightning';
+ weather.visible=orb.visible=false;scene.add(weather,orb);
+ let seed=36551;
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const clock={value:0},storm={value:0},pulse={value:0},returned={value:0};
+ function layer(name,geometry,vertexShader,fragmentShader,order){
+  const mat=new T.ShaderMaterial({
+   uniforms:{clock,storm,pulse},vertexShader,fragmentShader,
+   transparent:true,depthWrite:false,side:T.DoubleSide
+  });
+  mat.forceSinglePass=true;
+  const mesh=new T.Mesh(geometry,mat);
+  mesh.name=name;mesh.renderOrder=order;mesh.frustumCulled=false;
+  weather.add(mesh);return mesh;
+ }
+ // A high bank masks the solar disk without changing the daylight clock.
+ const canopy=layer('Storm front',new T.SphereGeometry(246,56,30),`
+  varying vec3 ray;
+  void main(){
+   vec4 p=modelMatrix*vec4(position,1.);
+   ray=p.xyz-cameraPosition;
+   gl_Position=projectionMatrix*viewMatrix*p;
+  }`,`
+  uniform float storm,clock,pulse;
+  varying vec3 ray;
+  void main(){
+   vec3 d=normalize(ray);
+   float u=d.x*13.+d.z*5.+clock*.34,v=d.z*22.-d.x*7.-clock*.28;
+   float height=d.y+.038*sin(u)+.026*cos(v);
+   float crown=smoothstep(.04,.77,height);
+   float roll=sin(9.*u+cos(v)*1.5)*.064+sin(v*4.-u)*.06+sin(u*2.)*.13;
+   vec3 c=mix(vec3(.153,.21,.459),vec3(.028,.019,.106),smoothstep(.0,.55,height+.13*roll));
+   c+=vec3(.076,.063,.133)*roll;
+   c=mix(c,vec3(.064,.091,.20),smoothstep(.0,.38,-d.y));
+   c+=vec3(.09,.13,.215)*pulse*(1.-crown*.65);
+   gl_FragColor=vec4(c,storm);
+  }`,-9);
+ canopy.material.side=T.BackSide;
+ // Sheet lightning in the distance. A stroke and its forks share a phase.
+ const verts=[],codes=[];
+ function stroke(x,y,X,Y,theta,r,w,id){
+  const dx=cos(theta),dz=-sin(theta),cx=sin(theta)*r,cz=cos(theta)*r;
+  function edge(u,h,side){
+   verts.push(cx+dx*(u+w*side),h,cz+dz*(u+w*side));
+   codes.push(side,id);
+  }
+  edge(x,y,-1);edge(x,y,1);edge(X,Y,1);
+  edge(x,y,-1);edge(X,Y,1);edge(X,Y,-1);
+ }
+ for(let i=0;i<16;i++){
+  const theta=i*PI/8,r=51+random()*11,id=i%4;
+  let x=0,y=44;
+  for(let j=0;j<20;j++){
+   const X=x+(random()-.5)*4.5,Y=y-1.6-random()*1.28;
+   stroke(x,y,X,Y,theta,r,.39-j*.007,id);
+   if(j===8||j===13||j===16){
+    let u=x,h=y;const sign=random()>.5?1:-1;
+    for(let k=0;k<6;k++){
+     const U=u+sign*(.26+random()*2),H=h-random()*2.2;
+     stroke(u,h,U,H,theta,r,.21-.021*k,id);
+     u=U;h=H;
+    }
+   }
+   x=X;y=Y;
+  }
+ }
+ const forks=new T.BufferGeometry();
+ forks.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+ forks.setAttribute('code',new T.Float32BufferAttribute(codes,2));
+ layer('Horizon lightning',forks,`
+  uniform float clock,storm;
+  attribute vec2 code;
+  varying vec2 charge;
+  void main(){
+   vec4 p=modelViewMatrix*vec4(position,1.);
+   float age=mod(clock-code.y*3.8,15.2);
+   float light=smoothstep(0.,.09,age)*(1.-smoothstep(.12,1.,age));
+   float side=smoothstep(.119,.304,abs(p.x)/max(.01,-p.z));
+   charge=vec2(code.x,light*storm*side);
+   gl_Position=projectionMatrix*p;
+  }`,`
+  varying vec2 charge;
+  void main(){
+   float d=abs(charge.x);
+   float core=1.-smoothstep(.08,.31,d);
+   vec3 c=mix(vec3(.39,.58,1.56),vec3(2.2,2.52,4.),core);
+   gl_FragColor=vec4(c,charge.y*min(1.,core+.37*(1.-d)));
+  }`,-5);
+ const drops=new T.InstancedBufferGeometry();
+ drops.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));
+ drops.setIndex([0,1,2,0,2,3]);
+ const rainSeeds=new Float32Array(1280*4);
+ for(let i=0;i<rainSeeds.length;i++)rainSeeds[i]=random();
+ drops.instanceCount=1280;
+ drops.setAttribute('drop',new T.InstancedBufferAttribute(rainSeeds,4));
+ layer('Windblown rain',drops,`
+  uniform float clock,storm;
+  attribute vec4 drop;
+  varying vec2 streak;
+  void main(){
+   float f=fract(drop.y-clock*(.84+.28*drop.w));
+   vec3 q=vec3((drop.x-.5)*34.+(1.-f)*3.1,f*19.-3.,(drop.z-.5)*34.);
+   float h=position.y*(.31+.52*drop.w);
+   q.xy+=vec2(-.165*h,h);
+   vec4 p=modelViewMatrix*vec4(q,1.);
+   p.x+=position.x*(.009+.009*drop.w);
+   float d=length(p.xyz);
+   streak=vec2(position.y,storm*smoothstep(2.4,6.6,d)*(1.-smoothstep(15.,20.,d))*
+       smoothstep(.01,.14,f)*(1.-smoothstep(.87,1.,f)));
+   gl_Position=projectionMatrix*p;
+  }`,`
+  varying vec2 streak;
+  void main(){gl_FragColor=vec4(.54,.77,1.3,streak.y*.36*(1.-streak.x));}
+  `,1);
+ // The bolt on the curved amber shell stays upright when the shot changes direction.
+ const core=new T.Mesh(new T.SphereGeometry(.50,28,18),new T.ShaderMaterial({
+  uniforms:{clock,returned},
+  vertexShader:`
+   varying vec3 n;
+   void main(){
+    n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`
+   uniform float clock,returned;
+   varying vec3 n;
+   void main(){
+    vec3 v=normalize(n);
+    float rim=1.-smoothstep(.0,.56,v.z);
+    float arc=sin(v.x*8.+sin(v.y*7.+clock*3.)+clock*5.);
+    vec3 body=mix(vec3(1.34,.235,.009),vec3(.014,.73,.68),returned);
+    body*=.88+.20*v.y+.08*arc;
+    body+=vec3(3.2,2.88,1.52)*smoothstep(.245,.78,rim);
+    body+=vec3(1.55,1.32,.68)*(1.-smoothstep(.0,.19,length(v.xy-vec2(-.49,.51))));
+    gl_FragColor=vec4(body,1.);
+   }`
+ }));
+ orb.add(core);
+ const glyph=new T.Shape();
+ glyph.moveTo(.026,.34);glyph.lineTo(-.204,-.034);glyph.lineTo(-.048,-.034);
+ glyph.lineTo(-.123,-.345);glyph.lineTo(.215,.073);glyph.lineTo(.066,.073);glyph.lineTo(.157,.34);
+ glyph.closePath();
+ const raised=new T.ExtrudeGeometry(glyph,{depth:.028,bevelThickness:.012,bevelSize:.012,bevelSegments:1});
+ const backing=new T.Mesh(raised,new T.MeshBasicMaterial({color:0x5b2609}));
+ backing.scale.set(1.25,1.17,1);backing.position.z=.503;
+ const insignia=new T.Mesh(raised,new T.MeshBasicMaterial({color:new T.Color(3.2,2.72,1.24)}));
+ insignia.position.z=.536;
+ orb.add(backing,insignia);
+ const sparks=[];
+ for(let i=0;i<8;i++){
+  const a=i*PI/4;
+  function point(r,u,w){sparks.push(r*cos(a)-u*sin(a),r*sin(a)+u*cos(a),w)}
+  function tooth(r,u,R,U,w){
+   point(r,u-w,.056);point(r,u+w,.056);point(R,U+w*.62,.056);
+   point(r,u-w,.056);point(R,U+w*.62,.056);point(R,U-w*.62,.056);
+  }
+  tooth(.455,.02,.635,-.053,.037);
+  tooth(.635,-.063,.666,.085,.029);
+  tooth(.666,.077,.805,-.026,.022);
+ }
+ const discharge=new T.BufferGeometry();
+ discharge.setAttribute('position',new T.Float32BufferAttribute(sparks,3));
+ const arcs=new T.Mesh(discharge,new T.MeshBasicMaterial({side:T.DoubleSide,color:new T.Color(3.1,2.12,.279)}));
+ orb.add(arcs);
+ const aura=new T.Mesh(new T.PlaneGeometry(2.4,2.4),new T.ShaderMaterial({
+  uniforms:{returned},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`
+   varying vec2 p;
+   void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`
+   uniform float returned;
+   varying vec2 p;
+   void main(){
+    float d=length(p);
+    vec3 c=mix(vec3(1.8,.73,.056),vec3(.13,1.3,1.),returned);
+    gl_FragColor=vec4(c,.55*(1.-smoothstep(.29,.83,d)));
+   }`
+ }));
+ aura.renderOrder=2;orb.add(aura);
+ const newTint=new T.Color(.76,.793,1),cool=new T.Color(.48,.58,1),base=new T.Color(.31,.28,.48),mist=new T.Color(.161,.191,.39);
+ const low=new T.Color(.048,.052,.129),silver=new T.Color(.246,.293,.534),rim=new T.Color(.535,.56,.88);
+ // advanceSun restores the ordinary palette before this overlay on every frame.
+ return function drawTempest(g,intensity,mode,x,y,z,scale=1){
+  const t=g.t,k=clamp(intensity);
+  weather.visible=k>0;orb.visible=mode>0&&scale>0;
+  clock.value=t;
+  if(weather.visible){
+   weather.position.set(g.x,g.y,g.z);
+   const age=t%3.8,flash=clamp(age/.14)*clamp((.88-age)/.74)**2;
+   storm.value=k;pulse.value=flash;
+   ambient.color.lerp(cool,k);
+   ambient.groundColor.lerp(base,k);
+   ambient.intensity=mix(ambient.intensity,2.21+.53*flash,k);
+   sun.color.lerp(cool,k);
+   sun.intensity=mix(sun.intensity,1.58+.35*flash,k);
+   bounceLight.color.lerp(newTint,k);
+   bounceLight.intensity=mix(bounceLight.intensity,1.16,k);
+   scene.fog.color.lerp(mist,k);
+   scene.fog.density=mix(scene.fog.density,.019,k);
+   cloudLight.uClear.value*=1-k;
+   cloudLight.uShade.value.lerp(low,k);
+   cloudLight.uPearl.value.lerp(silver,k);
+   cloudLight.uRim.value.lerp(rim,k);
+  }
+  if(orb.visible){
+   returned.value=mode===1?0:1;
+   orb.position.set(x,y,z);orb.quaternion.copy(camera.quaternion);
+   orb.scale.setScalar(scale*(1+.045*sin(t*8)));
+   arcs.rotation.z=.92*t+.054*sin(t*10);
+   arcs.scale.setScalar(1+.108*sin(t*16));
+   arcs.material.color.setRGB(mode===1?3.1:.67,2.12,mode===1?.279:2.08);
+  }
+ };
+}
+
+
+// Chief Cloud Officer ? encounter and controls
+const chief=createChief(),drawTempest=buildTempest(scene);
+scene.add(chief.root);chief.root.visible=false;
+const healthPanel=by('chiefBar'),healthMeter=healthPanel.querySelector('section');
+const cue=by('counter'),timeLeft=by('catchTime');
+const instructions={
+ arrival:['Thunderstorm!','Throw back three bolts to win.'],
+ windup:['Get ready','Catch the gold bolt with E.'],
+ incoming:['Catch the lightning!','Press E before it hits.'],
+ caught:['Throw it back!','Your umbrella will aim for you.'],
+ thrown:['Lightning away!','Headed for the Chief.'],
+ hurt:['Direct hit!','Get ready for another bolt.'],
+ missed:['Lightning strike!','Catch the next bolt with E.'],
+ dodged:['Nice dodge!','Catch the next bolt to fight back.'],
+ clearing:['Storm cleared!','The Chief is going down.']
+};
+function duelStage(g,next){
+ const b=g.chief;
+ b.stage=next;b.time=0;
+ b.live=next!=='idle'&&next!=='won';
+ healthPanel.hidden=cue.hidden=!b.live;
+ by('hud').classList.toggle('inStorm',b.live);
+ by('hud').classList.toggle('calm',next==='won');
+ by('complete').hidden=next!=='won';
+ showBoilerGoal(g);
+ if(!b.live)return;
+ const left=b.hp+' / '+DUEL.life;
+ by('chiefLife').textContent=left;
+ healthMeter.setAttribute('aria-valuenow',b.hp);
+ for(let i=0;i<DUEL.life;i++)healthMeter.children[i].classList.toggle('off',i>=b.hp);
+ healthPanel.classList.toggle('struck',next==='hurt'||next==='clearing');
+ cue.className=next==='incoming'?'catch':next==='caught'?'throw':'';
+ cue.querySelector('kbd').hidden=!cue.className;
+ cue.querySelector('svg').style.display=cue.className?'none':'';
+ cue.querySelector('b').textContent=instructions[next][0];
+ cue.querySelector('small').textContent=instructions[next][1];
+ timeLeft.hidden=next!=='incoming';
+}
+function resetDuel(g){
+ const b=g.chief;
+ b.hp=DUEL.life;b.blend=b.age=b.round=b.flash=b.mode=b.size=0;
+ b.queued=b.fromBell=false;duelStage(g,'idle');
+}
+function thunder(g,power){
+ if(g.muted||!g.audio||!g.windNoise)return;
+ const ctx=g.audio,t=ctx.currentTime,noise=ctx.createBufferSource(),low=ctx.createBiquadFilter(),amp=ctx.createGain();
+ noise.buffer=g.windNoise;noise.playbackRate.value=.68;low.type='lowpass';low.Q.value=1.3;
+ low.frequency.setValueAtTime(1310,t);low.frequency.exponentialRampToValueAtTime(145,t+.27);
+ amp.gain.setValueAtTime(.001,t);amp.gain.linearRampToValueAtTime(.77*power,t+.04);
+ amp.gain.exponentialRampToValueAtTime(.004,t+1.79);
+ noise.connect(low);low.connect(amp);amp.connect(g.volume);noise.start(t);noise.stop(t+1.8);
+ tone(92,.84,.13*power,0,'triangle',.34);
+}
+function faceChief(g,dt){
+ const b=g.chief;
+ // The Chief sweeps ahead of the flight path. A turn carries the fight
+ // around the island without requiring separate aiming controls.
+ const s=Math.sin(g.camYaw),c=Math.cos(g.camYaw);
+ const span=3.63+1.23*Math.sin(b.age*.95);
+ const x=g.x-s*DUEL.range+c*span,z=g.z-c*DUEL.range-s*span;
+ const y=g.y+DUEL.height+.32*Math.sin(b.age*2.18);
+ // Give the cloud weight during a sidestep or jump. Catch up quickly on
+ // sharp camera turns and immediately after a return to a checkpoint.
+ const distance=Math.hypot(x-b.x,z-b.z);
+ const snap=!dt||distance>8||Math.abs(y-b.y)>5;
+ const steer=snap?1:1-Math.exp(-dt*(4.1+distance*1.1));
+ b.x=mix(b.x,x,steer);b.z=mix(b.z,z,steer);
+ b.y=mix(b.y,y,snap?1:1-Math.exp(-dt*(g.glide?9:4.7)));
+}
+function summonChief(g,fromBell=false){
+ if(g.chief.stage!=='idle'||g.phase!=='playing')return;
+ resetDuel(g);
+ g.chief.fromBell=fromBell;
+ // At the rope the tree to the right blocks the throwing hand. Frame
+ // the entrance over the meadow path, without changing the spawn view.
+ const heading=angleDelta(0,g.camYaw);
+ g.chief.bellTurn=fromBell?clamp(.39-heading,0,.68)*softEdge((g.x-.45)/2.75)*softEdge((1.26-Math.abs(heading))/.66):0;
+ g.hearts=STORM.lives;g.hurt=g.push=g.notice=g.warning=0;
+ by('notice').style.opacity=0;
+ g.charge=0;g.source=-1;showHearts(g);showWeather(g);
+ duelStage(g,'arrival');faceChief(g);
+ g.shake=.105;thunder(g,fromBell?.43:1);
+}
+function grabOrThrow(g){
+ const b=g.chief;
+ if(g.returning||g.rescue)return;
+ if(b.stage==='windup'&&b.time>DUEL.windup-.32){b.queued=true;return}
+ if(b.stage==='incoming'){
+  b.fromX=b.ox;b.fromY=b.oy;b.fromZ=b.oz;
+  b.mode=2;g.charge=2;g.soak=0;g.cast=0;g.source=-1;
+  g.shake=.028;duelStage(g,'caught');puff(13,2);
+  tone(465,.22,.077,0,'triangle',1.78);tone(935,.33,.06,.12,'sine',1.18);
+ }else if(b.stage==='caught'){
+  // A second key press sends the bolt home even during the catch animation.
+  if(b.time<.32){b.queued=true;return}
+  b.fromX=b.ox;b.fromY=b.oy;b.fromZ=b.oz;
+  b.mode=3;g.charge=0;g.shake=.054;duelStage(g,'thrown');
+  puff(15,2);tone(800,.33,.084,0,'triangle',.19);gustSound(g);
+ }
+}
+function incomingBolt(g){
+ const b=g.chief,c=Math.cos(g.camYaw),s=Math.sin(g.camYaw);
+ b.round++;b.duration=DUEL.flight-DUEL.faster*(DUEL.life-b.hp);
+ b.side=b.round%2?1:-1;
+ b.fromX=b.x+c*b.side*3.94+s*1.72;
+ b.fromY=b.y+.72;
+ b.fromZ=b.z-s*b.side*3.94+c*1.72;
+ b.ox=b.fromX;b.oy=b.fromY;b.oz=b.fromZ;
+ b.mode=1;b.size=1.24;
+ duelStage(g,'incoming');
+ tone(274,.36,.078,0,'triangle',1.87);thunder(g,.42);
+ if(b.queued){b.queued=false;grabOrThrow(g)}
+}
+function missedBolt(g){
+ const b=g.chief;b.mode=0;
+ if((b.tx-g.x)**2+(b.tz-g.z)**2+(b.ty-g.y-1.6)**2>DUEL.radius**2||g.hurt||g.rescue){
+  duelStage(g,'dodged');return;
+ }
+ g.hearts--;g.hurt=STORM.grace;g.shake=.17;showHearts(g,true);
+ puff(22,5);thunder(g,.88);duelStage(g,'missed');
+ if(!g.hearts)g.returning=STORM.returnTime;
+}
+function strikeChief(g){
+ const b=g.chief;
+ b.hp--;b.mode=0;b.flash=1;g.shake=.1;
+ thunder(g,1);tone(165,.41,.13,0,'triangle',.46);tone(990,.32,.067,.1,'sine',.64);
+ duelStage(g,b.hp?'hurt':'clearing');
+}
+function stepDuel(g,dt){
+ const b=g.chief;
+ if(!b.live)return;
+ if(b.fromBell&&b.age<1.1&&b.bellTurn){
+  if(g.keys.has('ArrowLeft')||g.keys.has('ArrowRight')||Math.abs(g.lookTurn)>.012||
+     g.keys.has('KeyA')||g.keys.has('KeyD')||g.keys.has('KeyW')||g.keys.has('KeyS'))b.bellTurn=0;
+  g.camYaw+=b.bellTurn*(softEdge((b.age+dt)/1.1)-softEdge(b.age/1.1));
+ }
+ if(b.fromBell&&b.age>.42&&b.age<1.6&&g.ground&&g.vx*g.vx+g.vz*g.vz<.1)
+  g.yaw+=angleDelta(g.yaw,g.camYaw)*(1-Math.exp(-dt*7));
+ b.age+=dt;b.time+=dt;b.flash=Math.max(0,b.flash-dt*1.45);
+ const t=b.time;
+ const c=Math.cos(g.camYaw),s=Math.sin(g.camYaw);
+ b.blend=softEdge(b.age/1.12)*(b.stage==='clearing'?1-softEdge((t-.52)/(DUEL.clear-.52)):1);
+ faceChief(g,dt);
+ switch(b.stage){
+ case 'arrival':
+ case 'hurt':
+ case 'missed':
+ case 'dodged':
+  if(t>=(b.stage==='arrival'?DUEL.arrival:b.stage==='hurt'?DUEL.stun:DUEL.rest)&&!g.rescue&&!g.returning){
+   duelStage(g,'windup');tone(121,.89,.064,0,'triangle',2.68);
+  }
+  break;
+ case 'windup':
+  b.side=b.round%2?-1:1;
+  b.mode=1;b.size=.89*softEdge(t/DUEL.windup);
+  b.ox=b.x+c*b.side*3.94+s*1.72;b.oz=b.z-s*b.side*3.94+c*1.72;
+  b.oy=b.y-.36+1.08*clamp(t/DUEL.windup);
+  if(t>=DUEL.windup&&!g.rescue)incomingBolt(g);
+  break;
+ case 'incoming':{
+  const f=clamp(t/b.duration),arc=Math.sin(Math.PI*f);
+  if(t<=b.duration-DUEL.lock){
+   b.tx=g.x;b.ty=g.y+1.6;b.tz=g.z;
+  }
+  b.ox=mix(b.fromX,b.tx,f)+b.side*c*1.32*arc;
+  b.oy=mix(b.fromY,b.ty,f)+arc*.58;
+  b.oz=mix(b.fromZ,b.tz,f)-b.side*s*1.32*arc;
+  b.size=mix(1.34,.83,f);
+  if(f>=1)missedBolt(g);
+  break;
+ }
+ case 'caught':{
+  const f=softEdge(t/.29);
+  b.ox=mix(b.fromX,g.x,f);b.oz=mix(b.fromZ,g.z,f);
+  b.oy=mix(b.fromY,g.y+3.92+.08*Math.sin(6*b.age),f);
+  b.size=mix(1,.74,f);
+  if(b.queued&&t>=.32&&!g.rescue){b.queued=false;grabOrThrow(g)}
+  break;
+ }
+ case 'thrown':{
+  const f=clamp(t/DUEL.throwTime),arc=Math.sin(Math.PI*f);
+  b.ox=mix(b.fromX,b.x+s*1.9,f)-c*1.45*arc;
+  b.oz=mix(b.fromZ,b.z+c*1.9,f)+s*1.45*arc;
+  b.oy=mix(b.fromY,b.y,f)+arc*1.9;
+  b.size=.9+.45*arc;
+  if(f>=1)strikeChief(g);
+  break;
+ }
+ case 'clearing':
+  if(t>=DUEL.clear){
+   b.blend=0;duelStage(g,'won');g.phase='won';
+   g.cast=0;g.charge=0;sampleWeather(g,0);showWeather(g);
+   chime(4);puff(34,1);
+  }
+  break;
+ }
+}
+
+// Reuse one batch for the bolt's tail and the Chief's impact burst.
+const stormShards=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),new THREE.MeshBasicMaterial(),54);
+stormShards.frustumCulled=false;stormShards.visible=false;scene.add(stormShards);
+const sparkTeal=new THREE.Color(.25,2.4,2.15),sparkGold=new THREE.Color(3.1,1.58,.22),sparkWhite=new THREE.Color(2.6,2.65,3);
+function paintChief(g){
+ const b=g.chief;
+ chief.root.visible=b.live;
+ drawTempest(g,b.blend,b.mode,b.ox,b.oy,b.oz,b.size);
+ stormShards.visible=false;
+ if(!b.live)return;
+ const s=Math.sin(g.camYaw),c=Math.cos(g.camYaw);
+ const charge=b.stage==='windup'?clamp(b.time/DUEL.windup):0;
+ const vanish=b.stage==='clearing'?clamp(b.time/1.82):0;
+ const intro=softEdge(b.age/1.12);
+ chief.root.position.set(b.x,b.y+2.55*(1-intro),b.z);
+ chief.root.rotation.y=Math.atan2(camera.position.x-b.x,camera.position.z-b.z);
+ chief.root.scale.setScalar(intro*(1.07+.025*(DUEL.life-b.hp)));
+ chief.pose(g.t,charge,b.flash,vanish,1-b.hp/DUEL.life);
+ if(b.stage==='incoming')timeLeft.firstElementChild.style.transform='scaleX('+clamp(1-b.time/b.duration)+')';
+ let n=0;
+ if(b.flash>0){
+  const p=1-b.flash;
+  for(let i=0;i<54;i++){
+   const a=2.4*i,r=(1-b.flash**2)*(3.1+(i%7)*.56);
+   const v=r*Math.cos(a),q=(i%5)*.64+2;
+   const size=b.flash*(.08+i%4*.043);
+   stormShards.setMatrixAt(n,matrix(b.x+c*v+s*q,b.y+r*Math.sin(a)-2.5*p*p,b.z-s*v+c*q,size,2.46*size,size,a+p*5));
+   stormShards.setColorAt(n++,i%3?i%2?sparkTeal:sparkGold:sparkWhite);
+  }
+ }else if(b.stage==='incoming'||b.stage==='thrown'){
+  for(let i=0;i<18;i++){
+   const t=(g.t*2.35+i*.381966)%1,a=i*2.397;
+   const r=(.52+.44*t)*b.size,side=r*Math.cos(a),d=t*(b.mode===3?.46:.23);
+   const size=(1-t)*.105;
+   stormShards.setMatrixAt(n,matrix(mix(b.ox,b.fromX,d)+side*c,mix(b.oy,b.fromY,d)+r*Math.sin(a),mix(b.oz,b.fromZ,d)-side*s,size,size*1.6,size,a+g.t*4));
+   stormShards.setColorAt(n++,b.mode===1?sparkGold:sparkTeal);
+  }
+ }
+ if(n){
+  stormShards.count=n;stormShards.visible=true;
+  stormShards.instanceMatrix.needsUpdate=stormShards.instanceColor.needsUpdate=true;
+ }
+}
+
 function draw(dt){
  drawRescue(game);
  const g=game,t=g.t,title=g.phase==='title';
  const v=Math.hypot(g.vx,g.vz);
  hero.root.position.set(g.x,g.y,g.z);
  hero.root.rotation.y=title?Math.PI-.26+.035*Math.sin(t*.8):g.yaw;
+ if(g.chief.fromBell&&g.chief.age<.95&&v<.35){
+  const turn=Math.atan2(g.x-BELL.x,g.z-BELL.z);
+  hero.root.rotation.y+=angleDelta(g.yaw,turn)*Math.sin(Math.PI*g.chief.age/.95);
+ }
  if(!title)followClerk(g,dt);
- const viewAngle=title?0:Math.atan2(camera.position.x-g.x,camera.position.z-g.z)-g.yaw;
+ const viewAngle=title?0:Math.atan2(camera.position.x-g.x,camera.position.z-g.z)-hero.root.rotation.y;
  hero.pose(t,g.step,clamp(v/CFG.run),!g.ground,g.vy,Math.max(g.open,g.displayOpen),g.lean,g.land,viewAngle,g.impact,g.progress,g.strength,g.rescue?g.rescueP:0);
  if(g.push){
   const impact=Math.sin(Math.PI*g.push/STORM.recoil);
@@ -5511,23 +6538,24 @@ function draw(dt){
  }
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  
- showWardrobe(g,title);
+ showWardrobe(g,title);showBell(g,title);
  stormView(g,title);drawMachines(t);if(!title){drawSignals(t);drawCoins(t);drawSigns(g);showRoute(g)}
+ paintChief(g);
  composer.render(dt);
 }
 function tick(time){
  const g=game,raw=g.last?(time-g.last)/1000:1/60;g.last=time;
  const dt=Math.min(.12,raw);g.t+=dt;
- if(g.phase==='playing'){
+ if(g.phase!=='title'){
   g.acc+=dt;
   while(g.acc>=CFG.step){
    if(!g.returning||g.push>0){
     aimCamera(g,CFG.step);move(CFG.step);sampleWeather(g,CFG.step);
    }
-   stepRepairs(g,CFG.step);patrolStep(g,CFG.step);
-   g.acc-=CFG.step;if(g.phase!=='playing')break}
+   stepRepairs(g,CFG.step);patrolStep(g,CFG.step);stepDuel(g,CFG.step);
+   g.acc-=CFG.step;}
   if(g.notice>0){g.notice-=dt;if(g.notice<=0)by('notice').style.opacity=0}
-  music();
+  if(!g.chief.live)music();
  }
  advanceSun(g,time);
  draw(dt);
