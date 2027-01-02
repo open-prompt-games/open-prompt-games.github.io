@@ -105,7 +105,7 @@ const PI=Math.PI, TAU=2*PI, cfg={
  roofLift:4.04,roofBack:5.82,maxPitch:1.06,
  turnSpeed:3.85,crateLift:2.55,nearArm:2.7
 };
-const shops=[], crates=[];
+const shops=[], crates=[],quayLights=[];
 function shop(x,z,w,h,rot,pipe,name){shops.push({x,z,w,d:8,h,rot,pipe,name})}
 // Cobble Market: staggered shop fronts leave four entrances to the side streets.
 shop(-7.3,-4,10,5.9,0,2.6,'Tinker & Co.');
@@ -1287,6 +1287,7 @@ function buildShops(scene, shops) {
     }
   }
   function lamp(x,y) {
+    if(Z<-17&&Z>-51)quayLights.push(new THREE.Vector4(X+x*C+.45*S,y,Z-x*S+.45*C,1.08));
     bar(x,y+.4,.53,.065,.09,.55,frame);
     bar(x,y+.28,.49,.06,.12,.08,brass);
     bar(x,y-.28,.63,.36,.085,.36,frame);
@@ -2150,6 +2151,7 @@ function buildLanes(scene,shops){
   b.cone(x,y+.338*u,z,.265*u,.17*u,.265*u,copper);
   b.cone(x,y-.308*u,z,.18*u,.12*u,.18*u,copper,pi);
   b.cyl(x,y-.393*u,z,.037*u,.122*u,.037*u,gold);
+  if(z<-17&&z>-51)quayLights.push(new THREE.Vector4(x,y,z,scale));
   sparks.push(x,y,z);rings.push(x,.022,z)
  }
  // Porcelain street sign suspended from a wrought iron lintel.
@@ -2490,6 +2492,7 @@ function buildCanals(scene){
   b.orb(x,y+3.2,z,.071,.121,.071,brass);
  }
  function lamp(x,z,y){
+  quayLights.push(new THREE.Vector4(x,y+2.633,z,1.26));
   halos.push(x,y+2.633,z);lamps.push(new THREE.Vector2(x,z-mid));
  }
  for(const side of [-1,1]){
@@ -2762,6 +2765,174 @@ function buildHideouts(sites){
 const barrelLids=buildHideouts(WATCH.hideouts.slice(1).map(([sx,sz,yaw,x,z])=>[x,z,yaw,sx,sz]));
 
 const canalTick=buildCanals(scene),laneTick=buildLanes(scene,shops);
+
+ // Small groups follow the curves of the quays, with broader basins
+ // in the sight lines of storefront lanterns and the bridge landings.
+ // Each record is X, Z, half width, half depth and yaw.
+ const puddleSites=[
+  [-1.12,-37.32,1.98,.96,.20],[-2.95,-36.21,.39,.2,.26],
+  [-3.63,-36.5,.2,.13,-.12],[1.84,-35.6,1.28,.6,-.16],
+  [3.05,-36.23,.38,.26,.38],[.13,-35.4,.28,.16,.13],
+  [5.82,-37.41,1.78,.91,.32],[7.79,-37.41,.33,.24,.26],
+  [4.1,-38.48,.41,.26,-.37],[-.35,-39.42,.97,.45,-.04],
+  [-6.96,-37.16,1.67,.85,.23],[-5.22,-38.12,.41,.24,.46],
+  [-5.62,-35.31,1.25,.48,-.29],[-8.75,-34.6,1.06,.7,-.31],
+  [-10.91,-36.93,1.48,.85,-.02],[-12.89,-37.22,.39,.2,.29],
+  [-13.89,-33.93,1.82,.77,.24],[-14.91,-34.69,.27,.15,-.34],
+  [-17.32,-35.72,1.48,.82,.39],[-18.91,-36.46,.38,.24,.53],
+  [-19.49,-38.42,.91,.57,-.16],[-22.59,-35.93,1.71,.89,.06],
+  [-24.64,-36.29,.43,.22,.21],[-26.04,-37.72,1.52,.68,-.25],
+  [-29.78,-36.56,1.16,.52,.33],[-31.93,-38.25,1.44,.8,.24],
+  [-33.64,-38.86,.31,.24,.3],[-36.01,-39.27,1.66,.68,.11],
+  [9.54,-38.59,1.47,.65,.27],[12.68,-38.49,.62,.34,-.42],
+  [15.15,-38.57,1.63,.8,-.4],[16.82,-37.57,.32,.18,-.34],
+  [18.3,-36.57,1.1,.61,-.3],[21.69,-36.28,1.64,.86,.27],
+  [23.68,-36.88,.43,.3,-.05],[25.74,-37.93,1.55,.88,-.41],
+  [26.74,-35.52,.87,.38,.17],[29.21,-36.35,1.49,.7,-.12],
+  [31.9,-34.64,1.17,.62,-.52],[33.44,-34.08,.38,.18,-.34],
+  [35.34,-36.21,1.76,.78,.01],[37.56,-33.89,.94,.47,.22],
+  [-1.68,-20.69,1.2,.96,.11],[-.24,-21.34,.27,.15,.21],
+  [1.83,-20.71,1.46,.77,.24],[3.17,-22.54,.66,.29,.28],
+  [5.91,-22.38,1.22,.67,-.23],[7.5,-22.05,.31,.21,.5],
+  [9.98,-23.65,1.48,.69,.34],[12.35,-22.42,.97,.55,.31],
+  [15.4,-23.14,1.27,.54,-.27],[18.01,-22.4,.93,.46,-.38],
+  [21.54,-21.87,1.09,.55,.32],[23.97,-22.6,.59,.22,-.13],
+  [26.1,-21.17,1.5,.76,-.28],[27.49,-21.94,.39,.21,.19],
+  [30.07,-21.47,1.27,.55,.12],[33.76,-21.18,.79,.27,.12],
+  [-8.48,-21.41,.84,.32,-.31],[-11.65,-21.27,.51,.15,.1],
+  [-15.79,-21.36,1.18,.37,.24],[-20.74,-21.98,1.08,.54,.25],
+  [-23.16,-21.25,1.19,.67,-.06],[-24.57,-20.97,.28,.17,.22],
+  [-27.09,-21.75,1.58,.85,.09],[-30.9,-22.88,1.29,.49,.21],
+  [-34.83,-23.61,1.6,.64,-.18],[-36.76,-23.71,.3,.2,-.26]
+ ];
+
+
+
+
+// Shallow rainwater in the hollows between the quay stones.
+// Project the dome's existing stars onto a disk once at startup.
+function rainSky(dome){
+ const pts=dome.children.find(o=>o.isPoints).geometry.getAttribute('position');
+ const tex=canvasTex(1536,(c,n)=>{
+  c.fillStyle='#000';c.fillRect(0,0,n,n);
+  c.globalCompositeOperation='lighter';
+  for(let i=0;i<pts.count;i++){
+   const k=n*.5/(99+pts.getY(i)),x=n*.5+pts.getX(i)*k,y=n*.5-pts.getZ(i)*k;
+   const radius=i%7===0?2.1:1.33;
+   c.fillStyle='#292929';c.beginPath();c.arc(x,y,radius*1.95,0,TAU);c.fill();
+   c.fillStyle='#fff';c.beginPath();c.arc(x,y,radius,0,TAU);c.fill()
+  }
+ });
+ tex.colorSpace=THREE.NoColorSpace;tex.anisotropy=4;
+ return tex
+}
+
+function buildPuddles(){
+ const T=THREE,count=puddleSites.length;
+ const shape=new T.PlaneGeometry(2.56,2.56);
+ shape.rotateX(-PI/2);
+ // Only a handful of nearby lanterns can reflect in a small patch of water.
+ const lights=Array.from({length:6},()=>new T.InstancedBufferAttribute(new Float32Array(count*4),4));
+ lights.forEach((a,i)=>shape.setAttribute('lamp'+i,a));
+ const wet=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+  uniforms:{stars:{value:rainSky(dome)},stones:{value:quayStones},clock:{value:0}},
+  vertexShader:`
+   attribute vec4 lamp0,lamp1,lamp2,lamp3,lamp4,lamp5;
+   varying vec4 source[6];
+   varying vec3 world;
+   varying vec2 patchUV;
+   void main(){
+    source[0]=lamp0;source[1]=lamp1;source[2]=lamp2;
+    source[3]=lamp3;source[4]=lamp4;source[5]=lamp5;
+    patchUV=position.xz;
+    vec4 p=instanceMatrix*vec4(position,1.);
+    world=p.xyz;
+    gl_Position=projectionMatrix*modelViewMatrix*p;
+   }`,
+  fragmentShader:`
+   uniform sampler2D stones,stars;
+   uniform float clock;
+   varying vec4 source[6];
+   varying vec3 world;
+   varying vec2 patchUV;
+
+   // Mirror each light below the surface. The image moves through the
+   // puddle with the viewpoint, with slight distortion from the water.
+   vec3 reflection(vec4 lamp,vec2 eye,vec2 sampleAt){
+    vec2 span=lamp.xz-eye;
+    float dist=max(.01,length(span));
+    vec2 dir=span/dist;
+    float h=max(.2,cameraPosition.y-world.y);
+    float elevation=lamp.y-world.y;
+    float portion=h/(h+elevation);
+    vec2 delta=sampleAt-(eye+span*portion);
+    float stretch=clamp(dist/(h+elevation),.75,3.);
+    vec2 q=vec2(dot(delta,vec2(dir.y,-dir.x)),dot(delta,dir)/stretch);
+    q/=max(.48,portion)*lamp.w;
+    float d2=dot(q,q);
+    float halo=.38/(1.+8.*d2)+.18*exp(-2.8*d2);
+    float core=(1.-smoothstep(.139,.21,abs(q.x)))*(1.-smoothstep(.201,.285,abs(q.y)));
+    float shine=.54*exp(-8.*dot(q*vec2(1.7,.52),q*vec2(1.7,.52)));
+    float iron=smoothstep(.008,.04,abs(abs(q.x)-.121));
+    return vec3(1.09,.31,.033)*(halo+shine)+vec3(3.56,1.43,.284)*core*(.18+.82*iron);
+   }
+   void main(){
+    vec2 p=world.xz,q=patchUV;
+    vec2 stoneUV=vec2(p.x,(p.y<-29.?-74.:16.)-p.y)*.125;
+    float stone=texture2D(stones,stoneUV).g;
+    // The lobed rim collects in the seams of individual paving stones.
+    vec2 skew=vec2(sin(5.18*p.y+sin(p.x*3.1)),cos(4.6*p.x+1.3*sin(p.y*6.)));
+    q+=.117*skew+.038*sin(8.*p.yx+5.*p.xy);
+    float dist=length(q)+.034*sin(17.*p.x+12.*p.y)+.021*sin(p.x*22.-p.y*23.);
+    dist+=.09*clamp((stone-.044)*15.,-.6,1.);
+    float edge=max(.015,min(.15,fwidth(dist)));
+    float mask=1.-smoothstep(.94-edge,1.+edge,dist);
+    vec3 eye=cameraPosition-world;
+    float range=length(eye);
+    float visible=1.-smoothstep(20.,36.,range);
+    if(mask*visible<.003)discard;
+    // A very small normal ripple keeps the reflections glossy.
+    vec2 wave=vec2(sin(dot(p,vec2(4.,14.))+.84*clock),cos(dot(p,vec2(-7.,21.))-1.1*clock));
+    vec2 bend=(.009*wave+.004*sin(p.yx*39.+p*11.+clock))*(1.-smoothstep(9.,19.,range));
+    vec3 view=normalize(eye);
+    vec3 ray=reflect(-view,normalize(vec3(bend.x,5.6,bend.y)));
+    // Undo the tilt of the sky dome before looking up the stars.
+    ray.yz=mat2(.99604,.08888,-.08888,.99604)*ray.yz;
+    vec2 skyUV=.5+.5*ray.xz/(1.+max(0.,ray.y));
+    float starsAt=texture2D(stars,skyUV).r;
+    float moon=length(ray-normalize(vec3(16.7,36.65,-85.)));
+    float h=max(0.,ray.y);
+    vec3 sky=mix(vec3(.061,.154,.31),vec3(.004,.015,.066),smoothstep(.09,.55,h));
+    sky+=vec3(.98,.89,.65)*(starsAt*1.24+.18*exp(-13.*moon)+1.62*(1.-smoothstep(.057,.071,moon)));
+    vec3 gold=vec3(0.);
+    vec2 sampleAt=p+bend*2.15;
+    for(int i=0;i<6;i++)gold+=reflection(source[i],cameraPosition.xz,sampleAt);
+    float lip=(1.-smoothstep(.01,.062+edge,abs(dist-.918)));
+    vec3 color=sky+gold;
+    color+=vec3(.12,.22,.33)*lip*max(0.,.26+.26*skew.x+.08*wave.x);
+    float fresnel=pow(1.-clamp(view.y,0.,1.),3.);
+    float gloss=(.84+.12*fresnel+.13*smoothstep(.2,.8,gold.r+starsAt));
+    gl_FragColor=vec4(color,mask*visible*gloss);
+   }`
+ });
+ const water=new T.InstancedMesh(shape,wet,count),pose=new T.Matrix4(),scale=new T.Vector3();
+ water.renderOrder=-2;
+ for(let i=0;i<count;i++){
+  const [x,z,w,d,a]=puddleSites[i];
+  pose.makeRotationY(a).scale(scale.set(w,1,d)).setPosition(x,.007,z);
+  water.setMatrixAt(i,pose);
+  const score=l=>(x-l.x)**2+(z-l.z)**2;
+  const closest=quayLights.slice().sort((a,b)=>score(a)-score(b));
+  for(let k=0;k<lights.length;k++){
+   const l=closest[k];lights[k].setXYZW(i,l.x,l.y,l.z,l.w)
+  }
+ }
+ scene.add(water);
+ return time=>{wet.uniforms.clock.value=time}
+}
+const rainTick=buildPuddles();
+
 
 
 
@@ -4993,7 +5164,7 @@ function animate(now){
  fill.position.set(p.x+1.6,p.y+2.55,p.z+(p.inBarrel?Math.cos(game.yaw):1)*1.7);
  dressLoot();
  bird.rotation.set(.08*Math.sin(3*game.t),.34*Math.sin(2.2*game.t),.14*Math.sin(3*game.t));
- canalTick(game.t);laneTick(game.t);lightVeil.opacity=.52+.093*Math.sin(game.t*4.82);lamp.intensity=17.1+.68*Math.sin(game.t*4.25);const bankBlend=THREE.MathUtils.smoothstep(-p.z,27,34);
+ canalTick(game.t);rainTick(game.t);laneTick(game.t);lightVeil.opacity=.52+.093*Math.sin(game.t*4.82);lamp.intensity=17.1+.68*Math.sin(game.t*4.25);const bankBlend=THREE.MathUtils.smoothstep(-p.z,27,34);
  // Refresh the shadow map every other frame on slower hardware.
  if(game.quality===1)renderer.shadowMap.needsUpdate=game.frames%2===0||game.time-game.caughtAt<.04;
  lamp.position.set(-1.5+.15*bankBlend,2.7,(p.z<-12?-19.8:1.9)-21.2*bankBlend);drift(dt);composer.render(dt);
