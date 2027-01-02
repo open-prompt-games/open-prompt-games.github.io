@@ -110,5 +110,6 @@ An AI streamer says what he wants, Codex builds it, and he plays it live. Everyt
 - [Gladys Is Cheating Again](https://promptjenkins.com/games/gladys-is-cheating-again)
 - [Umbrella Inspector Of The Clouds](https://promptjenkins.com/games/umbrella-inspector-of-the-clouds)
 - [Raccoon In Four Coats](https://promptjenkins.com/games/raccoon-in-four-coats)
+- [Who Stole The Mayor's Bathtub?](https://promptjenkins.com/games/who-stole-the-mayor-s-bathtub)
 
 The 3D engine is three.js, under the MIT license. The letters are Bungee, Inter and Kalam, under the SIL Open Font License.
